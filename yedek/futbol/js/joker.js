@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: joker.js
+// Konum: C:\codes\bahis\yedek\futbol\js\joker.js
 // joker.js
 // birinciyarigol.js, macsonucu.js ve handikap.js modellerini test eden protokol scripti
 import { estimateFirstHalfModel } from './birinciyarigol.js';

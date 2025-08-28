@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: _efutbol_script_tmp.js
+// Konum: C:\codes\bahis\futbol\js\_efutbol_script_tmp.js
 import { SampleData } from './sampleData.js';
 import { estimateFirstHalfModel } from './birinciyarigol.js';
 

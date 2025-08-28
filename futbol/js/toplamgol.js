@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: toplamgol.js
+// Konum: C:\codes\bahis\futbol\js\toplamgol.js
 // toplamgol.js
 // FT Toplam Gol Alt/Üst — Standart model
 

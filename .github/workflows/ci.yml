@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: ci.yml
+# Konum: C:\codes\bahis\.github\workflows\ci.yml
 name: CI
 
 on:

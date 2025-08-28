@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: CONTRIBUTING.md
+Konum: C:\codes\bahis\CONTRIBUTING.md
+-->
 # Katkı Rehberi
 
 Teşekkürler! Aşağıdaki kurallara uymanız yeterli:

@@ -1,9 +1,20 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: eFootball.js
+// Konum: C:\codes\bahis\yedek\futbol\js\eFootball.js
 // eFootball.js
 // Regex parsing utilities for futbol odds parsing (T1 implementation)
 
 export function toFloat(s){
-  if(!s) return NaN;
-  return parseFloat(String(s).replace(/[,\s]/g, '.'));
+  // Güvenli sayı normalizasyonu: boşlukları kaldır, virgülü noktaya çevir, fazla noktaları sadeleştir
+  if(s == null) return NaN;
+  let str = String(s).trim();
+  str = str.replace(/\s+/g, '');     // tüm boşlukları kaldır
+  str = str.replace(/,/g, '.');      // ondalık virgül → nokta
+  str = str.replace(/\.{2,}/g, '.'); // birden çok nokta → tek nokta
+  // 1.90 gibi standardı tut
+  const m = str.match(/^-?\d+(?:\.\d+)?$/);
+  return m ? parseFloat(str) : parseFloat(str); // parseFloat güvenli fallback
 }
 
 function defaultLog(...args){ console.log('[eFootball]', ...args); }
@@ -14,24 +25,31 @@ export function parseMS(text, logger = defaultLog){
   // Method A: explicit header + three-column odds line
   const reA = /^Maç Sonucu[\s\S]*?MS.*?1.*?X.*?2.*?\n\s*([0-9.,-]+)\s+([0-9.,-]+)\s+([0-9.,-]+)/ims;
   let m = reA.exec(text);
-  if(m){ logger('parseMS → method A matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], method:'A', raw:m}; }
+  if(m){ logger('parseMS → method A matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], logger), method:'A', raw:m}; }
 
   // Method B: nearby label 'MS' then three numbers
-  const reB = /(?:\bMS\b|Maç Sonucu)[\s\S]{0,120}?([0-9]+[.,][0-9]+)\s+([0-9]+[.,][0-9]+)\s+([0-9]+[.,][0-9]+)/i;
+  const reB = /(?:\bMS\b|Maç Sonucu)[\s\S]{0,160}?(\d+[.,]\d+)\s+(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
   m = reB.exec(text);
-  if(m){ logger('parseMS → method B matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], method:'B', raw:m}; }
+  if(m){ logger('parseMS → method B matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], logger), method:'B', raw:m}; }
 
   // Method D: MS 1 / MS X / MS 2 başlıkları ve altındaki oranlar
   const reD = /MS\s*1\s*MS\s*X\s*MS\s*2\s*\n\s*([0-9.,-]+)\s+([0-9.,-]+)\s+([0-9.,-]+)/i;
   m = reD.exec(text);
-  if(m){ logger('parseMS → method D (MS 1/X/2 başlıkları) matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], method:'D', raw:m}; }
+  if(m){ logger('parseMS → method D matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], logger), method:'D', raw:m}; }
 
-  // Method C (fallback): first triple of floats in document that plausibly represent 1 X 2
-  const reC = /([0-9]+[.,][0-9]+)\s+([0-9]+[.,][0-9]+)\s+([0-9]+[.,][0-9]+)/m;
-  m = reC.exec(text);
-  if(m){ logger('parseMS → method C (fallback triple) matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], method:'C', raw:m}; }
+  // Method E: başlık + satır aralıklı üç sayı (tab/çoklu boşluk toleranslı)
+  const reE = /(Maç\s*Sonucu|^\s*MS\b)[\s\S]{0,200}?\n([\s\S]{0,40}?)(\d+[.,]\d+)[\s\t]+(\d+[.,]\d+)[\s\t]+(\d+[.,]\d+)/im;
+  m = reE.exec(text);
+  if(m){ logger('parseMS → method E matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[3]), toFloat(m[4]), toFloat(m[5])], logger), method:'E', raw:m}; }
 
-  logger('Regex boş → Maç Sonucu pazarı için hiçbir A/B/C eşleşmesi bulunamadı');
+  // Method C (fallback): dokümandaki ilk üç sayı (olasılık)
+  const nums = extractFloats(text, 3);
+  if(nums.length === 3){
+    logger('parseMS → method C (fallback triple) matched');
+    return {found:true, odds:normalizeOddsArray(nums, logger), method:'C', raw:nums};
+  }
+
+  logger('Regex boş → Maç Sonucu pazarı için hiçbir A/B/C/D/E eşleşmesi bulunamadı');
   return {found:false, odds:null, method:null, raw:null};
 }
 
@@ -41,17 +59,22 @@ export function parseOU25(text, logger = defaultLog){
   // Method A: explicit 2,5 Gol Alt/Üst header with Alt/Üst on next line
   const reA = /(2,?5\s*Gol\s*Alt\/?Üst)[\s\S]*?Alt.*?Üst.*?\n\s*([0-9.,-]+)\s+([0-9.,-]+)/ims;
   let m = reA.exec(text);
-  if(m){ logger('parseOU25 → method A matched'); return {found:true, odds:[toFloat(m[2]), toFloat(m[3])], method:'A', raw:m}; }
+  if(m){ logger('parseOU25 → method A matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[2]), toFloat(m[3])], logger), method:'A', raw:m}; }
 
   // Method B: find 'Alt' and 'Üst' nearby
-  const reB = /Alt\s*\/?\s*Üst[\s\S]{0,80}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
+  const reB = /Alt\s*\/?\s*Üst[\s\S]{0,120}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
   m = reB.exec(text);
-  if(m){ logger('parseOU25 → method B matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2])], method:'B', raw:m}; }
+  if(m){ logger('parseOU25 → method B matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2])], logger), method:'B', raw:m}; }
 
   // Method C: search for '2,5' token then two floats after
-  const reC = /2,?5[\s\S]{0,40}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
+  const reC = /2[\s,.-]?5[\s\S]{0,60}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
   m = reC.exec(text);
-  if(m){ logger('parseOU25 → method C matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2])], method:'C', raw:m}; }
+  if(m){ logger('parseOU25 → method C matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2])], logger), method:'C', raw:m}; }
+
+  // Method D: "Üst 2,5: X  Alt: Y" veya tek satır varyantı
+  const reD = /Üst\s*2[\s,.-]?5[:\s]*([0-9.,-]+)[\s,;/|-]+Alt[:\s]*([0-9.,-]+)/i;
+  m = reD.exec(text);
+  if(m){ logger('parseOU25 → method D matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[2]), toFloat(m[1])], logger), method:'D', raw:m}; }
 
   logger('Regex boş → OU 2.5 pazarında eşleşme yok');
   return {found:false, odds:null, method:null, raw:null};
@@ -63,25 +86,115 @@ export function parseHomeTT15(text, logger = defaultLog){
   // Method A: explicit 'Ev Sahibi 1,5' block
   const reA = /Ev\s*Sahibi\s*1,?5[\s\S]*?Alt.*?Üst.*?\n\s*([0-9.,-]+)\s+([0-9.,-]+)/ims;
   let m = reA.exec(text);
-  if(m){ logger('parseHomeTT15 → method A matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2])], method:'A', raw:m}; }
+  if(m){ logger('parseHomeTT15 → method A matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2])], logger), method:'A', raw:m}; }
 
   // Method B: 'Ev Sahibi' near '1,5' pattern
-  const reB = /(Ev(?: |-)Sahibi|Home)[\s\S]{0,80}?(1,?5|1\.5)[\s\S]{0,40}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
+  const reB = /(Ev(?: |-)Sahibi|Home)[\s\S]{0,120}?(1,?5|1\.5)[\s\S]{0,60}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
   m = reB.exec(text);
-  if(m){ logger('parseHomeTT15 → method B matched'); return {found:true, odds:[toFloat(m[3]), toFloat(m[4])], method:'B', raw:m}; }
+  if(m){ logger('parseHomeTT15 → method B matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[3]), toFloat(m[4])], logger), method:'B', raw:m}; }
 
-    // Method D: Ev Sahibi 1,5 Gol Alt/Üst ve Alt/Üst başlıkları
-    const reD = /Ev\s*Sahibi\s*1,?5\s*Gol\s*Alt\/Üst[\s\S]*?Alt\s*Üst\s*\n\s*([0-9.,-]+)\s+([0-9.,-]+)/i;
-    m = reD.exec(text);
-    if(m){ logger('parseHomeTT15 → method D (Ev Sahibi 1,5 Gol Alt/Üst başlıkları) matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2])], method:'D', raw:m}; }
+  // Method D: Ev Sahibi 1,5 Gol Alt/Üst ve Alt/Üst başlıkları
+  const reD = /Ev\s*Sahibi\s*1,?5\s*Gol\s*Alt\/Üst[\s\S]*?Alt\s*Üst\s*\n\s*([0-9.,-]+)\s+([0-9.,-]+)/i;
+  m = reD.exec(text);
+  if(m){ logger('parseHomeTT15 → method D matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2])], logger), method:'D', raw:m}; }
+
+  // Method E: "Ev 1,5 Üst: x Alt: y" tek satır
+  const reE = /(Ev(?: |-)Sahibi|Home)[\s\S]{0,40}?1[.,]?5[\s\S]{0,40}?Üst[:\s]*([0-9.,-]+)[\s,;/|-]+Alt[:\s]*([0-9.,-]+)/i;
+  m = reE.exec(text);
+  if(m){ logger('parseHomeTT15 → method E matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[3]||m[2]), toFloat(m[2]||m[1])], logger), method:'E', raw:m}; }
 
   // Method C: search for any '1,5' and next two floats
-  const reC = /1,?5[\s\S]{0,40}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
+  const reC = /1,?5[\s\S]{0,60}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
   m = reC.exec(text);
-  if(m){ logger('parseHomeTT15 → method C matched'); return {found:true, odds:[toFloat(m[1]), toFloat(m[2])], method:'C', raw:m}; }
+  if(m){ logger('parseHomeTT15 → method C matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2])], logger), method:'C', raw:m}; }
 
   logger('Regex boş → Ev Sahibi 1.5 pazarında eşleşme yok');
   return {found:false, odds:null, method:null, raw:null};
+}
+
+// Yeni parser’lar (eksik olanlar) — hoisting ile her yerden çağrılabilir
+
+export function parseBTTS(text, logger = defaultLog){
+  logger('parseBTTS called');
+  // Karşılıklı Gol / Both Teams to Score (Evet/Hayır)
+  const reA = /(Karşılıklı\s+Gol|Both\s+Teams\s+to\s+Score)[\s\S]{0,140}?(Evet|Yes).*?(Hayır|No).*?\n\s*([0-9.,-]+)\s+([0-9.,-]+)/ims;
+  let m = reA.exec(text);
+  if(m){ logger('parseBTTS → method A matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[4]), toFloat(m[5])], logger), method:'A'}; }
+  const reB = /(Karşılıklı\s+Gol|Both\s+Teams\s+to\s+Score)[\s\S]{0,180}?([0-9.,-]+)\s+([0-9.,-]+)/i;
+  m = reB.exec(text);
+  if(m){ logger('parseBTTS → method B matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[2]), toFloat(m[3])], logger), method:'B'}; }
+  logger('parseBTTS → eşleşme yok');
+  return {found:false};
+}
+
+export function parseFTCornersOU(text, logger = defaultLog){
+  logger('parseFTCornersOU called');
+  // Toplam Korner (FT) Alt/Üst + çizgi
+  const reA = /(Toplam\s+Korner|Corners\s+Total)[\s\S]{0,140}?(\d+[.,]?\d*)[\s\S]{0,60}?Alt.*?Üst.*?\n\s*([0-9.,-]+)\s+([0-9.,-]+)/ims;
+  let m = reA.exec(text);
+  if(m){ const line = toFloat(m[2]); const u = toFloat(m[3]); const o = toFloat(m[4]); return {found:true, line, odds:normalizeOddsArray([o,u], logger), method:'A'}; }
+  const reB = /(Toplam\s+Korner|Corners\s+Total)[\s\S]{0,200}?Alt[:\s]*([0-9.,-]+)[\s,;/|-]+Üst[:\s]*([0-9.,-]+)[\s\S]{0,40}?(\d+[.,]?\d*)/i;
+  m = reB.exec(text);
+  if(m){ return {found:true, line:toFloat(m[4]), odds:normalizeOddsArray([toFloat(m[3]), toFloat(m[2])], logger), method:'B'}; }
+  logger('parseFTCornersOU → eşleşme yok');
+  return {found:false};
+}
+
+export function parseHomeCornersOU(text, logger = defaultLog){
+  logger('parseHomeCornersOU called');
+  // Ev Sahibi Korner (FT) Alt/Üst + çizgi
+  const reA = /(Ev\s*Sahibi\s*Korner|Home\s+Corners)[\s\S]{0,140}?(\d+[.,]?\d*)[\s\S]{0,60}?Alt.*?Üst.*?\n\s*([0-9.,-]+)\s+([0-9.,-]+)/ims;
+  const m = reA.exec(text);
+  if(m){ return {found:true, line:toFloat(m[2]), odds:normalizeOddsArray([toFloat(m[4]), toFloat(m[3])], logger), method:'A'}; }
+  logger('parseHomeCornersOU → eşleşme yok');
+  return {found:false};
+}
+
+export function parseAwayCornersOU(text, logger = defaultLog){
+  logger('parseAwayCornersOU called');
+  // Deplasman Korner (FT) Alt/Üst + çizgi
+  const reA = /(Deplasman\s*Korner|Away\s+Corners)[\s\S]{0,140}?(\d+[.,]?\d*)[\s\S]{0,60}?Alt.*?Üst.*?\n\s*([0-9.,-]+)\s+([0-9.,-]+)/ims;
+  const m = reA.exec(text);
+  if(m){ return {found:true, line:toFloat(m[2]), odds:normalizeOddsArray([toFloat(m[4]), toFloat(m[3])], logger), method:'A'}; }
+  logger('parseAwayCornersOU → eşleşme yok');
+  return {found:false};
+}
+
+export function parseHTFT(text, logger = defaultLog){
+  logger('parseHTFT called');
+  // İlk Yarı / Maç Sonucu (9 seçenek)
+  const reA = /(İlk\s*Yarı\s*\/\s*Maç\s*Sonucu|HT\s*\/\s*FT)[\s\S]{0,200}?(\d+[.,]\d+)(?:\s+(\d+[.,]\d+)){8}/i;
+  const hit = reA.exec(text);
+  if(hit){
+    const nums = hit[0].match(/-?\d+(?:[.,]\d+)?/g) || [];
+    const last9 = nums.slice(-9).map(toFloat);
+    if(last9.length === 9){
+      logger('parseHTFT → method A matched');
+      return {found:true, odds:normalizeOddsArray(last9, logger), method:'A', keys:['1/1','1/X','1/2','X/1','X/X','X/2','2/1','2/X','2/2']};
+    }
+  }
+  logger('parseHTFT → eşleşme yok');
+  return {found:false, keys:['1/1','1/X','1/2','X/1','X/X','X/2','2/1','2/X','2/2']};
+}
+
+// Yardımcılar: sayı çekme ve outlier normalize
+function extractFloats(text, limit = 3, win = 160){
+  const out = [];
+  const re = /-?\d+(?:[.,]\d+)?/g;
+  let m;
+  while((m = re.exec(text)) && out.length < limit){
+    out.push(toFloat(m[0]));
+  }
+  return out;
+}
+export function normalizeOddsArray(arr, logger = defaultLog){
+  if(!Array.isArray(arr)) return arr;
+  return arr.map(o=>{
+    if(typeof o!=='number' || !isFinite(o)) return o;
+    if(o < 1.01){ logger('normalizeOddsArray: odd<1.01 → 1.01'); return 1.01; }
+    if(o > 20){ logger('normalizeOddsArray: odd>20 → 20.00'); return 20.00; }
+    return o;
+  });
 }
 
 // Convenience: parse all three at once
@@ -92,10 +205,17 @@ export function parseAllMarkets(text, logger = defaultLog){
   const dc = parseDoubleChance ? parseDoubleChance(text, logger) : {found:false};
   const hcap = parseHandicap ? parseHandicap(text, logger) : {found:false};
   const fh = parseFirstHalf ? parseFirstHalf(text, logger) : {found:false};
-  if(!ms.found && !ou.found && !tt.found && !dc.found && !hcap.found && !fh.found){
-    logger('Regex boş → hiçbir pazar eşleşmedi (MS / OU25 / EvTT1.5 / DC / HCap / FH)');
+  // Yeni pazarlar
+  const btts = parseBTTS(text, logger);
+  const ftCorners = parseFTCornersOU(text, logger);
+  const homeCorners = parseHomeCornersOU(text, logger);
+  const awayCorners = parseAwayCornersOU(text, logger);
+  const htft = parseHTFT(text, logger);
+
+  if(!ms.found && !ou.found && !tt.found && !dc.found && !hcap.found && !fh.found && !btts.found && !ftCorners.found && !homeCorners.found && !awayCorners.found && !htft.found){
+    logger('Regex boş → hiçbir pazar eşleşmedi (MS / OU25 / EvTT1.5 / DC / HCap / FH / BTTS / Corners / HTFT)');
   }
-  return {ms, ou, tt, dc, hcap, fh};
+  return {ms, ou, tt, dc, hcap, fh, btts, ftCorners, homeCorners, awayCorners, htft};
 }
 
 // Parse Double Chance (Çifte Şans) — returns {found, odds:[1X,12,X2], method, raw}
@@ -392,10 +512,25 @@ export function decideOpportunity(valuePct, signalS){
 
 // T14: renderOpportunityCard(type, data) -> returns HTML string and logs
 export function renderOpportunityCard(type, data, logger = defaultLog){
-  const colors = { 'Fırsat':'#0b7a3f', 'Yakın Fırsat':'#f7a500', 'Eşik Kartı':'#444', 'Türev':'#055a8c' };
-  const bg = colors[type] || '#333';
-  const title = `<div style="background:${bg};padding:12px;border-radius:8px;margin:8px 0;color:#fff;font-weight:bold;font-size:18px">${type} — ${data.label || ''}</div>`;
-  const body = `<div style="padding:8px;font-size:14px">Fair=${isNaN(data.fair)?'N/A':data.fair.toFixed(2)} | Book=${data.book || 'N/A'} | EV=${isNaN(data.valuePct)?'N/A':data.valuePct.toFixed(2)+'%'}<br><small>${data.reason || ''}</small></div>`;
+  // kademeli renk fonksiyonu
+  function evToColor(ev){
+    if(!(typeof ev==='number') || isNaN(ev)) return '#333';
+    if(ev < 0) return '#2a2a2a'; // negatif → gri
+    // 0..20% arası HSL green-ish gradient
+    const t = Math.max(0, Math.min(1, ev/20));
+    const hue = 140 - 60*t;   // 140→80
+    const sat = 60 + 20*t;    // 60→80
+    const light = 22 + 16*t;  // 22→38
+    return `hsl(${hue}deg ${sat}% ${light}%)`;
+  }
+  const bg = evToColor(data.valuePct);
+  const fg = (data.valuePct<0) ? '#bbb' : '#fff';
+  const method = data.method || 'Poisson+Kelly';
+  const title = `<div style="background:${bg};padding:12px;border-radius:8px;margin:8px 0;color:${fg};font-weight:bold;font-size:18px">${type} — ${data.label || ''}</div>`;
+  const body = `<div style="padding:8px;font-size:14px;color:${fg}">
+    Fair=${isNaN(data.fair)?'N/A':data.fair.toFixed(2)} | Book=${data.book || 'N/A'} | EV=${isNaN(data.valuePct)?'N/A':data.valuePct.toFixed(2)+'%'}
+    <br><small>Not/Metod: ${method} • ${data.reason || ''}</small>
+  </div>`;
   const html = title + body;
   addLog(`renderOpportunityCard → ${type} ${data.label || ''} EV=${data.valuePct}`, 'info', logger);
   return html;
@@ -404,28 +539,34 @@ export function renderOpportunityCard(type, data, logger = defaultLog){
 // T13 & T12 policy: generate up to 3 cards; if none positive, ensure Yakın Fırsat, Eşik Kartı, Türev önerisi
 export function generateCards(evResults, modelPs, signals, logger = defaultLog){
   addLog('generateCards called', 'info', logger);
-  // evResults: array from calculateEV
   const cards = [];
-  // map to data objects
-  const mapped = evResults.map(r => ({label:r.label, valuePct:r.valuePct, fair: (modelPs && modelPs.length? (1/(modelPs[['MS1','MSX','MS2'].indexOf(r.label)]||1)) : NaN), book:r.odd, reason: `Model P=${r.P_model.toFixed(4)}`, ev:r.valuePct}));
+  const mapped = evResults.map(r => ({
+    label:r.label,
+    valuePct:r.valuePct,
+    fair: (modelPs && modelPs.length? (1/(modelPs[['MS1','MSX','MS2'].indexOf(r.label)]||1)) : NaN),
+    book:r.odd,
+    reason: `Model P=${r.P_model.toFixed(4)}`,
+    ev:r.valuePct,
+    method: 'Poisson+Kelly'
+  }));
+  // negatif edge'leri gri olarak da gösterelim (uyarı yoksa)
   const positives = mapped.filter(m => m.valuePct >= 2).slice(0,3);
   if(positives.length > 0){
     positives.forEach(p => cards.push({type:'Fırsat', html: renderOpportunityCard('Fırsat', p, logger)}));
     addLog(`generateCards → ${positives.length} pozitif fırsat gösterildi`, 'good', logger);
     return cards;
   }
-  // near
   const near = mapped.filter(m => m.valuePct >= -2 && m.valuePct < 2 && signals.S >= 0.4).slice(0,3);
   if(near.length > 0){
     near.forEach(n => cards.push({type:'Yakın Fırsat', html: renderOpportunityCard('Yakın Fırsat', n, logger)}));
     addLog(`generateCards → ${near.length} yakın fırsat gösterildi`, 'info', logger);
     return cards;
   }
-  // fallback: always show at least three cards
+  // fallback: her zaman 3 kart
   const fallback = [
-    {type:'Yakın Fırsat', data: mapped[0] || {label:'MS1', valuePct:0, fair:NaN, book:NaN, reason:'Tümdengelim'}},
-    {type:'Eşik Kartı', data: mapped[1] || {label:'MSX', valuePct:0, fair:NaN, book:NaN, reason:'Eşik'}},
-    {type:'Türev', data: {label:'AwayTT Üst1.5', valuePct:0, fair:NaN, book:'?'}}
+    {type:'Yakın Fırsat', data: mapped[0] || {label:'MS1', valuePct:0, fair:NaN, book:NaN, reason:'Tümdengelim', method:'EWMA+Devig'}},
+    {type:'Eşik Kartı', data: mapped[1] || {label:'MSX', valuePct:0, fair:NaN, book:NaN, reason:'Eşik', method:'EWMA+Devig'}},
+    {type:'Türev', data: {label:'AwayTT Üst1.5', valuePct:-1.0, fair:NaN, book:'?', method:'Devig'}}
   ];
   fallback.forEach(f => cards.push({type:f.type, html: renderOpportunityCard(f.type, f.data, logger)}));
   addLog('generateCards → fallback kartları gösterildi', 'warn', logger);

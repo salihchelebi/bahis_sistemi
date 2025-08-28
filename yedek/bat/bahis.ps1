@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: bahis.ps1
+# Konum: C:\codes\bahis\yedek\bat\bahis.ps1
 # bahis.ps1
 # Bu betik, Google Chrome kullanarak belirtilen bahis.html dosyasını açar.
 

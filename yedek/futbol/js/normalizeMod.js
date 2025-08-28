@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: normalizeMod.js
+// Konum: C:\codes\bahis\yedek\futbol\js\normalizeMod.js
 // Dairesel bağımlılık ve global sızıntı yok. Sadece module scope kullanılıyor.
 // js/normalizeMod.js
 export const normalizeMod = (() => {

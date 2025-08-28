@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: birinciyarigol.js
+// Konum: C:\codes\bahis\futbol\js\birinciyarigol.js
 // 1. Yarı Gol (Alt/Üst) — Standart model (birinciyariciftesans.js ile aynı şablon)
 
 export const metaFirstHalfGoals = {

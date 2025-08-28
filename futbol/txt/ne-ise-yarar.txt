@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: ne-ise-yarar.txt
+# Konum: C:\codes\bahis\futbol\txt\ne-ise-yarar.txt
 ui.html 
 
 1. UI = Render(Container)

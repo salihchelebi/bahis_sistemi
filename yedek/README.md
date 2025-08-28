@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: README.md
+Konum: C:\codes\bahis\yedek\README.md
+-->
 # Bahis Sistemi — GitHub Repo ve Branch Yönetimi
 
 Bu depo; VS Code ile rahat çalışılacak şekilde GitHub repo/branch akışı, PR süreci, klasör standardı ve conflict çözümü için hazırlandı.

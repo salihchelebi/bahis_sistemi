@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: basket.js
+// Konum: C:\codes\bahis\basket\basket.js
 /* basket.js — Basketbol MS (OT dahil) Posterior Hesaplayıcı
    KAYNAK: C:\codes
    NİSOS: Log, Try/Catch, Optimize, Çok Modüllü, Onlarca print

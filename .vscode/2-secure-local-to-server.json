@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: 2-secure-local-to-server.json
+// Konum: C:\codes\bahis\.vscode\2-secure-local-to-server.json
 {
   "name": "Local → Server Güvenli Senk (Placeholder)",
   "description": "SSH anahtar ve güvenli push/pull operasyonları için yer tutucu.",

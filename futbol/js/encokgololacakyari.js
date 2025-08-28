@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: encokgololacakyari.js
+// Konum: C:\codes\bahis\futbol\js\encokgololacakyari.js
 // encokgololacakyari.js
 // En çok gol olacak yarı (1.Y, Eşit, 2.Y) için model
 // Bilimsel etki puanları ve kaynak bahisler

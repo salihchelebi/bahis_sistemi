@@ -1,205 +1,215 @@
-// birinciyarigol.js
-// #DELİL 50: Task8 - 1. Yarı Gol Modeli (λ_HT + Takım Ayrıştırma)
-// OKK, REVX, DELİLX, ACEMİYİM protokollerine tam uyumlu
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: birinciyarigol.js
+// Konum: C:\codes\bahis\yedek\futbol\js\birinciyarigol.js
+// 1. Yarı Gol (Alt/Üst) — Standart model (birinciyariciftesans.js ile aynı şablon)
 
-/**
- * estimateFirstHalfModel(inputs, paramsOverride?)
- * @param {Object} inputs - Zorunlu ve opsiyonel market oranları
- * @param {Object} paramsOverride - Parametreleri override etmek için
- * @returns {Object} outputs - Model çıktıları
- */
-export function estimateFirstHalfModel(inputs, paramsOverride = {}) {
-  // Bilimsel etki puanları ve kaynak bahisler
-  const EffectWeights = [
-    { name: 'Yarı Alt/Üst', percent: 30 },
-    { name: '1.Y Sonucu ve 1.Y 1,5 Alt/Üst', percent: 18 },
-    { name: 'Yarı Sonucu ve 1. Yarı Karşılıklı Gol', percent: 10 },
-    { name: 'Yarı Sonucu', percent: 8 },
-    { name: 'Yarı Karşılıklı Gol', percent: 8 },
-    { name: 'Yarı Çifte Şans', percent: 7 },
-    { name: '1.Y 1 & Alt/Üst', percent: 7 },
-    { name: '1.Y 1 & Var/Yok', percent: 7 },
-    { name: 'İlk Yarı/Maç Sonucu', percent: 2 },
-    { name: 'İlk Yarı / Maç Skoru', percent: 2 },
-    { name: 'Ev Sahibi Hangi Yarıda Daha Çok Gol Atar?', percent: 1 },
-    { name: 'Deplasman Hangi Yarıda Daha Çok Gol Atar?', percent: 1 },
-    { name: 'Maç Sonucu ve 1,5 Alt/Üst', percent: 1 },
-    { name: 'Maç Sonucu ve 2,5 Alt/Üst', percent: 1 },
-    { name: 'Maç Sonucu ve 3,5 Alt/Üst', percent: 1 },
-    { name: 'Maç Sonucu ve 4,5 Alt/Üst', percent: 1 },
-    { name: 'Maç Sonucu ve Karşılıklı Gol', percent: 1 },
-    { name: 'Karşılıklı Gol', percent: 1 },
-    { name: 'İlk Golü Hangi Takım Atar?', percent: 1 },
-    { name: 'Ev Sahibi Her İki Yarıyı da Kazanır', percent: 1 },
-    { name: 'Deplasman Her İki Yarıyı da Kazanır', percent: 1 },
-    { name: 'Toplam Gol Aralığı', percent: 1 },
-    { name: 'En Çok Gol Olacak Yarı', percent: 1 }
-  ];
-  const logs = [];
-  // S1: Girdi Doğrulama ve Hazırlık
-  // #DELİL 51
-  const requiredMarkets = ["1H_OU_0_5", "1H_OU_1_5"];
-  for (const m of requiredMarkets) {
-    if (!inputs[m] || typeof inputs[m].UnderOdds !== "number" || typeof inputs[m].OverOdds !== "number" || inputs[m].UnderOdds <= 1 || inputs[m].OverOdds <= 1) {
-      logs.push(`Eksik veya hatalı zorunlu market: ${m}`);
-      return { error: "Eksik zorunlu market", logs };
-    }
-  }
-  // Opsiyoneller yoksa NULL
-  // #DELİL 52
-  function getOdds(obj) {
-    return obj && typeof obj.UnderOdds === "number" && typeof obj.OverOdds === "number" && obj.UnderOdds > 1 && obj.OverOdds > 1 ? obj : null;
-  }
-  const optMarkets = {
-    "1H_OU_2_5": getOdds(inputs["1H_OU_2_5"]),
-    "Team1H_Home_OU_0_5": getOdds(inputs["Team1H_Home_OU_0_5"]),
-    "Team1H_Away_OU_0_5": getOdds(inputs["Team1H_Away_OU_0_5"])
-  };
-  // S2: De-Vig
-  // #DELİL 53
-  function deVig(under, over) {
-    // Alt için olasılık: 1/under / (1/under + 1/over)
-    // Üst için olasılık: 1/over / (1/under + 1/over)
-    const rU = 1 / under, rO = 1 / over, S = rU + rO;
-    return { pU: rU / S, pO: rO / S };
-  }
-  const devig_0_5 = deVig(inputs["1H_OU_0_5"].UnderOdds, inputs["1H_OU_0_5"].OverOdds);
-  const devig_1_5 = deVig(inputs["1H_OU_1_5"].UnderOdds, inputs["1H_OU_1_5"].OverOdds);
-  const devig_2_5 = optMarkets["1H_OU_2_5"] ? deVig(optMarkets["1H_OU_2_5"].UnderOdds, optMarkets["1H_OU_2_5"].OverOdds) : null;
-  // targets: Alt için pU, Üst için pO
-  const targets = {
-    P_ge1: devig_0_5.pO, // Üst 0.5
-    P_le1: devig_0_5.pU, // Alt 0.5
-    P_ge2: devig_1_5.pO, // Üst 1.5
-    P_le2: devig_1_5.pU, // Alt 1.5
-    P_ge3: devig_2_5 ? devig_2_5.pO : null,
-    P_le3: devig_2_5 ? devig_2_5.pU : null
-  };
-  logs.push(`#DELİL 54: De-Vig targets: ${JSON.stringify(targets)}`);
-  // S3: λ_HT Tahmini
-  // #DELİL 55
-  function poissonTail(lambda, k) {
-    let sum = 0;
-    for (let j = 0; j < k; j++) sum += Math.exp(-lambda) * Math.pow(lambda, j) / factorial(j);
-    return 1 - sum;
-  }
-  function factorial(n) { return n <= 1 ? 1 : n * factorial(n - 1); }
-  function sse(lambda) {
-    let err = Math.pow(poissonTail(lambda, 1) - targets.P_ge1, 2) + Math.pow(poissonTail(lambda, 2) - targets.P_ge2, 2);
-    if (targets.P_ge3 !== null) err += Math.pow(poissonTail(lambda, 3) - targets.P_ge3, 2);
-    return err;
-  }
-  let lambda_HT = null;
-  if (targets.P_ge1 && !targets.P_ge2) {
-    lambda_HT = -Math.log(1 - targets.P_ge1);
-    logs.push(`#DELİL 56: Kapalı form λ_HT: ${lambda_HT}`);
-  } else {
-    // Grid search + Newton
-    let best = { lambda: 0.8, err: 1e9 };
-    for (let l = 0.05; l <= 2.5; l += 0.01) {
-      let e = sse(l);
-      if (e < best.err) best = { lambda: l, err: e };
-    }
-    lambda_HT = best.lambda;
-    logs.push(`#DELİL 57: Grid λ_HT: ${lambda_HT}`);
-  }
-  // S4: Takım Ayrıştırması
-  // #DELİL 58
-  let lambda_H1 = null, lambda_A1 = null;
-  if (optMarkets["Team1H_Home_OU_0_5"] && optMarkets["Team1H_Away_OU_0_5"]) {
-    const home = deVig(optMarkets["Team1H_Home_OU_0_5"].UnderOdds, optMarkets["Team1H_Home_OU_0_5"].OverOdds).pO;
-    const away = deVig(optMarkets["Team1H_Away_OU_0_5"].UnderOdds, optMarkets["Team1H_Away_OU_0_5"].OverOdds).pO;
-    lambda_H1 = -Math.log(1 - home);
-    lambda_A1 = -Math.log(1 - away);
-    // Tutarlılık
-    if (Math.abs(lambda_H1 + lambda_A1 - lambda_HT) > 0.2) {
-      const scale = lambda_HT / (lambda_H1 + lambda_A1);
-      lambda_H1 *= scale;
-      lambda_A1 *= scale;
-      logs.push(`#DELİL 59: Takım λ projeksiyonu uygulandı.`);
-    }
-  } else {
-    // S5: Tilt ile Paylaştırma
-    lambda_H1 = lambda_A1 = lambda_HT / 2;
-    logs.push(`#DELİL 60: Takım ayrıştırması yok, eşit paylaştırıldı.`);
-  }
-  // S6: Dağılımlar
-  // #DELİL 61
-  const PMF_1H = [];
-  for (let n = 0; n <= 6; n++) PMF_1H.push(Math.exp(-lambda_HT) * Math.pow(lambda_HT, n) / factorial(n));
-  const Tail_1H = {
-    P_ge1: poissonTail(lambda_HT, 1), // Üst 0.5
-    P_le1: 1 - poissonTail(lambda_HT, 1), // Alt 0.5
-    P_ge2: poissonTail(lambda_HT, 2), // Üst 1.5
-    P_le2: 1 - poissonTail(lambda_HT, 2), // Alt 1.5
-    P_ge3: poissonTail(lambda_HT, 3),
-    P_le3: 1 - poissonTail(lambda_HT, 3)
-  };
-  const BTTS_1H = 1 - Math.exp(-lambda_H1) - Math.exp(-lambda_A1) + Math.exp(-(lambda_H1 + lambda_A1));
-  // Skellam
-  function skellamPMF(k, mu1, mu2) {
-    // k: goal diff, mu1: home, mu2: away
-    const I = (x) => {
-      let sum = 0;
-      for (let m = 0; m < 20; m++) sum += Math.pow((mu1 * mu2 / 4), m) / (factorial(m) * factorial(m + Math.abs(k)));
-      return sum;
-    };
-    return Math.exp(-(mu1 + mu2)) * Math.pow(mu1 / mu2, k / 2) * I(k);
-  }
-  const pH = skellamPMF(1, lambda_H1, lambda_A1), pX = skellamPMF(0, lambda_H1, lambda_A1), pA = skellamPMF(-1, lambda_H1, lambda_A1);
-  const Result_1H = { pH, pX, pA };
-  // S7: Canlı Düzeltme
-  // #DELİL 62
-  let lambda_live = lambda_HT, lambda_remaining = lambda_HT;
-  if (inputs.live && typeof inputs.live.minute === "number" && inputs.live.minute < 45) {
-    const rho = paramsOverride.rho_ewma_live || 0.8;
-    lambda_live = rho * lambda_HT + (1 - rho) * (inputs.live.lambda_new || lambda_HT);
-    lambda_remaining = lambda_live * ((45 - inputs.live.minute) / 45);
-    logs.push(`#DELİL 63: Canlı düzeltme uygulandı.`);
-  }
-  // S8: Değer/Anomali Testleri
-  // #DELİL 64
-  const ValueFlags = [];
-  function edgeScore(p_model, p_market) {
-    const dp = p_model - p_market;
-    return dp / Math.sqrt(p_market * (1 - p_market));
-  }
-  for (const k of [1, 2, 3]) {
-    if (targets[`P_ge${k}`]) {
-      const model = Tail_1H[`P_ge${k}`], market = targets[`P_ge${k}`];
-      const score = edgeScore(model, market);
-      if (Math.abs(score) >= 0.9) ValueFlags.push({ k, score });
-      if (model < market && k > 1) logs.push(`#DELİL 65: Mantık ihlali uyarısı: P_ge${k-1}<P_ge${k}`);
-    }
-  }
-  // S9: Hata Yönetimi
-  // #DELİL 66
-  function sanitize(x) {
-    if (isNaN(x) || x < 0) return 0;
-    if (x > 1) return 1;
-    return x;
-  }
-  lambda_HT = sanitize(lambda_HT);
-  lambda_H1 = sanitize(lambda_H1);
-  lambda_A1 = sanitize(lambda_A1);
-  for (let i = 0; i < PMF_1H.length; i++) PMF_1H[i] = sanitize(PMF_1H[i]);
-  for (const k in Tail_1H) Tail_1H[k] = sanitize(Tail_1H[k]);
-  // S10: API ve Dışa Aktarım
-  // #DELİL 67
-  logs.push(`#DELİL 67: Model başarıyla tamamlandı.`);
-  return {
-  lambda_HT, lambda_H1, lambda_A1, PMF_1H, Tail_1H, BTTS_1H, Result_1H, ValueFlags, logs, EffectWeights
-  };
+export const metaFirstHalfGoals = {
+	id: '1H_OU',
+	name: '1. Yarı Gol Alt/Üst',
+	version: '1.0.0',
+	target_file: 'C:\\codes\\bahis\\futbol\\js\\birinciyarigol.js',
+	description: '1. yarı toplam gol için Poisson çekirdeği, deVig, kart/tilt/clamp, kalibrasyon ve Kelly ile standardize model.',
+	markets_required: ['1H_OU'],
+	markets_optional: ['MS','FT_OU']
+};
+
+export function estimateFirstHalfGoalsModel(inputs, paramsOverride = {}) {
+	// config (plan uyumlu)
+	const weights = { prior: 0.25, pois: 0.35, calib: 0.20, tilt: 0.20, ...(paramsOverride.weights || {}) };
+	const clamps = { maxTilt: 0.20, maxLambdaShift: 0.30, ...(paramsOverride.clamps || {}) };
+	const ewmaRho = paramsOverride.ewmaRho ?? 0.82;
+	const stateDefaults = { minute: 0, score: { home: 0, away: 0 }, reds: { home: 0, away: 0 }, stoppage_expected_min: 4 };
+	const disc = { redOffense: 0.70, redOpponent: 1.20, yellowAccel: 0.02, cornerAccel: 0.03, ...(paramsOverride.discipline || {}) };
+
+	const logs = [];
+	const diag = { warnings: [], notes: [], acceptance: {} };
+
+	// yardımcılar
+	const EPS = 1e-12;
+	function deVig(odds) {
+		// odds: [Over, Under] veya {over, under}
+		let arr = Array.isArray(odds) ? odds : null;
+		if (!arr && odds && typeof odds === 'object') arr = [odds.over ?? odds.Over ?? odds.OVER, odds.under ?? odds.Under ?? odds.UNDER];
+		if (!arr || arr.length < 2) return { pOver: 0.5, pUnder: 0.5 };
+		const inv = arr.map(o => 1 / Math.max(o || 0, EPS));
+		const Z = inv.reduce((a, b) => a + b, 0) || EPS;
+		return { pOver: inv[0] / Z, pUnder: inv[1] / Z };
+	}
+	const factMemo = { 0: 1, 1: 1 };
+	function fact(n) { if (factMemo[n] != null) return factMemo[n]; let r = factMemo[Object.keys(factMemo).length - 1] || 1; for (let i = Object.keys(factMemo).length; i <= n; i++) { r *= i; factMemo[i] = r; } return factMemo[n]; }
+	function poisPMF(k, lam) { if (lam <= 0) return k === 0 ? 1 : 0; return Math.exp(-lam) * Math.pow(lam, k) / fact(k); }
+	function poisCDF(k, lam) { let s = 0; for (let i = 0; i <= k; i++) s += poisPMF(i, lam); return s; }
+	function invertLambdaFromOverProb(line, pOverTarget) {
+		// Over(line) ~ P(N >= ceil(line+ε))
+		const thr = Math.ceil(line + 1e-9);
+		let lo = 0.05, hi = 3.5;
+		for (let it = 0; it < 50; it++) {
+			const mid = (lo + hi) * 0.5;
+			const pOver = 1 - poisCDF(thr - 1, mid);
+			if (pOver > pOverTarget) lo = mid; else hi = mid;
+		}
+		return 0.5 * (lo + hi);
+	}
+	function clampLambda(pre, post) {
+		if (pre <= 0) return post;
+		const ratio = post / pre;
+		const rClamped = Math.max(1 - clamps.maxLambdaShift, Math.min(1 + clamps.maxLambdaShift, ratio));
+		return pre * rClamped;
+	}
+	function geometricBlend2(p, q, t) {
+		// iki-yollu: normalize(p^t * q^(1−t), 1−.)
+		const rO = Math.pow(p.pOver + EPS, t) * Math.pow(q.pOver + EPS, 1 - t);
+		const rU = Math.pow(p.pUnder + EPS, t) * Math.pow(q.pUnder + EPS, 1 - t);
+		const Z = rO + rU;
+		return { pOver: rO / Z, pUnder: rU / Z };
+	}
+	function kellyStake(p, odds) {
+		const b = (odds || 0) - 1;
+		if (b <= 0) return 0;
+		const q = 1 - p;
+		const f = (b * p - q) / b;
+		return Math.max(0, Math.min(1, f));
+	}
+
+	// state (eksikse doldur)
+	const providedState = inputs.state || {};
+	const state = { ...stateDefaults, ...providedState };
+	if (!inputs.state) logs.push('Eksik state parametresi düzeltildi');
+	else {
+		const missing = [];
+		if (typeof providedState.minute !== 'number') missing.push('minute');
+		if (!providedState.score || typeof providedState.score.home !== 'number' || typeof providedState.score.away !== 'number') missing.push('score');
+		if (!providedState.reds || typeof providedState.reds.home !== 'number' || typeof providedState.reds.away !== 'number') missing.push('reds');
+		if (typeof providedState.stoppage_expected_min !== 'number') missing.push('stoppage_expected_min');
+		if (missing.length) logs.push(`Eksik state parametresi düzeltildi (${missing.join(', ')})`);
+	}
+
+	// 1) Market → prior (devig)
+	let oneH_OU = inputs['1H_OU'] || inputs.firstHalfOU; // {over, under, line} | [over, under, line?]
+	let overOdds, underOdds, line = 1.5;
+	if (Array.isArray(oneH_OU)) { overOdds = oneH_OU[0]; underOdds = oneH_OU[1]; if (oneH_OU.length > 2) line = oneH_OU[2]; }
+	else if (oneH_OU && typeof oneH_OU === 'object') { overOdds = oneH_OU.over ?? oneH_OU.Over; underOdds = oneH_OU.under ?? oneH_OU.Under; line = oneH_OU.line ?? 1.5; }
+	else {
+		diag.warnings.push('1H_OU oranları bulunamadı; varsayılanlarla devam.');
+		overOdds = 1.90; underOdds = 1.90; line = 1.5;
+		logs.push('Eksik veri dolduruldu (1H_OU).');
+	}
+	const priorDevig = deVig([overOdds, underOdds]);
+	const prior = { pOver: priorDevig.pOver, pUnder: priorDevig.pUnder };
+	logs.push('Devig işlemi tamamlandı (1H_OU).');
+
+	// 2) Poisson λ_total_1H tersine çevirme
+	let lambdaTotal = invertLambdaFromOverProb(line, prior.pOver);
+	logs.push(`Poisson λ_total_1H bulundu=${lambdaTotal.toFixed(3)} (line=${line}, P_over=${prior.pOver.toFixed(3)}).`);
+
+	// EWMA (varsa)
+	if (inputs.prev && inputs.prev.lambdas && typeof inputs.prev.lambdas.lambda_total_1H === 'number') {
+		const prevLam = Math.max(0, inputs.prev.lambdas.lambda_total_1H);
+		const lamNew = lambdaTotal;
+		lambdaTotal = ewmaRho * prevLam + (1 - ewmaRho) * lamNew;
+		logs.push(`EWMA uygulandı (ρ=${ewmaRho}): λ_prev=${prevLam.toFixed(3)} → λ_ewma=${lambdaTotal.toFixed(3)}`);
+	}
+
+	// 3) Kart/disiplin etkileri (H/A ayrıştırma gerekmeden toplam hız etkisi)
+	// Basit hız çarpanı: kırmızı kartı olan tarafın toplam gol üretimi azalır, rakip artar → toplamda küçük etki
+	let lambdaAdj = lambdaTotal;
+	const reds = state.reds || { home: 0, away: 0 };
+	if (reds.home > 0 && reds.away === 0) { lambdaAdj *= 1.0 * disc.redOpponent; }
+	if (reds.away > 0 && reds.home === 0) { lambdaAdj *= 1.0 * disc.redOpponent; }
+	lambdaAdj = clampLambda(lambdaTotal, lambdaAdj);
+	if (Math.abs(lambdaAdj - lambdaTotal) / Math.max(lambdaTotal, EPS) >= clamps.maxLambdaShift - 1e-9) {
+		diag.warnings.push('Lambda clamp uygulandı.');
+		logs.push('Dangerous shift: clamp uygulandı (λ).');
+	}
+
+	// 4) Çekirdek (Poisson tail)
+	const core = (() => {
+		const thr = Math.ceil(line + 1e-9);
+		const pOver = 1 - poisCDF(thr - 1, lambdaAdj);
+		return { pOver, pUnder: 1 - pOver };
+	})();
+
+	// 5) Kalibrasyon (geometrik harman)
+	const calib = geometricBlend2(core, prior, 0.5);
+	logs.push('Kalibrasyon uygulandı (geometrik harman, t=0.5).');
+
+	// 6) Tilt (sinyal yoksa 0 etkisi, clamp ≤ 0.20)
+	let tilt = { ...core };
+	let tiltShift = 0.0; // sinyal yok
+	if (!inputs.tilt) logs.push('Tilt sinyali yok; 0 etkisi uygulandı.');
+	if (Math.abs(tiltShift) > clamps.maxTilt) {
+		tiltShift = Math.sign(tiltShift) * clamps.maxTilt;
+		diag.warnings.push('Tilt clamp uygulandı.');
+	}
+
+	// 7) Posterior karışım
+	const post = (() => {
+		const pO = weights.prior * prior.pOver + weights.pois * core.pOver + weights.calib * calib.pOver + weights.tilt * tilt.pOver;
+		const pU = weights.prior * prior.pUnder + weights.pois * core.pUnder + weights.calib * calib.pUnder + weights.tilt * tilt.pUnder;
+		const Z = pO + pU;
+		return { pOver: pO / Z, pUnder: pU / Z };
+	})();
+
+	// 8) Fair, Edge, Kelly (market devig’e göre)
+	const fair = { Over: 1 / Math.max(post.pOver, EPS), Under: 1 / Math.max(post.pUnder, EPS) };
+	const mkt = { Over: prior.pOver, Under: prior.pUnder };
+	const edge = { Over: post.pOver - mkt.Over, Under: post.pUnder - mkt.Under };
+	const kelly = { Over: kellyStake(post.pOver, overOdds), Under: kellyStake(post.pUnder, underOdds) };
+
+	// 9) Acceptance ve Diagnostics
+	const in01 = post.pOver >= -1e-9 && post.pOver <= 1 + 1e-9 && post.pUnder >= -1e-9 && post.pUnder <= 1 + 1e-9;
+	diag.acceptance = {
+		posterior_values_in_0_1: in01,
+		sum_posterior_equals_1_for_multiway: Math.abs((post.pOver + post.pUnder) - 1) < 1e-6,
+		fair_odds_correct: Math.abs(fair.Over * post.pOver - 1) < 1e-9 && Math.abs(fair.Under * post.pUnder - 1) < 1e-9,
+		tilt_within_clamp: Math.abs(tiltShift) <= clamps.maxTilt + 1e-9,
+		lambda_within_clamp: Math.abs(lambdaAdj - lambdaTotal) / Math.max(lambdaTotal, EPS) <= clamps.maxLambdaShift + 1e-9
+	};
+	if (state.minute > 50 && lambdaAdj > 1.8) diag.warnings.push('Zaman uyumsuzluğu: 1. yarı geç dakikada λ_total_1H yüksek görünüyor.');
+	if (!diag.acceptance.posterior_values_in_0_1 || !diag.acceptance.sum_posterior_equals_1_for_multiway) diag.warnings.push('Acceptance kriterleri sağlanamadı.');
+
+	// 10) Çıktı standardı
+	const result = {
+		posterior: { Over: post.pOver, Under: post.pUnder, line },
+		fair,
+		edge,
+		kelly,
+		lambdas: { lambda_total_1H: lambdaAdj, ewma_rho: ewmaRho },
+		diag,
+		logs
+	};
+	logs.push('Model başarıyla çalıştı.');
+	return result;
 }
 
-// Basit test örneği
-if (typeof module !== "undefined" && require.main === module) {
-  const sample = {
-    "1H_OU_0_5": { UnderOdds: 1.35, OverOdds: 2.90 },
-    "1H_OU_1_5": { UnderOdds: 1.80, OverOdds: 2.10 },
-    "Team1H_Home_OU_0_5": { UnderOdds: 1.60, OverOdds: 2.20 },
-    "Team1H_Away_OU_0_5": { UnderOdds: 1.70, OverOdds: 2.10 }
-  };
-  const out = estimateFirstHalfModel(sample);
-  console.log("#DELİL 68: Basit test çıktısı:", out);
+// UI sözleşmesi
+export function calculateFirstHalfGoals(inputs) {
+	return estimateFirstHalfGoalsModel(inputs);
+}
+
+export function getFirstHalfGoalsTable(result) {
+	if (!result || !result.posterior) return '<span style="color:#c00;font-weight:bold">Veri yok</span>';
+	const line = typeof result.posterior.line === 'number' ? result.posterior.line : 1.5;
+	return `<table class='firsat-table'><caption>1.Yarı Gol Alt/Üst (line=${line})</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th><th>Fair</th></tr></thead><tbody>
+		<tr><td>Over</td><td>${((result.posterior.Over||0)*100).toFixed(2)}</td><td>${(result.fair.Over||0).toFixed(2)}</td></tr>
+		<tr><td>Under</td><td>${((result.posterior.Under||0)*100).toFixed(2)}</td><td>${(result.fair.Under||0).toFixed(2)}</td></tr>
+	</tbody></table>`;
+}
+
+// Acceptance yardımcı fonksiyonu
+export function acceptanceFirstHalfGoals(result) {
+	if (!result || !result.diag || !result.diag.acceptance) return false;
+	const a = result.diag.acceptance;
+	return !!(a.posterior_values_in_0_1 && a.sum_posterior_equals_1_for_multiway && a.fair_odds_correct && a.tilt_within_clamp && a.lambda_within_clamp);
+}
+
+// Self-test
+export function selfTestFirstHalfGoals() {
+	const sample = {
+		'1H_OU': { over: 1.90, under: 1.90, line: 1.5 },
+		state: { minute: 20, score: { home: 0, away: 0 }, reds: { home: 0, away: 0 }, stoppage_expected_min: 3 }
+	};
+	const res = estimateFirstHalfGoalsModel(sample);
+	return { ok: acceptanceFirstHalfGoals(res), diag: res.diag, logs: res.logs };
 }

@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: macsonucu.js
+// Konum: C:\codes\bahis\futbol\js\macsonucu.js
 // macsonucu.js
 // Maç Sonucu (FT) — Standart model (MS + FT_OU ile μ/ν çözümü)
 

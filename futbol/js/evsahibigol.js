@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: evsahibigol.js
+// Konum: C:\codes\bahis\futbol\js\evsahibigol.js
 // evsahibigol.js
 // Ev sahibi gol modeli (1. yarı ve 2. yarı)
 // Bilimsel etki puanları ve kaynak bahisler

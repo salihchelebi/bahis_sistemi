@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: handikap.js
+// Konum: C:\codes\bahis\futbol\js\handikap.js
 // handikap.js
 // Handikaplı Maç Sonucu (HMS1/HMSX/HMS2) — Standart model
 

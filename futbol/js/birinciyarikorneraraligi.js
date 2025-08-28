@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: birinciyarikorneraraligi.js
+// Konum: C:\codes\bahis\futbol\js\birinciyarikorneraraligi.js
 // birinciyarikorneraraligi.js
 // Bilimsel yüzdesel etki ağırlıkları ile model
 

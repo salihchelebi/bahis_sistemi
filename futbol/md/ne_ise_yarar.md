@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: ne_ise_yarar.md
+Konum: C:\codes\bahis\futbol\md\ne_ise_yarar.md
+-->
 ui.html
 
 {

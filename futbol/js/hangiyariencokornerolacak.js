@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: hangiyariencokornerolacak.js
+// Konum: C:\codes\bahis\futbol\js\hangiyariencokornerolacak.js
 // hangiyariencokornerolacak.js
 // Bilimsel yüzdesel etki (EffectWeights) ve model çıktısı
 // 2.Y 1, 2.Y X, 2.Y 2 ve diğer fırsatlar için

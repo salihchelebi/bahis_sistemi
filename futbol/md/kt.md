@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: kt.md
+Konum: C:\codes\bahis\futbol\md\kt.md
+-->
 # HATIRLATMA PROTOKOLÜ — KALICI HEADER
 
 🔔 Her kodlama öncesinde ve her 5 kodlamada bir:

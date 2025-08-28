@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: branching.md
+Konum: C:\codes\bahis\yedek\docs\github\branching.md
+-->
 # T2–T3 — Feature Branch, PR ve Merge Akışı
 
 ## Branch isimlendirme

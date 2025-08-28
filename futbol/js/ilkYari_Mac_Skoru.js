@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: ilkYari_Mac_Skoru.js
+// Konum: C:\codes\bahis\futbol\js\ilkYari_Mac_Skoru.js
 ilkYari_Mac_Skoru.js
 // İlk Yarı / Maç Sonucu (HT/FT — 9 seçenek) — Standart model
 

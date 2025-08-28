@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: new_feature_branch.ps1
+# Konum: C:\codes\bahis\ps1\new_feature_branch.ps1
 param([Parameter(Mandatory=$true)][string]$Name)
 
 Write-Host "Yeni feature branch: feature/$Name" -ForegroundColor Cyan

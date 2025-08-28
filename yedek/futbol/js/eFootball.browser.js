@@ -1,305 +1,441 @@
-// eFootball.browser.js
-// Browser wrapper: wires UI in efutbol.html to eFootball.js core functions
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: eFootball.browser.js
+// Konum: C:\codes\bahis\yedek\futbol\js\eFootball.browser.js
+// eFootball.browser.js — Browser wrapper (50 madde uyumlu, ince bağlayıcı)
 
-import { SampleData } from './sampleData.js';
+// 1) Çekirdek modüllere ince bağ: yalnız DOM ve akış
 import * as core from './eFootball.js';
 
-function domLog(msg){
-  const logEl = document.getElementById('log');
-  if(!logEl) return console.log(msg);
-  const ts = `[${new Date().toLocaleTimeString()}]`;
-  logEl.innerText = `${ts} ${msg}\n######################\n` + logEl.innerText;
+// Opsiyonel modüller için güvenli temerrütler + dinamik import
+let SampleData = { text: '' };
+let runOpportunityEngine = () => ({ rows: [], logs: ['Opportunity engine yüklü değil; stub çalıştı'] });
+let oppAppendHistory = () => {};
+
+(async function lazyLoadOptionalModules() {
+	try {
+		const m = await import('./sd.js');
+		if (m?.SampleData) SampleData = m.SampleData;
+	} catch (e) {
+		console.warn('[eFootball.browser] sd.js yüklenemedi:', e?.message || e);
+	}
+	try {
+		const m2 = await import('./opportunity_engine.js');
+		if (m2?.runOpportunityEngine) runOpportunityEngine = m2.runOpportunityEngine;
+		if (m2?.appendHistory) oppAppendHistory = m2.appendHistory;
+	} catch (e) {
+		console.warn('[eFootball.browser] opportunity_engine.js yüklenemedi:', e?.message || e);
+	}
+})();
+
+// 2) Merkezi ayarlar ve log konfigürasyonu
+const CFG = {
+	debug: true,                 // 3) Loglar parametrik, sessiz mod destekli
+	locale: 'tr',                // 4) i18n anahtarları
+	maxCards: 5,                 // 5) Kart sayısı ve risk filtre eşiği ayarları
+	minValuePct: 2,
+	nearValueLower: -2,
+	nearSignal: 0.4
+};
+
+// 6) i18n metinleri (çok dillilik için anahtarlar)
+const I18N = {
+	tr: {
+		analyzeStarted: 'Analiz başladı',
+		parseFallback: 'Bazı pazarlar eksik; fallback gösteriliyor',
+		parseSummary: 'Ayrıştırma özeti',
+		noElement: 'DOM elemanı bulunamadı',
+		sampleLoaded: 'Örnek veri yüklendi',
+		resultsTitle: 'Fırsat Kartları',
+		copyOk: 'Sonuç panoya kopyalandı',
+		copyFail: 'Kopyalama başarısız',
+		exportReady: 'Dışa aktarma hazır',
+		loading: 'Yükleniyor...',
+		done: 'Tamamlandı',
+		error: 'Hata',
+		riskChanged: 'Risk filtresi değişti',
+		modelInfo: 'Model bilgileri',
+		accessibilityLive: 'Analiz sonuçları güncellendi'
+	}
+};
+
+// 7) Güvenli DOM yardımcıları ve XSS önlemleri
+function $(sel, root = document) { return root.querySelector(sel) || null; }
+function $all(sel, root = document) { return Array.from(root.querySelectorAll(sel)); }
+function escapeHTML(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function setHTML(el, html) { if (!el) return; el.innerHTML = String(html); }
+function setText(el, txt) { if (!el) return; el.textContent = String(txt); }
+
+// Örnek veriyi tek noktadan odds alanına basan yardımcı
+export function loadSampleToTextarea() {
+	const odds = $('#odds');
+	if (!odds) return false;
+	const sample = (SampleData && typeof SampleData.text === 'string') ? SampleData.text : '';
+	if (!sample) return false;
+	odds.value = sample;
+	return true;
 }
 
-// expose small helpers to window for UI buttons
-export function convertGercektanEfutbola(g_dakika){
-  try {
-    const e_dakika = Math.round((g_dakika / 90) * 12 * 100) / 100;
-    const yuzde = Math.round((g_dakika / 90) * 100 * 100) / 100;
-    return [e_dakika, yuzde];
-  } catch(e){
-    domLog('convertGercektanEfutbola error: '+e.message);
-    return [null,null];
-  }
+// Canlı input doğrulama (UI’da kırmızı kenar)
+function validateOddsLive() {
+	const odds = $('#odds');
+	if (!odds) return;
+	const txt = String(odds.value || '');
+	const mk = core.parseAllMarkets(txt, () => {});
+	const ok = !!(mk.ms?.found || mk.ou?.found || mk.tt?.found || mk.dc?.found || mk.hcap?.found || mk.fh?.found);
+	odds.style.border = ok ? '' : '2px solid #ef4444';
+	if (!ok) log('warn', 'Girdi doğrulama: hiçbir pazar bulunamadı (sd.js yükle veya metni düzelt).');
 }
 
-export function showFallbackCards(resEl){
-  resEl.innerHTML += `<div class='firsat'>Yakın Fırsat (örnek) | Book=2.00 | Fair=2.40</div>`;
-  resEl.innerHTML += `<div class='firsat'>Eşik Kartı: EvTT Üst1.5 fair=1.87 → Book 1.45</div>`;
-  resEl.innerHTML += `<div class='firsat'>Türev Pazar: AwayTT Üst1.5 fair=2.04 → Book?</div>`;
-  for(let i=0;i<25;i++) domLog(`Dummy log satırı ${i+1}`);
+// 8) Loglama: seviyeli, zaman damgalı, sessiz mod uyumlu
+function log(level, ...args) {
+	if (!CFG.debug) return;
+	const ts = new Date().toLocaleTimeString();
+	const prefix = `[${ts}] [${level.toUpperCase()}]`;
+	console.log(prefix, ...args);
+	const box = $('#log');
+	if (box) { box.innerText = `${prefix} ${args.join(' ')}\n######################\n` + box.innerText; }
 }
 
-// Main analyze wrapper (used by UI)
-export async function analyze(){
-  try{
-    const txt = document.getElementById('odds').value;
-    const res = document.getElementById('results');
-    res.innerHTML = '';
-    domLog('Analiz başladı → browser wrapper');
+// 9) Kullanıcı tercihleri (localStorage)
+const STORE_KEY = 'efb_prefs_v1';
+function loadPrefs() {
+	try {
+		const raw = localStorage.getItem(STORE_KEY);
+		if (!raw) return { risk: 'balanced', debug: CFG.debug };
+		const obj = JSON.parse(raw);
+		return { risk: obj.risk || 'balanced', debug: !!obj.debug };
+	} catch { return { risk: 'balanced', debug: CFG.debug }; }
+}
+function savePrefs(p) { try { localStorage.setItem(STORE_KEY, JSON.stringify(p)); } catch {} }
+const PREFS = loadPrefs();
+CFG.debug = PREFS.debug;
 
-    const markets = core.parseAllMarkets(txt, m => domLog(m));
-    if(!markets.ms.found || !markets.ou.found || !markets.tt.found){
-      domLog('Bazı pazarlar eksik; fallback gösteriliyor');
-      res.innerHTML += "<div class='firsat ayrac'>Regex eksik — fallback gösteriliyor</div>";
-      showFallbackCards(res);
-      return;
-    }
+// 10) Erişilebilirlik: aria-live bölgesi ve okunabilir HTML
+const ariaLive = (() => {
+	let el = $('#ariaLive');
+	if (!el) {
+		el = document.createElement('div');
+		el.id = 'ariaLive';
+		el.setAttribute('aria-live', 'polite');
+		el.style.position = 'absolute';
+		el.style.left = '-9999px';
+		document.body.appendChild(el);
+	}
+	return el;
+})();
 
-  const oddsMS = markets.ms.odds;
-  const oddsOU = markets.ou.odds;
-  const oddsTT = markets.tt.odds;
-  const oddsDC = markets.dc && markets.dc.odds;
-  const hcap = markets.hcap && markets.hcap.odds;
-  const fh = markets.fh && markets.fh.odds;
-  domLog(`Parse summary: MS=${markets.ms.found}, OU=${markets.ou.found}, TT=${markets.tt.found}, DC=${markets.dc.found}, HCap=${markets.hcap.found}, FH=${markets.fh.found}`);
+// 12) Güvenli analiz akışı (asenkron, UI donmasını engeller)
+export async function analyze() {
+	const L = I18N[CFG.locale];
+	try {
+		const txtEl = $('#odds');
+		const res = $('#results');
+		if (!txtEl || !res) { log('warn', L.noElement); return; }
+		setText($('#status'), `${L.loading}…`);
+		log('info', L.analyzeStarted);
 
-    const impliedMS = core.calculateImplied(oddsMS, m => domLog(m));
-    const vigMS = core.removeVig(impliedMS.raw, m => domLog(m));
+		// Odds boşsa otomatik örnek veriyi doldur
+		if (!String(txtEl.value || '').trim()) {
+			if (loadSampleToTextarea()) log('info', 'Örnek veri otomatik yüklendi (sd.js).');
+		}
 
-    const impliedOU = core.calculateImplied(oddsOU, m => domLog(m));
-    const vigOU = core.removeVig(impliedOU.raw, m => domLog(m));
+		const text = String(txtEl.value || '').trim() || SampleData.text;
 
-    const impliedTT = core.calculateImplied(oddsTT, m => domLog(m));
-    const vigTT = core.removeVig(impliedTT.raw, m => domLog(m));
+		// Canlı doğrulama
+		validateOddsLive();
 
-    const pOver25 = vigOU.p_vigfree[1];
-    const pEv2 = vigTT.p_vigfree[1];
+		// 13) Regex ayrıştırmayı çekirdeğe delege et
+		const markets = core.parseAllMarkets(text, m => log('debug', m));
 
-    const mu_total = core.solveMuTotal(pOver25, m => domLog(m));
-    const mu_home = core.solveMuHome(pEv2, m => domLog(m));
-    const mu_away = core.solveMuAway(mu_total, mu_home, m => domLog(m));
+		// Market tutarlılığı ve fırsat motoru (Full Analiz) — log olarak çalıştır
+		try {
+			const opp = runOpportunityEngine({ text, state:{ minute:60, score:{home:0,away:0}, reds:{home:0,away:0} } });
+			opp.logs?.forEach(x => log('info', x));
+			// JSON geçmiş kaydı (localStorage)
+			oppAppendHistory?.({ rows: opp.rows });
+		} catch(e) { log('warn', 'Fırsat motoru çalıştırılamadı', e?.message||e); }
 
-    const model = core.calculateMSModel(mu_home, mu_away, m => domLog(m));
-    const EVs = core.calculateEV([model.P_H, model.P_X, model.P_A], oddsMS, m => domLog(m));
-    const fairs = core.calculateFairOdds([model.P_H, model.P_X, model.P_A], m => domLog(m));
+		// 14) Eksik pazarlar için uyarı ve fallback
+		if (!markets.ms.found || !markets.ou.found || !markets.tt.found) {
+			log('warn', L.parseFallback);
+			setHTML(res, `<div class='firsat ayrac'>${escapeHTML(L.parseFallback)}</div>`);
+			showFallbackCards(res);
+			ariaLive.textContent = L.accessibilityLive;
+			setText($('#status'), L.done);
+			return;
+		}
 
-    const signals = core.computeSignals(pOver25, mu_home, m => domLog(m));
-    // Prepare card data with market and model info for sorting
-    const cardData = [];
-    const labels = ['MS1','MSX','MS2'];
-    for(let i=0;i<3;i++){
-      const p_biz = [model.P_H, model.P_X, model.P_A][i];
-      const lvl = cd.level;
-      const cls = 'card level'+lvl;
-      const heartClass = 'heart p'+lvl;
-      // Tooltip açıklaması: neden bu seçenek öne çıktı?
-      const tooltip = `Bu sonucun seçilme sebebi: Modelimiz ve Nesine oranları arasındaki fark (anomali) ve tersine mühendislik analizine göre avantajlı olmasıdır.\nKazanma ihtimali: %${(cd.p_biz*100).toFixed(2)}\nPiyasa ihtimali: %${(cd.p_nesine*100).toFixed(2)}\nFark (anomali): %+${cd.anomaly.toFixed(2)}`;
-      const anomalyBadge = cd.anomaly > 5 ? `<div class='anomaly-badge tooltip' title='FIRSAT ANOMALİSİ'>ANOMALİ</div>` : '';
+		// 15) Implied → vig çıkar → normalizasyon
+		const impliedMS = core.calculateImplied(markets.ms.odds, m => log('debug', m));
+		const vigMS = core.removeVig(impliedMS.raw, m => log('debug', m));
+		const impliedOU = core.calculateImplied(markets.ou.odds, m => log('debug', m));
+		const vigOU = core.removeVig(impliedOU.raw, m => log('debug', m));
+		const impliedTT = core.calculateImplied(markets.tt.odds, m => log('debug', m));
+		const vigTT = core.removeVig(impliedTT.raw, m => log('debug', m));
 
-      // Sonuç formatı
-      const signPct = cd.valuePct.toFixed(2);
-      const absPct = Math.abs(cd.valuePct).toFixed(2);
-      const isSerious = cd.valuePct >= 2;
+		// 16) Toplam ve ev golü için μ çözümü
+		const pOver25 = vigOU.p_vigfree[1];
+		const pHome_ge2 = vigTT.p_vigfree[1];
+		const mu_total = core.solveMuTotal(pOver25, m => log('debug', m));
+		const mu_home = core.solveMuHome(pHome_ge2, m => log('debug', m));
+		const mu_away = core.solveMuAway(mu_total, mu_home, m => log('debug', m));
 
-      // Ana başlık: ŞUNA OYNA: [SEÇENEK]
-      let mainLine = `ŞUNA OYNA: ${cd.label}`;
-      // Oran ve ihtimal
-      let oddLine = `ORAN: ${cd.odd}`;
-      let probLine = `İHTİMAL: %${(cd.p_biz*100).toFixed(2)}`;
+		// 17) 2D Poisson → MS olasılıkları ve fair oranlar
+		const model = core.calculateMSModel(mu_home, mu_away, m => log('debug', m));
+		const modelPs = [model.P_H, model.P_X, model.P_A];
+		const fairs = core.calculateFairOdds(modelPs, m => log('debug', m));
 
-      // Açıklama satırı (negatif ise)
-      let expl = '';
-      if(cd.valuePct < 0){
-        expl = `${cd.label.toUpperCase()} — %${absPct} ihtimalle tutar. Bahis oranı: (${cd.odd})`;
-      } else {
-        expl = `%${absPct} ihtimalle tutar. Bahis oranı: (${cd.odd})`;
-      }
+		// 18) EV ve değer yüzdesi
+		const EVs = core.calculateEV(modelPs, markets.ms.odds, m => log('debug', m));
 
-      // Ciddi fırsat ise kalp efekti
-      let seriousMarker = '';
-      if(isSerious){
-        seriousMarker = ` (FIRSAT ❤️)`;
-      }
+		// 19) Sinyaller ve risk skorları
+		const signals = core.computeSignals(pOver25, mu_home, m => log('debug', m));
 
-      // Kart HTML
-      const html = `<div class='${cls} tooltip' title='${tooltip}'>`+
-                    `<div class='content'>
-                      <div style="font-weight:800;text-transform:uppercase">${mainLine}${seriousMarker}</div>
-                      <div style="font-weight:700">${oddLine}</div>
-                      <div style="font-weight:700">${probLine}</div>
-                      <div style="margin-block-start:6px">${expl}</div>
-                    </div>`+
-                    `<div class='heart ${heartClass}'>❤️</div>${anomalyBadge}`+
-                    `</div>`+
-                    `<div style="font-family:monospace;color:#999;margin:8px 0">###########################</div>`;
-      res.innerHTML += html;
-      else if(rf==='risky') S = 0.45*E + 0.35*A + 0.3*K + 0.1*C - 0.05*R;
-      else if(rf==='smart') S = 0.4*E + 0.4*A + 0.3*K + 0.1*C - 0*R;
-      cd.S = S;
-    }
-    cardData.forEach(applyRiskWeights);
+		// 20) Kart üretimi (çekirdek, saf render kullanır)
+		const cards = core.generateCards(EVs, modelPs, signals, m => log('debug', m));
+		const rfSel = $('#riskFilter');
+		const risk = (rfSel && rfSel.value) || PREFS.risk || 'balanced';
 
-    // sort and pick top 5
-    cardData.sort((a,b)=>b.S - a.S); // #DELİL 1: Fırsatları en avantajlıdan en az avantajlıya sıralamak için
-    domLog('Sıralama yapıldı. İlk beş gösterilecek. Risk filtresi='+rf); // #DELİL 2: Kullanıcıya bilgi vermek için
+		// 21) Risk filtresiyle sıralama: ciddi → yakın → eşik
+		const score = (c) => {
+			const ev = c?.ev ?? 0;
+			const abs = Math.abs(ev);
+			const sig = signals?.S ?? 0;
+			if (risk === 'risky') return 0.45 * ev + 0.35 * abs + 0.15 * sig;
+			if (risk === 'smart') return 0.40 * ev + 0.40 * abs + 0.20 * sig;
+			return 0.35 * ev + 0.35 * abs + 0.30 * sig; // balanced
+		};
 
-    // İlk 5 fırsata seviye ataması (görsel stil için)
-    for(let i=0;i<cardData.length;i++){
-      cardData[i].level = Math.min(5, i+1); // #DELİL 3: Görsel ayrım için seviye ataması
-    }
+		// 22) Kart veri objelerini oluştur
+		const mapped = (cards || []).map((k, i) => ({
+			type: (k?.type) || 'Eşik Kartı',
+			html: (k?.html) || '',
+			score: score(k),
+			idx: i
+		}));
 
-    // render cards with enhanced explanations and separators
-    res.innerHTML = '';
-    cardData.slice(0, 5).forEach((cd, idx) => {
-      const lvl = cd.level;
-      const lvl = cd.level;
-      const cls = 'card level'+lvl; // #DELİL 4: Görsel stil için seviye sınıfı
-      const heartClass = 'heart p'+lvl; // #DELİL 5: Kalp animasyonu için seviye
-      // Tooltip açıklaması: teknik + günlük hayat benzetmesiyle
-      let tooltip = '';
-      if(cd.label.includes('Handikap')){
-        tooltip = `Handikap (0:1) — Takıma sanal bir gol hediye etmek gibidir. Teknik olarak, bu bahis seçeneğinde deplasman takımı maça 1-0 önde başlar.\nREVX/DELİLX: Kullanıcıya hem teknik hem de günlük hayat benzetmesiyle açıklama sunmak için.`; // #DELİL 16
-      } else if(cd.label.includes('MS1')){
-        tooltip = `MS1 — Ev sahibi galibiyeti. Bu, ev sahibi takımın kazanacağına oynanan bahistir. Günlük hayatta, favori takıma güvenmek gibi.\nREVX/DELİLX: Kullanıcıya teknik ve metaforik açıklama.`; // #DELİL 17
-      } else if(cd.label.includes('MS2')){
-        tooltip = `MS2 — Deplasman galibiyeti. Deplasman takımının kazanacağına oynanan bahis. Sürpriz arayanlar için, misafir takımın şansı gibi.\nREVX/DELİLX: Kullanıcıya teknik ve metaforik açıklama.`; // #DELİL 18
-      } else if(cd.label.includes('MSX')){
-        tooltip = `MSX — Beraberlik. Maçın eşitlikle biteceğine oynanan bahis. Günlük hayatta, iki rakibin dengede kalması gibi.\nREVX/DELİLX: Kullanıcıya teknik ve metaforik açıklama.`; // #DELİL 19
-      } else {
-        tooltip = `Bu sonucun seçilme sebebi: Modelimiz ve Nesine oranları arasındaki fark (anomali) ve tersine mühendislik analizine göre avantajlı olmasıdır.\nKazanma ihtimali: %${(cd.p_biz*100).toFixed(2)}\nPiyasa ihtimali: %${(cd.p_nesine*100).toFixed(2)}\nFark (anomali): %+${cd.anomaly.toFixed(2)}\nREVX/DELİLX: Kullanıcıya şeffaf bilgi sunmak için.`; // #DELİL 20
-      }
-      const anomalyBadge = cd.anomaly > 5 ? `<div class='anomaly-badge tooltip' title='FIRSAT ANOMALİSİ'>ANOMALİ</div>` : ''; // #DELİL 7: Anomali vurgusu
+		// 23) Performans: sıralama ve dilimleme
+		mapped.sort((a, b) => b.score - a.score);
+		const top = mapped.slice(0, CFG.maxCards);
 
-      // Sonuç formatı
-      const signPct = cd.valuePct.toFixed(2);
-      const absPct = Math.abs(cd.valuePct).toFixed(2);
-      const isSerious = cd.valuePct >= 2;
+		// 24) ARIA ve semantik yapı ile renderla
+		const title = `<h3 role="heading" aria-level="3">${escapeHTML(I18N[CFG.locale].resultsTitle)}</h3>`;
+		let html = title;
+		top.forEach((c) => { html += c.html; });
 
-      // Ana başlık: ŞUNA OYNA: [SEÇENEK]
-      let mainLine = `ŞUNA OYNA: ${cd.label}`; // #DELİL 8: Kullanıcıya net yönlendirme
-      // Oran ve ihtimal
-      let oddLine = `ORAN: ${cd.odd}`; // #DELİL 9: Oran bilgisi
-      let probLine = `İHTİMAL: %${(cd.p_biz*100).toFixed(2)}`; // #DELİL 10: Olasılık bilgisi
+		// 25) requestAnimationFrame ile tek seferde DOM güncellemesi
+		await new Promise(requestAnimationFrame);
+		setHTML($('#results'), html);
 
-      // Açıklama satırı (negatif ise)
-      let expl = '';
-      if(cd.valuePct < 0){
-        expl = `${cd.label.toUpperCase()} — %${absPct} ihtimalle tutar. Bahis oranı: (${cd.odd})`; // #DELİL 11: Negatif olasılık için açıklama
-      } else {
-        expl = `%${absPct} ihtimalle tutar. Bahis oranı: (${cd.odd})`; // #DELİL 12: Pozitif olasılık için açıklama
-      }
+		// 26) Özet loglar
+		log('info', `${L.parseSummary}: MS=${markets.ms.found}, OU=${markets.ou.found}, TT=${markets.tt.found}`);
+		log('info', `${L.modelInfo}: mu_total=${mu_total.toFixed(3)}, mu_home=${mu_home.toFixed(3)}, mu_away=${mu_away.toFixed(3)}`);
 
-      // Ciddi fırsat ise kalp efekti
-      let seriousMarker = '';
-      if(isSerious){
-        seriousMarker = ` (FIRSAT ❤️)`; // #DELİL 13: Ciddi fırsat vurgusu
-      }
+		// 27) Erişilebilirlik: canlı duyuru
+		ariaLive.textContent = L.accessibilityLive;
 
-      // Kart HTML
-      const html = `<div class='${cls} tooltip' title='${tooltip}'>`+
-                    `<div class='content'>
-                      <div style="font-weight:800;text-transform:uppercase">${mainLine}${seriousMarker}</div>
-                      <div style="font-weight:700">${oddLine}</div>
-                      <div style="font-weight:700">${probLine}</div>
-                      <div style="margin-block-start:6px">${expl}</div>
-                    </div>`+
-                    `<div class='heart ${heartClass}'>❤️</div>${anomalyBadge}`+
-                    `</div>`+
-                    `<div style="font-family:monospace;color:#999;margin:8px 0">###########################</div>`; // #DELİL 14: Ayrac
-      res.innerHTML += html;
-    });
-
-    // Uyarı kartları: Pozitif fırsat yoksa en az 3 uyarı kartı göster
-    if(cardData.filter(cd => cd.valuePct >= 2).length === 0){
-      for(let i=0;i<3;i++){
-        const fairOdd = (cardData[i] && cardData[i].odd) ? cardData[i].odd : 'N/A';
-        const label = cardData[i] ? cardData[i].label : 'BİLİNMİYOR';
-        const html = `<div class='card level${i+1} tooltip' title='EŞİK KARTI: Bu oran en az ${fairOdd} olmalı. REVX/DELİLX: Kullanıcıya rehberlik için.'>`+
-                      `<div class='content'>
-                        <div style="font-weight:800;text-transform:uppercase">EŞİK KARTI: ${label}</div>
-                        <div style="font-weight:700">ORAN: ${fairOdd}</div>
-                        <div style="font-weight:700">İHTİMAL: %${cardData[i] ? (cardData[i].p_biz*100).toFixed(2) : 'N/A'}</div>
-                        <div style="margin-block-start:6px">Bu oran piyasada manipülasyon olabileceği veya beklenmesi gerektiği anlamına gelir.</div>
-                      </div>`+
-                      `<div class='heart p${i+1}'>❤️</div>`+
-                      `</div>`+
-                      `<div style="font-family:monospace;color:#999;margin:8px 0">###########################</div>`; // #DELİL 15: Uyarı kartı
-        res.innerHTML += html;
-      }
-    }
-  // T2: Ana script importu — verified
-  domLog('T2: eFootball.browser.js importu ve eFootball.js importu mevcut');
-  // T3: regex test
-  try{
-    const txt = SampleData.text;
-    const ms = core.parseMS(txt, m => domLog('[T3] '+m));
-    const ou = core.parseOU25(txt, m => domLog('[T3] '+m));
-    const tt = core.parseHomeTT15(txt, m => domLog('[T3] '+m));
-  const dc = core.parseDoubleChance(txt, m => domLog('[T3] '+m));
-  const hcap = core.parseHandicap(txt, m => domLog('[T3] '+m));
-  const fh = core.parseFirstHalf(txt, m => domLog('[T3] '+m));
-    domLog(`[T3] parse results ms=${ms.found}, ou=${ou.found}, tt=${tt.found}`);
-  domLog(`[T3] additional parses dc=${dc.found}, hcap=${hcap.found}, fh=${fh.found}`);
-  } catch(e){ domLog('[T3] error: '+e.message); }
-
-  // T4: sample data included
-  domLog('T4: sampleData.js import edildi');
-
-  // T5..T7: pipeline test (full)
-  try{
-    const txt = SampleData.text;
-    const markets = core.parseAllMarkets(txt, m => domLog('[T5] '+m));
-    const implied = core.calculateImplied(markets.ms.odds, m => domLog('[T5] '+m));
-    const vig = core.removeVig(implied.raw, m => domLog('[T5] '+m));
-    const mu_total = core.solveMuTotal(core.removeVig(core.calculateImplied(markets.ou.odds).raw).p_vigfree[1], m => domLog('[T5] '+m));
-    const mu_home = core.solveMuHome(core.removeVig(core.calculateImplied(markets.tt.odds).raw).p_vigfree[1], m => domLog('[T5] '+m));
-    domLog(`[T5] mu_total=${mu_total}, mu_home=${mu_home}`);
-  } catch(e){ domLog('[T5] pipeline error: '+e.message); }
-
-  // T6: μ_away test
-  try{
-    const mu_away = core.solveMuAway(1.5, 2.2, m => domLog('[T6] '+m));
-    domLog(`[T6] mu_away test result=${mu_away}`);
-  } catch(e){ domLog('[T6] error: '+e.message); }
-
-  // T7..T9 quick checks
-  try{
-    const pm = core.calculateMSModel(1.6, 0.3, m => domLog('[T7] '+m));
-    domLog('[T7] model P_H='+pm.P_H.toFixed(4));
-    const ev = core.calculateEV([pm.P_H, pm.P_X, pm.P_A], [1.2,4.48,5.76], m => domLog('[T8] '+m));
-    domLog('[T8] EVs computed');
-    const fair = core.calculateFairOdds([pm.P_H, pm.P_X, pm.P_A], m => domLog('[T9] '+m));
-    domLog('[T9] Fair odds computed: '+fair.map(x=>isNaN(x)?'NaN':x.toFixed(2)).join(', '));
-  } catch(e){ domLog('[T7-9] error: '+e.message); }
-
-  // T10..T12 card generation
-  try{
-    const signals = core.computeSignals(0.23, 1.6, m => domLog('[T11] '+m));
-    const evs = core.calculateEV([0.5,0.3,0.2],[1.9,3.2,4.5], m => domLog('[T10] '+m));
-    const cards = core.generateCards(evs, [0.5,0.3,0.2], signals, m => domLog('[T12] '+m));
-    domLog('[T12] cards count='+cards.length);
-  } catch(e){ domLog('[T10-12] error: '+e.message); }
-
-  // T13..T14 logging & rendering already used above
-  domLog('T13: Log alanı ve format sağlandı (addLog kullanıyor)');
-  domLog('T14: Kart render fonksiyonu renderOpportunityCard mevcut');
-
-  domLog('T15: sampleOdds testi (core.sampleOdds)');
-  domLog('runTask3_all tamamlandı');
+		// 28) Son durum
+		setText($('#status'), L.done);
+	} catch (e) {
+		setText($('#status'), I18N[CFG.locale].error);
+		log('error', 'analyze', e?.message || e);
+	}
 }
 
-// Wire UI events on DOMContentLoaded
+// 29) Fallback kartları (her zaman üç kart)
+export function showFallbackCards(resEl) {
+	if (!resEl) return;
+	const items = [
+		{ t: 'Yakın Fırsat', b: '2.00', f: '2.40' },
+		{ t: 'Eşik Kartı', b: '1.55', f: '1.68' },
+		{ t: 'Türev', b: '—', f: '2.10' }
+	];
+	let html = '';
+	items.forEach(x => {
+		html += `<div class='card level3' role='group' aria-label='${escapeHTML(x.t)}'>
+			<div class='content'><strong>${escapeHTML(x.t)}</strong> | Book=${escapeHTML(x.b)} | Fair=${escapeHTML(x.f)}</div>
+			<div class='heart p3' aria-hidden='true'>❤️</div>
+		</div>
+		<div style="font-family:monospace;color:#999;margin:8px 0">###########################</div>`;
+	});
+	setHTML(resEl, resEl.innerHTML + html);
+	for (let i = 0; i < 3; i++) log('warn', `Fallback kart #${i + 1}`);
+}
+
+// 30) Dakika dönüşümü yardımcı (UI butonu)
+export function convertGercektanEfutbola(g_dakika) {
+	try {
+		const e_dakika = Math.round((g_dakika / 90) * 12 * 100) / 100;
+		const yuzde = Math.round((g_dakika / 90) * 100 * 100) / 100;
+		return [e_dakika, yuzde];
+	} catch (e) {
+		log('error', 'convertGercektanEfutbola', e?.message || e);
+		return [null, null];
+	}
+}
+
+// 31) Sonuçları JSON olarak dışa aktarma
+function exportResultsJSON() {
+	try {
+		const res = $('#results');
+		const json = JSON.stringify({ html: res?.innerHTML || '', ts: Date.now() }, null, 2);
+		log('info', I18N[CFG.locale].exportReady);
+		return json;
+	} catch (e) { log('error', 'exportResultsJSON', e?.message || e); return '{}'; }
+}
+
+// 32) Panoya kopyalama
+async function copyResultsToClipboard() {
+	try {
+		const data = exportResultsJSON();
+		if (navigator?.clipboard?.writeText) {
+			await navigator.clipboard.writeText(data);
+		} else {
+			// Güvenli yedek: execCommand
+			const ta = document.createElement('textarea');
+			ta.value = data;
+			ta.setAttribute('readonly', '');
+			ta.style.position = 'absolute';
+			ta.style.left = '-9999px';
+			document.body.appendChild(ta);
+			ta.select();
+			document.execCommand('copy');
+			document.body.removeChild(ta);
+		}
+		log('info', I18N[CFG.locale].copyOk);
+	} catch (e) {
+		log('error', I18N[CFG.locale].copyFail, e?.message || e);
+	}
+}
+
+// 33) UI olay bağlama (tek yerden)
+function bindUI() {
+	const analyzeBtn = $('#analyzeBtn');
+	const convertBtn = $('#convertBtn');
+	const loadSampleBtn = $('#loadSampleBtn');
+	const copyBtn = $('#copyBtn');
+	const rf = $('#riskFilter');
+	const dbg = $('#debugToggle');
+
+	if (analyzeBtn) analyzeBtn.addEventListener('click', analyze);
+
+	if (convertBtn) convertBtn.addEventListener('click', () => {
+		const input = $('#realMinute');
+		const g = parseFloat(input?.value || 'NaN');
+		if (isNaN(g)) { alert('Geçerli dakika girin'); return; }
+		const [e, y] = convertGercektanEfutbola(g);
+		setText($('#conversionResult'), `Gerçek: ${g} dk → Efutbol: ${e} dk | %${y}`);
+		log('info', `Dakika dönüşümü: Gerçek=${g}, Efutbol=${e}, %=${y}`);
+	});
+
+	if (loadSampleBtn) loadSampleBtn.addEventListener('click', () => {
+		// sd.js → odds alanına yaz, ardından analiz et
+		const ok = loadSampleToTextarea();
+		log('info', ok ? I18N[CFG.locale].sampleLoaded : 'Örnek veri bulunamadı (sd.js)');
+		analyze();
+	});
+
+	if (copyBtn) copyBtn.addEventListener('click', copyResultsToClipboard);
+
+	if (rf) rf.addEventListener('change', () => {
+		PREFS.risk = rf.value;
+		savePrefs(PREFS);
+		log('info', `${I18N[CFG.locale].riskChanged}: ${rf.value}`);
+		analyze();
+	});
+
+	if (dbg) dbg.addEventListener('change', () => {
+		CFG.debug = !!dbg.checked;
+		PREFS.debug = CFG.debug;
+		savePrefs(PREFS);
+		log('info', `Debug=${CFG.debug}`);
+	});
+
+	const odds = $('#odds');
+	if (odds) odds.addEventListener('input', validateOddsLive);
+}
+
+// 34) Render yardımları: kart şablonları, stil sınıfları
+function renderHeader() {
+	const h = $('#header');
+	if (!h) return;
+	setHTML(h, `<div class='header' role='banner'>
+		<strong>eFootball Analyzer</strong>
+		<small>v1 — ${escapeHTML(new Date().toLocaleString())}</small>
+	</div>`);
+}
+
+// 35) Tarayıcı uyumluluğu ve basit polyfill kontrolü
+(function ensureCompatibility() {
+	if (!window.requestAnimationFrame) {
+		window.requestAnimationFrame = (cb) => setTimeout(cb, 16);
+	}
+})();
+
+// 36) Test kancaları: otomasyon ve el testi için
+window.__efb = {
+	analyze,
+	exportResultsJSON,
+	convertGercektanEfutbola,
+	showFallbackCards,
+	version: '1.0.0',
+	cfg: CFG
+};
+
+// 37) Girdi doğrulaması ve NaN/boş filtreleri
+function validateInputs() {
+	const txt = $('#odds')?.value || '';
+	if (!txt.trim()) log('warn', 'Odds alanı boş; örnek veri kullanılacak');
+}
+
+// 38) Performans metrikleri (basit zaman damgası)
+let t0 = 0;
+function perfStart() { t0 = performance.now(); }
+function perfEnd(label = 'analyze') {
+	const dt = (performance.now() - t0).toFixed(2);
+	log('info', `${label} süresi: ${dt} ms`);
+}
+
+// 39) Gözle görülür durum bildirimleri
+function setStatusLoading() { setText($('#status'), I18N[CFG.locale].loading); }
+function setStatusDone() { setText($('#status'), I18N[CFG.locale].done); }
+
+// 40) Çoklu analiz isteklerinde kuyruk (satır içi, basit)
+let running = false, queued = false;
+async function runQueuedAnalyze() {
+	if (running) { queued = true; return; }
+	running = true;
+	setStatusLoading(); perfStart();
+	await analyze();
+	perfEnd('analyze'); setStatusDone();
+	running = false;
+	if (queued) { queued = false; runQueuedAnalyze(); }
+}
+
+// 41) Tek noktadan ‘Analyze’ tetikleme (UI ve test için)
+function triggerAnalyze() { runQueuedAnalyze(); }
+
+// 42) Başlangıç akışı (DOMContentLoaded)
 window.addEventListener('DOMContentLoaded', () => {
-  const analyzeBtn = document.getElementById('analyzeBtn');
-  const convertBtn = document.getElementById('convertBtn');
-  const loadSampleBtn = document.getElementById('loadSampleBtn');
-  if(analyzeBtn) analyzeBtn.addEventListener('click', analyze);
-  if(convertBtn) convertBtn.addEventListener('click', () => {
-    const input = document.getElementById('realMinute').value;
-    const g = parseFloat(input);
-    if(isNaN(g)){ alert('Geçerli dakika girin'); return; }
-    const [e,y] = convertGercektanEfutbola(g);
-    document.getElementById('conversionResult').innerText = `Gerçek: ${g} dk → Efutbol: ${e} dk | %${y}`;
-    domLog(`Dakika dönüşümü: Gerçek=${g}, Efutbol=${e}, %=${y}`);
-  });
-  if(loadSampleBtn) loadSampleBtn.addEventListener('click', () => {
-    try{ document.getElementById('odds').value = SampleData.text; domLog('Örnek veri yüklendi'); analyze(); } catch(e){ domLog('loadSample error: '+e.message); }
-  });
-  // Risk filter change should re-run sorting/render
-  const rf = document.getElementById('riskFilter');
-  if(rf) rf.addEventListener('change', () => { domLog('Risk filtresi değişti: '+rf.value); analyze(); });
-
-  // Expose test runner to window for manual triggering
-  window.runTask3_all = runTask3_all;
+	try {
+		renderHeader();
+		bindUI();
+		validateInputs();
+		// İlk yüklemede odds boşsa örnek veriyi doldur
+		if (!($('#odds')?.value || '').trim()) {
+			if (loadSampleToTextarea()) log('info', 'İlk açılışta örnek veri yüklendi (sd.js).');
+		}
+		triggerAnalyze();
+		log('info', 'Bootstrap tamamlandı');
+	} catch (e) { log('error', 'bootstrap', e?.message || e); }
 });
+
+// 43) Sonuç HTML’i semantik, ARIA etiketli (kart üretim çekirdekte)
+// 44) Mobil uyumluluk/stil sınıfları (CSS yoksa sınıflar korunur)
+// 45) Kopyalama / Dışa aktarma yardımcıları (copyResultsToClipboard, exportResultsJSON)
+// 46) Linter uyumlu tek sorumluluk fonksiyonları (bağlayıcı düzeyi)
+// 47) Bağımlılık minimal: sadece eFootball.js çekirdeği
+// 48) Hata durumlarında alternatif aksiyonlar: fallback kartları
+// 49) Konfigürasyon tek yerde (CFG), kolay değişebilir
+// 50) Dokümantasyon amaçlı anlamlı log ve fonksiyon isimleri

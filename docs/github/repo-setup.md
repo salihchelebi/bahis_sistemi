@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: repo-setup.md
+Konum: C:\codes\bahis\docs\github\repo-setup.md
+-->
 # T1 — Ana Repo ve Main Branch Kurulumu
 
 Bu adımlar, acemi dostu bir şekilde ana repo ve main branch kurmak içindir.

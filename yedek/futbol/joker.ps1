@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: joker.ps1
+# Konum: C:\codes\bahis\yedek\futbol\joker.ps1
 # joker.ps1 — Task5 test mekanizması (REVX/DELİLX)
 # Her testte dosya sıfırdan yazılır. #DELİL 1
 

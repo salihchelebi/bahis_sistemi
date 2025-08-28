@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: DeplasmanHerikiYariyidaKazanir.js
+// Konum: C:\codes\bahis\futbol\js\DeplasmanHerikiYariyidaKazanir.js
 // DeplasmanHerikiYariyidaKazanir.js
 // Bilimsel yüzdesel etki (EffectWeights) ve model çıktısı
 // Deplasman Her İki Yarıyı da Kazanır marketi için

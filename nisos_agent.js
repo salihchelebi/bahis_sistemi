@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: nisos_agent.js
+// Konum: C:\codes\bahis\nisos_agent.js
 #!/usr/bin/env node
 // Basit ajan stub: Plan dosyasını okur gibi yapar ve başarılı çıkar (CommonJS sürüm).
 const fs = require('fs');

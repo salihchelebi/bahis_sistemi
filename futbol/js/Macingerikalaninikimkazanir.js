@@ -1,3 +1,30 @@
+/* BÖY + %BAH (20 madde) — Maçın Geri Kalanını Kim Kazanır?
+1) BÖY: De-vig (MS ve ROM_WDW) ile piyasa olasılıklarının vig-sizleştirilmesi.
+2) BÖY: FT_OU (2.5 vb.) üzeri olasılıktan toplam λ_total_FT tersleme (bisection).
+3) BÖY: CE (cross-entropy) minimizasyonu ile λ bölüşümü (μ,ν) (home/away oranı).
+4) BÖY: Kalan süre oranı share = tRemain/90 ile μ_rem, ν_rem projeksiyonu.
+5) BÖY: Kırmızı kart disiplin etkileri (redOffense, redOpponent) ve λ clamp (maks. sapma).
+6) BÖY: Poisson 2D tekli sonuç olasılıkları → H/D/A olasılıkları.
+7) BÖY: Geometrik blend (calib) ile prior ve çekirdek harmanı.
+8) BÖY: Posterior karışımı (weights.prior/pois/calib/tilt) ile nihai olasılık.
+9) BÖY: Fair odds, edge ve Kelly stake önerisi.
+10) BÖY: EWMA (ρ) ile λ_total_FT yumuşatma (zaman sürekliliği).
+11) BÖY: Acceptance denetimleri (posterior 0..1, toplam=1, fair*prob=1, tilt ve λ clamp).
+12) BÖY: Self-test örneği, tanı ve log satırları.
+13) %BAH: Etki puanları EffectWeights — birden fazla pazar sinyalinin ağırlık seti.
+14) %BAH: Weights parametreleri (prior/pois/calib/tilt) ile strateji ayarı.
+15) %BAH: Dakika-özel modelleme (stoppage_expected_min dâhil) ve sahaya-uyum.
+16) %BAH: Odds kaynaklarının esnek girişi (array/object varyantları).
+17) %BAH: Hedef pazar yoksa default parametrelerle robust davranış.
+18) %BAH: UI sunumuna uygun tablo üreticileri (getROMTable/getRemainingWinnerTable).
+19) %BAH: Model meta ve id’ler ile orkestrasyon uyumu.
+20) %BAH: State taşıyıcı (minute/score/reds) ile gerçek-zamanlı güncellenebilir akış.
+*/
+
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: Macingerikalaninikimkazanir.js
+// Konum: C:\codes\bahis\futbol\js\Macingerikalaninikimkazanir.js
 // Macingerikalaninikimkazanir.js
 // Maçın geri kalanını kim kazanır (MS1, MSX, MS2)
 // Bilimsel etki puanları ve kaynak bahisler
@@ -217,30 +244,7 @@ export function estimateRemainingWinnerModel(inputs, paramsOverride = {}) {
 
 	const minute=Math.max(0,Math.min(90,inputs?.state?.minute??0)), remainFrac=Math.max(0,(90-minute)/90);
 	let lamFT=2.6, ft=inputs.FT_OU||inputs.totalOU, line=2.5,pOver=null;
-	if(ft){ if(Array.isArray(ft)){line=ft[2]??2.5; pOver=deVig3([ft[0],ft[1],1])[0];} else {line=ft.line??2.5; pOver=deVig3([ft.over??ft.Over,ft.under??ft.Under,1])[0];} lamFT=invLam(line,pOver); }
-	let ms=inputs.MS||inputs.ms, arr; if(Array.isArray(ms))arr=ms; else if(ms&&typeof ms==='object') arr=[ms['1']??ms.home,ms['X']??ms.draw,ms['2']??ms.away];
-	const [pH,pD,pA]=arr?deVig3(arr):[1/3,1/3,1/3], share=Math.min(0.9,Math.max(0.1,pH/(pH+pA||1)));
-	const lamRem=Math.max(EPS,lamFT*remainFrac), mu=Math.max(EPS,lamRem*share), nu=Math.max(EPS,lamRem-mu);
-	const s=singles(mu,nu);
-	const fair={'1':1/Math.max(s.pH,EPS),'X':1/Math.max(s.pD,EPS),'2':1/Math.max(s.pA,EPS)};
-	return {posterior:{H:s.pH,D:s.pD,A:s.pA,remainFrac},fair,edge:null,kelly:null,lambdas:{mu_rem:mu,nu_rem:nu,lambda_rem:lamRem},diag:{acceptance:{posterior_values_in_0_1:[s.pH,s.pD,s.pA].every(v=>v>=0&&v<=1)}}};
-}
-
-export const calculateRemainingWinner=estimateRemainingWinnerModel;
-export function getRemainingWinnerTable(r){ if(!r||!r.posterior) return '<b>Veri yok</b>'; return `<table class='firsat-table'><caption>Geri Kalanı Kim Kazanır</caption><thead><tr><th>Seçenek</th><th>%</th><th>Fair</th></tr></thead><tbody><tr><td>1</td><td>${(r.posterior.H*100).toFixed(2)}</td><td>${r.fair['1'].toFixed(2)}</td></tr><tr><td>X</td><td>${(r.posterior.D*100).toFixed(2)}</td><td>${r.fair['X'].toFixed(2)}</td></tr><tr><td>2</td><td>${(r.posterior.A*100).toFixed(2)}</td><td>${r.fair['2'].toFixed(2)}</td></tr></tbody></table>`; }
-
-// UI
-export function calculateROM(inputs){ return estimateROMModel(inputs); }
-export function getROMTable(result){
-	if(!result || !result.posterior) return '<span style="color:#c00;font-weight:bold">Veri yok</span>';
-	return `<table class='firsat-table'><caption>Maçın Geri Kalanı — Kim Kazanır?</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th><th>Fair</th></tr></thead><tbody>
-	<tr><td>Ev (kalan)</td><td>${((result.posterior.H_Rem||0)*100).toFixed(2)}</td><td>${(result.fair.H||0).toFixed(2)}</td></tr>
-	<tr><td>Berabere (kalan)</td><td>${((result.posterior.D_Rem||0)*100).toFixed(2)}</td><td>${(result.fair.D||0).toFixed(2)}</td></tr>
-	<tr><td>Dep (kalan)</td><td>${((result.posterior.A_Rem||0)*100).toFixed(2)}</td><td>${(result.fair.A||0).toFixed(2)}</td></tr>
-	</tbody></table>`;
-}
-export function calculateRemainingWinner(inputs){ return estimateRemainingWinnerModel(inputs); }
-export function getRemainingWinnerTable(result){
+	if(ft){ if(Array.isArray(ft)){line=ft[2]??2.5; pOver=deVig3([ft[0],ft[1],1])[0];} else {line=ft.line??2.5; pOver=deVig3([ft.over??ft.
 	if(!result||!result.posterior) return '<span style="color:#c00;font-weight:bold">Veri yok</span>';
 	return `<table class='firsat-table'><caption>Maçın Geri Kalanını Kim Kazanır</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th><th>Fair</th></tr></thead><tbody>
 	<tr><td>1</td><td>${(result.posterior.H*100).toFixed(2)}</td><td>${(result.fair['1']||0).toFixed(2)}</td></tr>

@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: regex_test.js
+// Konum: C:\codes\bahis\futbol\js\regex_test.js
 /**
  * 40 Maddelik Test Planı (regex_test.js)
  *  01) parseMS: SampleData → found

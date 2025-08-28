@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: smart_filter.js
+// Konum: C:\codes\bahis\futbol\js\smart_filter.js
 // smart_filter.js — Akıllı filtre (RevX/DelilX uyumlu, saf fonksiyonlar)
 
 const EPS = 1e-12;

@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: bug_report.md
+Konum: C:\codes\bahis\.github\ISSUE_TEMPLATE\bug_report.md
+-->
 ---
 name: Hata raporu
 about: Bir problemi bildirin

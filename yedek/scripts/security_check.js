@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: security_check.js
+// Konum: C:\codes\bahis\yedek\scripts\security_check.js
 #!/usr/bin/env node
 // Basit güvenlik taraması: şüpheli anahtar kelimeleri arar ve raporlar.
 const fs = require('fs');

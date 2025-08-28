@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: ToplamKornerAraligi.js
+// Konum: C:\codes\bahis\futbol\js\ToplamKornerAraligi.js
 // ToplamKornerAraligi.js
 // FT Toplam Korner Aralığı (0–8, 9–11, 12+)
 

@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: sampleData.js
+// Konum: C:\codes\bahis\yedek\futbol\js\sampleData.js
 export const SampleData = {
   text: `Maç Sonucu
 MS 1	MS X	MS 2

@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: vscode_dump.txt
+# Konum: C:\codes\bahis\yedek\vscode_dump.txt
 ==============================
 📂 DOSYA: C:\codes\bahis\.vscode\1-ui-task.json
 ==============================

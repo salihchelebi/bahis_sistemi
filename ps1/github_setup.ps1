@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: github_setup.ps1
+# Konum: C:\codes\bahis\ps1\github_setup.ps1
 param(
   [string]$RemoteUrl = "https://github.com/salihchelebi/bahis-sistemi.git",
   [string]$MainBranch = "main"

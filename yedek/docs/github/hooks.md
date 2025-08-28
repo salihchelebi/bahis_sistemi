@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: hooks.md
+Konum: C:\codes\bahis\yedek\docs\github\hooks.md
+-->
 # Git Hook'ları
 
 Yerel pre-commit hook ile hızlı kalite kontrol yapılabilir.

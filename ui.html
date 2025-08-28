@@ -1,101 +1,120 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: ui.html
+Konum: C:\codes\bahis\ui.html
+-->
 <!doctype html>
-<html lang="tr" data-theme="light">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Bahis Analiz UI</title>
-    <link rel="stylesheet" href="./ui.css" />
-  </head>
-  <body>
-    <div id="app" class="layout-grid">
-      <header class="app-header">
-        <div class="logo">BA</div>
-        <h1 class="title">Bahis Analiz Paneli</h1>
-        <div class="header-actions">
-          <button id="themeToggle" class="btn btn-ghost" title="Tema Değiştir (Açık/Koyu)">🌙/☀️</button>
-          <button id="hamburger" class="btn btn-ghost hide-desktop" aria-label="Menü">☰</button>
-        </div>
-      </header>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>eFootball Analyzer</title>
+	<link rel="stylesheet" href="./ui.css" />
+</head>
+<body>
+	<a href="#main" class="skip-link">İçeriğe geç</a>
 
-      <aside id="sidebar" class="app-sidebar">
-        <nav>
-          <h3>Modüller</h3>
-          <div class="btn-list">
-            <button class="btn btn-blue" data-module="eFootball">eFootball.js</button>
-            <button class="btn btn-green" data-module="regex_test">regex_test.js</button>
-            <button class="btn btn-red" data-module="test_full_pipeline">test_full_pipeline.js</button>
-            <button class="btn btn-orange" data-module="test_implied_mu">test_implied_mu.js</button>
-            <button class="btn btn-purple" data-module="test_run">test_run.js</button>
-            <button class="btn btn-gradient" data-module="macsonucu">macsonucu.js</button>
-          </div>
-        </nav>
+	<noscript>
+		<div role="alert" style="padding:8px;background:#fee2e2;color:#7f1d1d">
+			JavaScript devre dışı. Analiz ve sekmeler çalışmaz.
+		</div>
+	</noscript>
 
-        <section class="includes">
-          <h3>Include Parçaları</h3>
-          <div include-html="htmls/about.html"></div>
-          <div include-html="htmls/legend.html"></div>
-          <div include-html="htmls/shortcuts.html"></div>
-        </section>
-      </aside>
+	<header id="header" role="banner">
+		<!-- eFootball.browser.js renderHeader doldurur -->
+	</header>
 
-      <main class="app-content">
-        <section class="filters">
-          <label>
-            Filtre: <input id="filterText" type="search" placeholder="bahis ismi ara" />
-          </label>
-          <label>
-            Min Fırsat %: <input id="filterMinEv" type="number" step="0.01" value="0" />
-          </label>
-          <button id="applyFilters" class="btn btn-ghost">Filtrele</button>
-          <button id="resetFilters" class="btn btn-ghost">Sıfırla</button>
-        </section>
+	<nav id="mainTabs" role="tablist" aria-label="Bölümler">
+		<button id="tab-analiz" role="tab" aria-selected="true" aria-controls="panel-analiz" class="is-active" title="Analiz (Alt+Shift+A)" accesskey="a">ANALİZ</button>
+		<button id="tab-espor" role="tab" aria-selected="false" aria-controls="panel-espor" title="ESPOR (Alt+Shift+E)" accesskey="e">ESPOR</button>
+	</nav>
 
-        <section class="results">
-          <h2>Sonuçlar</h2>
-          <div id="resultsTableWrap" class="table-wrap">
-            <table id="resultsTable" class="striped">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>ANA BAHİS İSMİ</th>
-                  <th>ALT BAHİS İSMİ</th>
-                  <th>BAHİS ORANI</th>
-                  <th>FIRSAT % (EV)</th>
-                  <th>TERSİNE MÜH.</th>
-                  <th>SS</th>
-                  <th>ÇAPRAZ DESTEK</th>
-                </tr>
-              </thead>
-              <tbody id="resultsBody"></tbody>
-            </table>
-          </div>
-        </section>
+	<main id="main">
+		<section id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz">
+			<form aria-label="Analiz Formu">
+				<fieldset>
+					<legend>Karşılıklar</legend>
+					<label for="odds">Oran metni</label>
+					<textarea id="odds" rows="8" placeholder="Pazar metnini yapıştırın"></textarea>
+				</fieldset>
 
-        <section class="cards">
-          <h2>Kartlar</h2>
-          <div id="cards" class="cards-wrap"></div>
-        </section>
+				<div class="controls">
+					<button id="analyzeBtn" type="button" title="Analiz et (Alt+Shift+A)" accesskey="a">Analiz</button>
+					<button id="loadSampleBtn" type="button" title="Örnek veriyi yükle (Alt+Shift+O)" accesskey="o">Örnek Yükle</button>
+					<button id="copyBtn" type="button" title="Sonuçları panoya kopyala (Alt+Shift+C)" accesskey="c">Sonuçları Kopyala</button>
+				</div>
 
-        <section class="module-panels">
-          <h2>Modül Sonuçları</h2>
-          <div id="panels"></div>
-        </section>
-      </main>
+				<fieldset>
+					<legend>Risk & Debug</legend>
+					<label for="riskFilter">Risk filtresi</label>
+					<select id="riskFilter">
+						<option value="balanced" selected>Dengeli</option>
+						<option value="smart">Akıllı</option>
+						<option value="risky">Riskli</option>
+					</select>
 
-      <aside id="logViewer" class="app-logs">
-        <div class="logs-header">
-          <h3>Loglar</h3>
-          <button id="clearLogs" class="btn btn-ghost">Temizle</button>
-        </div>
-        <pre id="logs" class="logs" aria-live="polite"></pre>
-      </aside>
+					<label for="debugToggle" style="margin-left:12px">
+						<input type="checkbox" id="debugToggle" />
+						Debug logları
+					</label>
+				</fieldset>
 
-      <footer class="app-footer">
-        <span>v1.0.0 • © 2025 • Basit ve net analiz arayüzü</span>
-        <span id="statusBadge" class="status ok">Hazır</span>
-      </footer>
-    </div>
+				<fieldset>
+					<legend>Dakika Dönüşümü</legend>
+					<label for="realMinute">Gerçek dakika</label>
+					<input id="realMinute" type="number" min="0" max="120" step="1" placeholder="Örn: 75" />
+					<button id="convertBtn" type="button" title="Dakikayı dönüştür (Alt+Shift+V)" accesskey="v">Çevir</button>
+					<output id="conversionResult" aria-live="polite"></output>
+				</fieldset>
+			</form>
 
-    <script type="module" src="./js/ui.js"></script>
-  </body>
-  </html>
+			<section id="results" role="region" aria-label="Analiz Sonuçları"></section>
+
+			<div class="statusbar" aria-live="polite">
+				<span id="status" role="status">Hazır</span>
+			</div>
+
+			<pre id="log" role="log" aria-live="polite" aria-label="Loglar"></pre>
+		</section>
+
+		<section id="panel-espor" role="tabpanel" aria-labelledby="tab-espor" hidden>
+			<iframe
+				src="./futbol/esporfutbol.html"
+				title="ESPOR"
+				loading="lazy"
+				style="width:100%;min-height:60vh;border:0;border-radius:8px;overflow:hidden"
+			></iframe>
+		</section>
+	</main>
+
+	<!-- Aria-live bölgesi (JS yoksa da mevcut) -->
+	<div id="ariaLive" aria-live="polite" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden"></div>
+
+	<script type="module" src="./futbol/js/eFootball.browser.js"></script>
+
+	<script>
+	// Minimal tab bağlayıcı (mevcut bir sisteminiz yoksa devreye girer)
+	(function () {
+		const tabs = document.querySelectorAll('#mainTabs [role="tab"]');
+		const panels = document.querySelectorAll('[role="tabpanel"]');
+		if (!tabs.length) return;
+		function activate(tab) {
+			tabs.forEach(t => {
+				t.setAttribute('aria-selected', String(t === tab));
+				t.classList.toggle('is-active', t === tab);
+				const pid = t.getAttribute('aria-controls');
+				const p = pid && document.getElementById(pid);
+				if (p) p.hidden = (t !== tab);
+			});
+		}
+		tabs.forEach(t => t.addEventListener('click', () => activate(t)));
+		// İlk yüklemede ANALİZ açık kalsın
+		const initial = document.getElementById('tab-analiz') || tabs[0];
+		if (initial) activate(initial);
+	})();
+	</script>
+
+	<!-- ...existing code... -->
+</body>
+</html>

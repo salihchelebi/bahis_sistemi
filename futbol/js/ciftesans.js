@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: ciftesans.js
+// Konum: C:\codes\bahis\futbol\js\ciftesans.js
 // ciftesans.js
 // Çifte Şans (1X, 12, X2) — Standart model (birinciyariciftesans.js ile aynı şablon)
 

@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: Ev_Sahibi_Korner_Alt_us.js
+// Konum: C:\codes\bahis\futbol\js\Ev_Sahibi_Korner_Alt_us.js
 // Ev_Sahibi_Korner_Alt_us.js
 // Bilimsel yüzdesel etki ağırlıkları ile model
 

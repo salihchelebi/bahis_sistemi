@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: task.json
+// Konum: C:\codes\bahis\yedek\.vscode\task.json
 {
   "version": "2.0.0",
   "options": {
@@ -7,25 +11,25 @@
       "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
     }
   },
-  "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+  "presentation": {
+    "reveal": "always",
+    "panel": "dedicated",
+    "clear": true
+  },
   "runOptions": { "reevaluateOnRerun": true },
   "tasks": [
     {
       "label": "AJAN: Full Autopilot (No-Confirm)",
       "type": "shell",
-      "command": "node",
+      "command": "node .\\scripts\\nisos_agent.cjs --noConfirm --plans \\\\",
       "args": [
-        ".\\scripts\\nisos_agent.cjs",
-        "--noConfirm",
-        "--maxAttempts=5",
-        "--plans",
-        ".vscode\\3_harikalalastirma_plani.json",
-        ".vscode\\1-ui-task.json",
-        ".vscode\\task_repo_yeniden_olusturma.json",
-        ".vscode\\2-secure-local-to-server.json"
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\3_harikalalastirma_plani.json\"",
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\1-ui-task.json\"",
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\task_repo_yeniden_olusturma.json\"",
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\2-secure-local-to-server.json\""
       ],
       "problemMatcher": [],
-      "detail": "Ajan tüm planları onaysız uygular; 5 deneme sonra erteleyip sıradakine geçer, sonra geri dener; her şey loglanır."
+      "detail": "Ajan tüm planları sırayla/koşul bazlı uygular; onay istemez; hata/engel varsa alternatifleri dener, 5 denemede olmazsa erteleyip sıradakine geçer, sonra geri döner. Tüm adımlar loglanır."
     }
   ]
 }

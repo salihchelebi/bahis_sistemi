@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: test_implied_mu.js
+// Konum: C:\codes\bahis\futbol\js\test_implied_mu.js
 import { SampleData } from './sampleData.js';
 import { parseAllMarkets, calculateImplied, removeVig, solveMuTotal, solveMuHome, solveMuAway, calculateMSModel, calculateEV, calculateFairOdds } from './eFootball.js';
 

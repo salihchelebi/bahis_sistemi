@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: test_ui.js
+// Konum: C:\codes\bahis\yedek\test\test_ui.js
 #!/usr/bin/env node
 // UI smoke test: Temel dosyalar ve beklenen metinlerin varlığını doğrular.
 const fs = require('fs');

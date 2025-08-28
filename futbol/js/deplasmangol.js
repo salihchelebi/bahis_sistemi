@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: deplasmangol.js
+// Konum: C:\codes\bahis\futbol\js\deplasmangol.js
 // deplasmangol.js
 // Deplasman gol modeli (1. yarı ve 2. yarı) — Standart model (birinciyariciftesans.js ile aynı şablon)
 

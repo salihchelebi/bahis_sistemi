@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: schedule_nightly.ps1
+# Konum: C:\codes\bahis\ps1\schedule_nightly.ps1
 param(
   [string]$Time = "03:00",
   [string]$TaskName = "Bahis_Nightly_Run"

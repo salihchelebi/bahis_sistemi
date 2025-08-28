@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: build_efutbol.js
+// Konum: C:\codes\bahis\yedek\scripts\build_efutbol.js
 #!/usr/bin/env node
 // eFutbol build placeholder: temel dosyaların varlığını kontrol eder.
 const fs = require('fs');

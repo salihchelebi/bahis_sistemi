@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: abahisler.txt
+# Konum: C:\codes\bahis\basket\abahisler.txt
 Maç Sonucu
 Çifte Şans
 Handikaplı Maç Sonucu (1:0)

@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: ikinciyarisonucu.js
+// Konum: C:\codes\bahis\futbol\js\ikinciyarisonucu.js
 // ikinciyarisonucu.js
 // 2. Yarı Sonucu — Standart model
 

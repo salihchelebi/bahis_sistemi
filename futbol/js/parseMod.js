@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: parseMod.js
+// Konum: C:\codes\bahis\futbol\js\parseMod.js
 // js/parseMod.js
 import { normalizeOdds, normalizeMarket } from './normalizeMod.js';
 

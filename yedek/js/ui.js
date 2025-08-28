@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: ui.js
+// Konum: C:\codes\bahis\yedek\js\ui.js
 /* eslint-env browser */
 // ui.js — modern UI bağlayıcı
 // Modül yolları (ESM)

@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: birinciyariciftesans.js
+// Konum: C:\codes\bahis\futbol\js\birinciyariciftesans.js
 // birinciyariciftesans.js
 // Birinci Yarı Çifte Şans (1.Y 1-X, 1.Y 1-2, 1.Y X-2) için model
 // Bilimsel etki puanları ve kaynak bahisler

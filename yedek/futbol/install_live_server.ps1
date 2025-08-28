@@ -1,3 +1,7 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: install_live_server.ps1
+# Konum: C:\codes\bahis\yedek\futbol\install_live_server.ps1
 <#
 install_live_server.ps1
 Güncelleme: Lokal bir http.server (Python) başlatır ve varsayılan tarayıcı yerine

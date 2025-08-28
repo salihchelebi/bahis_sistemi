@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: build_ui.js
+// Konum: C:\codes\bahis\scripts\build_ui.js
 #!/usr/bin/env node
 // Basit build: ui.html var mı ve temel başlıklar mevcut mu kontrol eder, log yazar.
 const fs = require('fs');

@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: pull_request_template.md
+Konum: C:\codes\bahis\.github\pull_request_template.md
+-->
 ## Özeti
 Kısa bir açıklama: Bu PR ne yapıyor?
 

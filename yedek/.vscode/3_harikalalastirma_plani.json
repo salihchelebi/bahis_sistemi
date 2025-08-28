@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: 3_harikalalastirma_plani.json
+// Konum: C:\codes\bahis\yedek\.vscode\3_harikalalastirma_plani.json
 //3-harikalalastirma_plani.json
 {
   "project_name": "Futbol Bahis Pazarları Standardizasyonu",
@@ -177,5 +181,188 @@
       "description": "Her JS dosyası master pipeline içinde versiyon numarası ile takip edilmelidir. Yeni parametreler eklenirse `version` alanı güncellenir. Bu sayede hangi dosya hangi şablonla çalışıyor takip edilebilir. Ayrıca loglarda “Versiyon farkı tespit edildi” uyarısı çıkar, kullanıcıya eski versiyonla çalıştığı hatırlatılır."
     }
   ],
+  "config": {
+    "weights": { "prior": 0.25, "pois": 0.35, "calib": 0.20, "tilt": 0.20 },
+    "clamps": { "max_tilt_shift": 0.20, "max_lambda_shift": 0.30 },
+    "ewma_rho": 0.82,
+    "state_schema": {
+      "minute": { "min": 0, "max": 120 },
+      "score": { "home": 0, "away": 0 },
+      "reds": { "home": 0, "away": 0 },
+      "stoppage_expected_min": 4
+    },
+    "state_defaults": {
+      "minute": 0,
+      "score": { "home": 0, "away": 0 },
+      "reds": { "home": 0, "away": 0 },
+      "stoppage_expected_min": 4
+    },
+    "discipline_multipliers": {
+      "red_card_offense_mult": 0.70,
+      "red_card_opponent_mult": 1.20,
+      "yellow_card_per_team_accel": 0.02,
+      "high_corner_tempo_accel": 0.03
+    },
+    "missing_data": {
+      "isEmptyOdds_fill_with_defaults": true,
+      "fallback_dataset": "C:\\codes\\sd.js",
+      "on_missing_state": "fill_and_log"
+    },
+    "output_format": ["posterior", "fair", "edge", "kelly", "lambdas", "diag", "logs"]
+  },
+  "formulas": {
+    "devig": "p_i = (1/O_i)/Σ_j(1/O_j)",
+    "poisson_tail": "P(N≥K|λ) = 1 − e^(−λ) · Σ_{j=0..K−1} λ^j/j!",
+    "skellam_pmf": "P(D=d) = e^{−(μ+ν)} · (μ/ν)^{d/2} · I_|d|(2·√(μν))",
+    "kelly": "f* = (b·p − q)/b, b = odds−1, q = 1−p",
+    "ewma": "λ_t = ρ·λ_{t−1} + (1−ρ)·λ_new",
+    "z_score": "z = (p_model − p_mkt)/√(p_mkt·(1−p_mkt)/n_eff), n_eff configurable"
+  },
+  "file_registry": {
+    "auto_register_from_scope": true,
+    "defaults_by_category": {
+      "core_market_files": {
+        "version": "1.0.0",
+        "markets_optional": ["1H_OU", "DC", "BTTS"],
+        "description_suffix": " — standardize edilmiş Poisson/Skellam çekirdeği, deVig, tilt, kalibrasyon, Kelly."
+      },
+      "half_modules": {
+        "version": "1.0.0",
+        "markets_optional": ["MS", "FT_OU"],
+        "description_suffix": " — 1. veya 2. yarı odaklı Poisson, tilt ve kalibrasyon."
+      },
+      "home_away_modules": {
+        "version": "1.0.0",
+        "markets_optional": ["MS", "BTTS", "FT_OU"],
+        "description_suffix": " — ev/deplasman yoğunluk ve kart etkileriyle.
+        "
+      },
+      "special_experimental_modules": {
+        "version": "0.9.0-exp",
+        "markets_optional": ["FT_Corners_OU", "FT_Cards_OU"],
+        "description_suffix": " — deneysel; safety clamp ve diag vurgulu."
+      },
+      "main_modules": {
+        "version": "1.0.0",
+        "type": "entrypoint",
+        "description_suffix": " — tarayıcı/node orkestrasyon."
+      },
+      "test_utility_files": {
+        "version": "1.0.0",
+        "type": "utility",
+        "description_suffix": " — test ve yardımcı modüller."
+      }
+    },
+    "examples": [
+      {
+        "id": "MS",
+        "name": "Maç Sonucu",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\macsonucu.js",
+        "description": "90 dk maç sonucu için Skellam çekirdekli model — standardize edilmiş Poisson/Skellam çekirdeği, deVig, tilt, kalibrasyon, Kelly.",
+        "markets_required": ["MS", "FT_OU"],
+        "markets_optional": ["1H_OU", "DC", "BTTS"]
+      },
+      {
+        "id": "FT_OU",
+        "name": "Toplam Gol (FT_OU)",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\toplamgol.js",
+        "description": "Tam maç toplam gol Over/Under — standardize edilmiş Poisson çekirdeği, kalibrasyon ve tilt.",
+        "markets_required": ["FT_OU"],
+        "markets_optional": ["MS", "BTTS"]
+      },
+      {
+        "id": "BTTS",
+        "name": "Karşılıklı Gol (BTTS)",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\karsilikligol.js",
+        "description": "Her iki takım gol atar pazarına yönelik model.",
+        "markets_required": ["BTTS"],
+        "markets_optional": ["FT_OU", "MS"]
+      },
+      {
+        "id": "1H_OU",
+        "name": "1. Yarı Gol (1H_OU)",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\birinciyarigol.js",
+        "description": "İlk yarı toplam gol modellemesi.",
+        "markets_required": ["1H_OU"],
+        "markets_optional": ["MS", "FT_OU"]
+      },
+      {
+        "id": "DC",
+        "name": "Çifte Şans",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\ciftesans.js",
+        "description": "Çifte şans kombinasyonları için Skellam tabanlı fark dağılımı.",
+        "markets_required": ["DC"],
+        "markets_optional": ["MS", "FT_OU"]
+      }
+    ]
+  },
+  "market_compatibility": {
+    "C:\\codes\\macsonucu.js": { "markets_required": ["MS", "FT_OU"], "markets_optional": ["1H_OU", "DC", "BTTS"] },
+    "C:\\codes\\ciftesans.js": { "markets_required": ["DC"], "markets_optional": ["MS", "FT_OU"] },
+    "C:\\codes\\toplamgol.js": { "markets_required": ["FT_OU"], "markets_optional": ["MS", "BTTS"] },
+    "C:\\codes\\handikap.js": { "markets_required": ["AH"], "markets_optional": ["MS", "FT_OU"] },
+    "C:\\codes\\karsilikligol.js": { "markets_required": ["BTTS"], "markets_optional": ["FT_OU", "MS"] },
+    "C:\\codes\\birinciyarigol.js": { "markets_required": ["1H_OU"], "markets_optional": ["MS", "FT_OU"] },
+    "C:\\codes\\birinciyariciftesans.js": { "markets_required": ["1H_DC"], "markets_optional": ["1H_OU"] },
+    "C:\\codes\\ikinciyarisonucu.js": { "markets_required": ["2H_MS"], "markets_optional": ["FT_OU"] },
+    "C:\\codes\\Ev_Sahibi_Korner_Alt_us.js": { "markets_required": ["FT_Corners_OU_Home"], "markets_optional": ["FT_Corners_OU"] },
+    "C:\\codes\\Deplasman_Korner_Alt_us.js": { "markets_required": ["FT_Corners_OU_Away"], "markets_optional": ["FT_Corners_OU"] }
+  },
+  "ui_contract": {
+    "calculateFunctionPattern": "calculate{Code}(inputs)",
+    "tableFunctionPattern": "get{Code}Table(result)",
+    "buttonClass": "btn-primary",
+    "state_injection_required": true,
+    "normalize_and_parse_required": true
+  },
+  "acceptance": {
+    "rules": [
+      "posterior_values_in_[0,1]",
+      "sum_posterior_equals_1_for_multiway",
+      "fair_odds_equals_1_over_posterior",
+      "abs(tilt_effect)<=max_tilt_shift",
+      "abs(lambda_shift)<=max_lambda_shift"
+    ],
+    "n_eff_default": 8000,
+    "on_fail": "withhold_output_and_log"
+  },
+  "diagnostics": {
+    "enabled": true,
+    "samples": [
+      "Monotonluk hatası: p(Over x) < p(Over y) for x<y",
+      "Zaman uyumsuzluğu: minute>80 ve λ_total_rem>2.5",
+      "Pazar çelişkisi: MS_Home+p_Draw+p_Away ≠ 1"
+    ]
+  },
+  "pipeline": {
+    "master_runner": "C:\\codes\\test_full_pipeline.js",
+    "data_file": "C:\\codes\\sd.js",
+    "normalize_module": "C:\\codes\\normalizeMod.js",
+    "parse_module": "C:\\codes\\parseMod.js",
+    "model_module": "C:\\codes\\modelMod.js",
+    "ui_test_enabled": true,
+    "run_order_from_scope": true,
+    "isEmptyOdds_protect": true
+  },
+  "versioning": {
+    "schema": "semver",
+    "on_mismatch": "warn_and_log",
+    "log_message": "Versiyon farkı tespit edildi"
+  },
+  "logging": {
+    "language": "tr-TR",
+    "samples": [
+      "Devig işlemi tamamlandı",
+      "Poisson λ bulundu=1.98",
+      "Tilt düzeltmesi eklendi (kart=+0.05)",
+      "Eksik state parametresi düzeltildi",
+      "Dangerous shift: clamp uygulandı"
+    ]
+  },
   "summary": "İşte bu 25 talimat → Master task.json tüm JS dosyalarını **tek şablona**, **bilimsel doğrulukla** çeker. Böylece **80/100 → 100/100** garanti olur."
 }

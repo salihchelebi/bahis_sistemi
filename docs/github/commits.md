@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: commits.md
+Konum: C:\codes\bahis\docs\github\commits.md
+-->
 # Commit Mesajları — Kısa Rehber
 
 Conventional Commits önerilir:

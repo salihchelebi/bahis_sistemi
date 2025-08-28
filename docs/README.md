@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: README.md
+Konum: C:\codes\bahis\docs\README.md
+-->
 # Docs
 
 - github/repo-setup.md — Repo ve main branch kurulumu

@@ -1,157 +1,114 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: macsonucu.js
+// Konum: C:\codes\bahis\yedek\futbol\js\macsonucu.js
 // macsonucu.js
-// Bu dosya, maç sonucu hesaplamalarını içerir ve normalize edilmiş olasılıkları sağlar.
+// Maç Sonucu (FT) — Standart model (MS + FT_OU ile μ/ν çözümü)
 
-/**
- * Implied Probability hesaplama fonksiyonu
- * @param {number} odd - Bahis oranı
- * @returns {number} - Implied Probability (1 / odd)
- */
-export function calculateImpliedProbability(odd) {
-  if (odd <= 0) {
-    throw new Error('Oran sıfırdan büyük olmalıdır.');
-  }
-  return 1 / odd;
+export const metaMatchResult={id:'MS',name:'Maç Sonucu',version:'1.0.0'};
+
+export function estimateMatchResultModel(inputs,paramsOverride={}){
+	const EPS=1e-12,weights={prior:0.35,pois:0.45,calib:0.10,tilt:0.10,...(paramsOverride.weights||{})};
+	function deVig3(arr){const inv=arr.map(o=>1/Math.max(o||0,EPS)),Z=inv.reduce((a,b)=>a+b,0)||EPS;return inv.map(v=>v/Z);}
+	const fact={0:1,1:1};const F=n=>fact[n]??(fact[n]=n*F(n-1));const pmf=(k,l)=>l<=0?(k===0?1:0):Math.exp(-l)*Math.pow(l,k)/F(k);
+	function singles(mu,nu,K=12){let h=0,d=0,a=0;for(let i=0;i<=K;i++){const pH=pmf(i,mu);for(let j=0;j<=K;j++){const pA=pmf(j,nu),p=pH*pA;(i>j)?h+=p:(i===j)?d+=p:a+=p;}}const S=h+d+a||1;return{pH:h/S,pD:d/S,pA:a/S};}
+	function invLam(line,pO){const t=Math.ceil(line+1e-9);let lo=0.05,hi=6.5;for(let k=0;k<60;k++){const m=(lo+hi)/2;let c=0;for(let i=0;i<=t-1;i++)c+=pmf(i,m);const p=1-c;(p>pO)?lo=m:hi=m;}return (lo+hi)/2;}
+	function CE(p,q){return -(p.pH*Math.log(q.pH+EPS)+p.pD*Math.log(q.pD+EPS)+p.pA*Math.log(q.pA+EPS));}
+
+	let ms=inputs.MS||inputs.ms, arr;
+	if(Array.isArray(ms))arr=ms; else if(ms&&typeof ms==='object') arr=[ms['1']??ms.home, ms['X']??ms.draw, ms['2']??ms.away];
+	if(!arr){arr=[2.40,3.10,2.90];}
+	const [pH,pD,pA]=deVig3(arr); const prior={pH,pD,pA};
+
+	let ft=inputs.FT_OU||inputs.totalOU, line=2.5,pOver=null;
+	if(ft){ if(Array.isArray(ft)){line=ft[2]??2.5; pOver=deVig3([ft[0],ft[1],1])[0];} else {line=ft.line??2.5; pOver=deVig3([ft.over??ft.Over,ft.under??ft.Under,1])[0];}}
+	const lam=pOver!=null?invLam(line,pOver):2.6;
+
+	let best={ce:Infinity,mu:lam*0.5,nu:lam*0.5};
+	for(let s=0.05;s<=0.95;s+=0.01){const mu=Math.max(EPS,lam*s),nu=Math.max(EPS,lam*(1-s)); const core=singles(mu,nu); const ce=CE(prior,core); if(ce<best.ce) best={ce,mu,nu};}
+	const core=singles(best.mu,best.nu), calib={...core};
+	const H=weights.prior*prior.pH+weights.pois*core.pH+weights.calib*calib.pH;
+	const D=weights.prior*prior.pD+weights.pois*core.pD+weights.calib*calib.pD;
+	const A=weights.prior*prior.pA+weights.pois*core.pA+weights.calib*calib.pA;
+	const S=H+D+A; const post={pH:H/S,pD:D/S,pA:A/S};
+	const fair={'1':1/Math.max(post.pH,EPS),'X':1/Math.max(post.pD,EPS),'2':1/Math.max(post.pA,EPS)};
+	return {posterior:{H:post.pH,D:post.pD,A:post.pA},fair,edge:{'1':post.pH-prior.pH,'X':post.pD-prior.pD,'2':post.pA-prior.pA},kelly:{'1':0,'X':0,'2':0},lambdas:{mu_home_FT:best.mu,nu_away_FT:best.nu,lambda_total_FT:lam},diag:{acceptance:{posterior_values_in_0_1:[post.pH,post.pD,post.pA].every(v=>v>=0&&v<=1),sum_posterior_equals_1_for_multiway:Math.abs(1-(post.pH+post.pD+post.pA))<1e-6,fair_odds_correct:Math.abs(fair['1']*post.pH-1)<1e-9&&Math.abs(fair['X']*post.pD-1)<1e-9&&Math.abs(fair['2']*post.pA-1)<1e-9}}};
 }
 
-/**
- * DeVig işlemi (Normalize edilmiş olasılık hesaplama)
- * @param {number[]} odds - Bahis oranları dizisi
- * @returns {number[]} - Normalize edilmiş olasılıklar dizisi
- */
-export function calculateNormalizedProbabilities(odds) {
-  const impliedProbabilities = odds.map(calculateImpliedProbability);
-  const totalImplied = impliedProbabilities.reduce((sum, prob) => sum + prob, 0);
+export const calculateMatchResult=estimateMatchResultModel;
+export function getMatchResultTable(r){ if(!r||!r.posterior) return '<b>Veri yok</b>'; return `<table class='firsat-table'><caption>Maç Sonucu</caption><thead><tr><th>Seçenek</th><th>%</th><th>Fair</th></tr></thead><tbody><tr><td>MS1</td><td>${(r.posterior.H*100).toFixed(2)}</td><td>${r.fair['1'].toFixed(2)}</td></tr><tr><td>MSX</td><td>${(r.posterior.D*100).toFixed(2)}</td><td>${r.fair['X'].toFixed(2)}</td></tr><tr><td>MS2</td><td>${(r.posterior.A*100).toFixed(2)}</td><td>${r.fair['2'].toFixed(2)}</td></tr></tbody></table>`; }
+	const [pH_mkt,pD_mkt,pA_mkt] = deVigArr(arr);
+	const priorSingles = {pH:pH_mkt,pD:pD_mkt,pA:pA_mkt};
 
-  if (totalImplied === 0) {
-    throw new Error('Toplam implied probability sıfır olamaz.');
-  }
+	// 2) FT_OU → λ_total
+	let ft = inputs['FT_OU'] || inputs.totalOU;
+	let line=2.5, pOver=null;
+	if(ft){ if(Array.isArray(ft)){ line=ft[2]??2.5; const [pO]=deVigArr([ft[0],ft[1]]); pOver=pO; } else { line=ft.line??2.5; const [pO]=deVigArr([ft.over??ft.Over, ft.under??ft.Under]); pOver=pO; } }
+	let lambdaTotal = pOver!=null ? invertLambdaFromOverProb(line, pOver) : 2.60;
 
-  return impliedProbabilities.map(prob => prob / totalImplied);
+	// 3) μ/ν CE-min bölüşümü
+	let best={s:0.5, ce:Infinity, mu:lambdaTotal*0.5, nu:lambdaTotal*0.5};
+	for(let s=0.05; s<=0.95; s+=0.01){
+		const mu=Math.max(EPS, lambdaTotal*s), nu=Math.max(EPS, lambdaTotal*(1-s));
+		const core=outcomeSingles(mu,nu,12);
+		const ce=CE3(priorSingles, core);
+		if(ce<best.ce) best={s,ce,mu,nu};
+	}
+	let mu=best.mu, nu=best.nu;
+
+	// 4) Çekirdek/kalibrasyon/posterior
+	const core = outcomeSingles(mu,nu,12);
+	const calib = { ...core }; // basit
+	const post = (()=>{ const h=weights.prior*priorSingles.pH+weights.pois*core.pH+weights.calib*calib.pH;
+		const d=weights.prior*priorSingles.pD+weights.pois*core.pD+weights.calib*calib.pD;
+		const a=weights.prior*priorSingles.pA+weights.pois*core.pA+weights.calib*calib.pA;
+		const Z=h+d+a; return {pH:h/Z,pD:d/Z,pA:a/Z}; })();
+
+	// 5) Fair/Edge/Kelly
+	const fair = { '1':1/Math.max(post.pH,EPS), 'X':1/Math.max(post.pD,EPS), '2':1/Math.max(post.pA,EPS) };
+	const edge = { '1':post.pH-priorSingles.pH, 'X':post.pD-priorSingles.pD, '2':post.pA-priorSingles.pA };
+	const kelly = { '1':kellyStake(post.pH, arr[0]), 'X':kellyStake(post.pD, arr[1]), '2':kellyStake(post.pA, arr[2]) };
+
+	// 6) Acceptance
+	diag.acceptance = {
+		posterior_values_in_0_1: [post.pH,post.pD,post.pA].every(v=>v>=0&&v<=1),
+		sum_posterior_equals_1_for_multiway: Math.abs((post.pH+post.pD+post.pA)-1)<1e-6,
+		fair_odds_correct: Math.abs(fair['1']*post.pH-1)<1e-9 && Math.abs(fair['X']*post.pD-1)<1e-9 && Math.abs(fair['2']*post.pA-1)<1e-9
+	};
+
+	return {
+		posterior: { H:post.pH, D:post.pD, A:post.pA },
+		fair, edge, kelly,
+		lambdas: { mu_home_FT:mu, nu_away_FT:nu, lambda_total_FT:lambdaTotal },
+		diag, logs
+	};
 }
 
-/**
- * Maç sonucu hesaplama örneği
- * @param {number[]} odds - Bahis oranları dizisi (ör. [3.07, 2.43, 2.18])
- * @returns {object} - Normalize edilmiş olasılıklar ve toplamları
- */
-export function calculateMatchResult(odds) {
-  // Bilimsel etki puanları ve kaynak bahisler
-  const EffectWeights = [
-    { name: 'Maç Sonucu', percent: 30 },
-    { name: 'Çifte Şans', percent: 10 },
-    { name: 'Handikaplı Maç Sonucu (1:0)', percent: 5 },
-    { name: 'Handikaplı Maç Sonucu (0:1)', percent: 5 },
-    { name: 'Handikaplı Maç Sonucu (0:2)', percent: 2 },
-    { name: 'İlk Yarı/Maç Sonucu', percent: 5 },
-    { name: 'Maç Sonucu ve 1,5 Alt/Üst', percent: 4 },
-    { name: 'Maç Sonucu ve 2,5 Alt/Üst', percent: 4 },
-    { name: 'Maç Sonucu ve 3,5 Alt/Üst', percent: 2 },
-    { name: 'Maç Sonucu ve 4,5 Alt/Üst', percent: 2 },
-    { name: 'Maç Sonucu ve Karşılıklı Gol', percent: 2 },
-    { name: 'Hangi Takım Kaç Farkla Kazanır?', percent: 2 },
-    { name: 'İlk Yarı / Maç Skoru', percent: 2 },
-    { name: 'Yarı Alt/Üst', percent: 2 },
-    { name: 'İki Yarı da 1,5 Alt', percent: 1 },
-    { name: 'İki Yarı da 1,5 Üst', percent: 1 },
-    { name: 'Karşılıklı Gol', percent: 2 },
-    { name: 'Yarı Karşılıklı Gol', percent: 1 },
-    { name: 'İlk Golü Hangi Takım Atar?', percent: 1 },
-    { name: 'Ev Sahibi Hangi Yarıda Daha Çok Gol Atar?', percent: 1 },
-    { name: 'Deplasman Hangi Yarıda Daha Çok Gol Atar?', percent: 1 },
-    { name: 'Korner/Kart', percent: 1 },
-    { name: 'Toplam Korner Aralığı', percent: 1 },
-    { name: 'Yarı Korner Aralığı', percent: 1 },
-    { name: 'En Çok Korner', percent: 1 },
-    { name: 'Yarı En Çok Korner', percent: 1 },
-    { name: 'İlk Korner', percent: 1 },
-    { name: 'Korner Tek/Çift', percent: 1 },
-    { name: 'Yarı Sonucu', percent: 2 },
-    { name: 'Yarı Çifte Şans', percent: 2 },
-    { name: '1.Y Sonucu ve 1.Y 1,5 Alt/Üst', percent: 1 },
-    { name: 'Yarı Sonucu ve 1. Yarı Karşılıklı Gol', percent: 1 },
-    { name: 'Ev Sahibi Her İki Yarıyı da Kazanır', percent: 1 },
-    { name: 'Deplasman Her İki Yarıyı da Kazanır', percent: 1 },
-    { name: 'Maç Sonucu Alt/Üst', percent: 2 },
-    { name: '2,5 Alt/Üst ve Karşılıklı Gol', percent: 1 },
-    { name: 'Taraf Alt/Üst', percent: 1 },
-    { name: 'Toplam Gol Aralığı', percent: 1 },
-    { name: 'En Çok Gol Olacak Yarı', percent: 1 },
-    { name: 'Tek/Çift', percent: 1 },
-    { name: 'Yarı Tek/Çift', percent: 1 }
-  ];
-  const normalizedProbabilities = calculateNormalizedProbabilities(odds);
-  return {
-    normalizedProbabilities,
-    total: normalizedProbabilities.reduce((sum, prob) => sum + prob, 0),
-    EffectWeights
-  };
+// UI
+export function calculateMatchResult(inputs){ return estimateMatchResultModel(inputs); }
+export function getMatchResultTable(result){
+	if(!result||!result.posterior) return '<span style="color:#c00;font-weight:bold">Veri yok</span>';
+	return `<table class='firsat-table'><caption>Maç Sonucu (FT)</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th><th>Fair</th></tr></thead><tbody>
+	<tr><td>MS1</td><td>${((result.posterior.H||0)*100).toFixed(2)}</td><td>${(result.fair['1']||0).toFixed(2)}</td></tr>
+	<tr><td>MSX</td><td>${((result.posterior.D||0)*100).toFixed(2)}</td><td>${(result.fair['X']||0).toFixed(2)}</td></tr>
+	<tr><td>MS2</td><td>${((result.posterior.A||0)*100).toFixed(2)}</td><td>${(result.fair['2']||0).toFixed(2)}</td></tr>
+	</tbody></table>`;
 }
 
-/**
- * Double Chance (DC) olasılıklarını hesaplar
- * @param {number[]} odds - [1X, 12, X2] oranları
- * @returns {number[]} - DC olasılıkları
- * #DELİL 21: DC sistemi için normalize olasılık hesaplama
- */
-export function calculateDoubleChanceProbabilities(odds) {
-  const implied = odds.map(calculateImpliedProbability);
-  const total = implied.reduce((sum, p) => sum + p, 0);
-  return implied.map(p => p / total);
+// Acceptance yardımcı
+export function acceptanceMatchResult(result) {
+	if (!result || !result.diag || !result.diag.acceptance) return false;
+	const a = result.diag.acceptance;
+	return !!(a.posterior_values_in_0_1 && a.sum_posterior_equals_1_for_multiway && a.fair_odds_correct && a.tilt_within_clamp && a.lambda_within_clamp);
 }
 
-/**
- * OU ve TT pazarlarından Poisson parametrelerini tahmin et
- * @param {number[]} ouOdds - [Alt, Üst] oranları
- * @param {number[]} ttOdds - [Alt, Üst] oranları
- * #DELİL 22: OU ve TT pazarlarından mu tahmini
- */
-export function estimatePoissonMu(ouOdds, ttOdds) {
-  // Basit Poisson tahmini: Üst oranı implied ile mu
-  const ouProbs = calculateNormalizedProbabilities(ouOdds);
-  const ttProbs = calculateNormalizedProbabilities(ttOdds);
-  // μ_total ve μ_home için logaritmik tahmin
-  const mu_total = -Math.log(1 - ouProbs[1]);
-  const mu_home = -Math.log(1 - ttProbs[1]);
-  return { mu_total, mu_home };
+// Self-test
+export function selfTestMatchResult() {
+	const sample = {
+		MS: [2.40, 3.10, 2.90],
+		FT_OU: { over: 1.95, under: 1.85, line: 2.5 },
+		state: { minute: 12, score: { home: 0, away: 0 }, reds: { home: 0, away: 0 }, stoppage_expected_min: 5 }
+	};
+	const res = estimateMatchResultModel(sample);
+	return { ok: acceptanceMatchResult(res), diag: res.diag, logs: res.logs };
 }
-
-/**
- * Margin olasılıklarını hesapla
- * @param {number[]} odds - Oranlar
- * #DELİL 23: Margin olasılıkları
- */
-export function calculateMarginProbabilities(odds) {
-  return calculateNormalizedProbabilities(odds);
-}
-
-/**
- * Tilt bileşeni ekle (örnek)
- * @param {number[]} base - Temel olasılıklar
- * #DELİL 24: Tilt bileşeni
- */
-export function applyTilt(base) {
-  // Basit tilt: her olasılığa ±0.01 ekle
-  return base.map((p, i) => p + (i === 2 ? 0.0126 : i === 1 ? -0.0063 : -0.0126));
-}
-
-/**
- * Nihai posterior dağılımı hesapla ve normalize et
- * @param {number[]} ms_prior - Maç sonucu prior
- * @param {number[]} p_pois - Poisson
- * @param {number[]} p_margin - Margin
- * @param {number[]} tilt - Tilt
- * #DELİL 25: Nihai posterior dağılım ve normalizasyon
- */
-export function calculatePosterior(ms_prior, p_pois, p_margin, tilt) {
-  const posterior = ms_prior.map((p, i) =>
-    0.35 * p + 0.35 * p_pois[i] + 0.15 * p_margin[i] + 0.15 * tilt[i]
-  );
-  const total = posterior.reduce((sum, p) => sum + p, 0);
-  return posterior.map(p => p / total);
-}
-
-// Örnek kullanım
-const exampleOdds = [3.07, 2.43, 2.18];
-const result = calculateMatchResult(exampleOdds);
-console.log('Normalize edilmiş olasılıklar:', result.normalizedProbabilities);
-console.log('Toplam:', result.total);

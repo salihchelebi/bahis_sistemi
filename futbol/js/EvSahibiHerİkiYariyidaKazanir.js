@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: EvSahibiHerİkiYariyidaKazanir.js
+// Konum: C:\codes\bahis\futbol\js\EvSahibiHerİkiYariyidaKazanir.js
 // EvSahibiHerİkiYariyidaKazanir.js
 // Bilimsel yüzdesel etki (EffectWeights) ve model çıktısı
 // Ev Sahibi Her İki Yarıyı da Kazanır marketi için

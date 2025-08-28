@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: yg.md
+Konum: C:\codes\bahis\futbol\md\yg.md
+-->
 # Proje Bağlamı ve Dosya Açıklamaları
 
 Bu projede her görevden önce **kt.md** dosyası okunmalıdır. kt.md, protokol, algoritma ve iş akışının temelini, REVX/OKK/DELİLX/JOKER.JS/ACEMİYİM gibi tüm kuralları ve test adımlarını içerir. Her yeni görevde, ilgili protokol ve algoritma adımlarının güncel olup olmadığı bu dosyadan kontrol edilmelidir.

@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: app.js
+// Konum: C:\codes\bahis\yedek\futbol\js\app.js
 // js/app.js
 import { normalizeMod } from './normalizeMod.js';
 import { parseMod } from './parseMod.js';

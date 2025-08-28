@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: eFootball.browser.js
+// Konum: C:\codes\bahis\futbol\js\eFootball.browser.js
 // eFootball.browser.js — Browser wrapper (50 madde uyumlu, ince bağlayıcı)
 
 // 1) Çekirdek modüllere ince bağ: yalnız DOM ve akış
@@ -8,12 +12,33 @@ let SampleData = { text: '' };
 let runOpportunityEngine = () => ({ rows: [], logs: ['Opportunity engine yüklü değil; stub çalıştı'] });
 let oppAppendHistory = () => {};
 
+// Gömülü örnek veri (sd.js yoksa kullanılacak)
+const DEFAULT_SAMPLE = `
+Lig: Süper Lig | Maç: TakımA vs TakımB | Tarih: 2025-08-28
+
+# 1) MAÇ SONUCU (MS / 1X2)
+MS: 1 2.05 | X 3.20 | 2 3.60
+1X2: 1=2.05, X=3.20, 2=3.60
+
+# 2) TOPLAM GOL (OU 2.5)
+OU 2.5: Over 1.95 | Under 1.85
+Üst/Alt 2.5: Üst 1.95, Alt 1.85
+
+# 3) TAKIM TOPLAMI (TT)
+Ev Gol 1.5: Üst 2.10 | Alt 1.70
+Away Team O/U 1.5: Over 3.10 | Under 1.35
+`.trim();
+
 (async function lazyLoadOptionalModules() {
 	try {
-		const m = await import('./sd.js');
-		if (m?.SampleData) SampleData = m.SampleData;
+		// new URL ile sağlam çözünürlük (özellikle file:// ve farklı serverlarda)
+		const m = await import(new URL('./sd.js', import.meta.url).href);
+		if (m?.SampleData) {
+			SampleData = m.SampleData;
+			console.info('[eFootball.browser] sd.js yüklendi');
+		}
 	} catch (e) {
-		console.warn('[eFootball.browser] sd.js yüklenemedi:', e?.message || e);
+		console.warn('[eFootball.browser] sd.js yüklenemedi, DEFAULT_SAMPLE kullanılacak:', e?.message || e);
 	}
 	try {
 		const m2 = await import('./opportunity_engine.js');
@@ -66,7 +91,10 @@ function setText(el, txt) { if (!el) return; el.textContent = String(txt); }
 export function loadSampleToTextarea() {
 	const odds = $('#odds');
 	if (!odds) return false;
-	const sample = (SampleData && typeof SampleData.text === 'string') ? SampleData.text : '';
+	// sd.js boşsa DEFAULT_SAMPLE'a düş
+	const sample = (SampleData && typeof SampleData.text === 'string' && SampleData.text.trim())
+		? SampleData.text
+		: DEFAULT_SAMPLE;
 	if (!sample) return false;
 	odds.value = sample;
 	return true;
@@ -133,10 +161,12 @@ export async function analyze() {
 
 		// Odds boşsa otomatik örnek veriyi doldur
 		if (!String(txtEl.value || '').trim()) {
-			if (loadSampleToTextarea()) log('info', 'Örnek veri otomatik yüklendi (sd.js).');
+			const ok = loadSampleToTextarea();
+			log('info', ok ? 'Örnek veri otomatik yüklendi (sd.js/DEFAULT_SAMPLE).' : 'Örnek veri yüklenemedi');
 		}
 
-		const text = String(txtEl.value || '').trim() || SampleData.text;
+		// Metin: UI → sd.js → DEFAULT_SAMPLE
+		const text = String(txtEl.value || '').trim() || (SampleData.text?.trim() || DEFAULT_SAMPLE);
 
 		// Canlı doğrulama
 		validateOddsLive();

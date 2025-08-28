@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: eFootball.js
+// Konum: C:\codes\bahis\futbol\js\eFootball.js
 // eFootball.js
 // Regex parsing utilities for futbol odds parsing (T1 implementation)
 

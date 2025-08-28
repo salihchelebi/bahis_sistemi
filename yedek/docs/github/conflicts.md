@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: conflicts.md
+Konum: C:\codes\bahis\yedek\docs\github\conflicts.md
+-->
 # T5 — Cross-Branch ve Conflict Çözümü
 
 ## Neden olur?

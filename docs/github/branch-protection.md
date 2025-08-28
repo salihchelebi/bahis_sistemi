@@ -1,3 +1,9 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: branch-protection.md
+Konum: C:\codes\bahis\docs\github\branch-protection.md
+-->
 # Branch Protection — Önerilen Ayarlar
 
 GitHub repo Settings > Branches > Branch protection rules:

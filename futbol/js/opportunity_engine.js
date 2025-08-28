@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: opportunity_engine.js
+// Konum: C:\codes\bahis\futbol\js\opportunity_engine.js
 // opportunity_engine.js — Fırsat motoru (RevX/DelilX uyumlu)
 
 import * as core from './eFootball.js';

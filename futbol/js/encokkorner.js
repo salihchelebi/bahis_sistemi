@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: encokkorner.js
+// Konum: C:\codes\bahis\futbol\js\encokkorner.js
 // encokkorner.js
 // Bilimsel yüzdesel etki ağırlıkları ile model
 

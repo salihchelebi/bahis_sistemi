@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: test_run.js
+// Konum: C:\codes\bahis\futbol\js\test_run.js
 import { SampleData } from './sampleData.js';
 
 const txt = SampleData.text;

@@ -1,3 +1,30 @@
+/* BÖY + %BAH (20 madde) — Karşılıklı Gol (BTTS)
+1) BÖY: BTTS oranlarından de-vig prior (Yes/No).
+2) BÖY: FT_OU üzeri olasılığından λ_total_FT tersleme (bisection).
+3) BÖY: MS’ten home share s = pH/(pH+pA) klipsli (0.1..0.9).
+4) BÖY: μ = λ*s, ν = λ-μ hesapları (Poisson parametreleri).
+5) BÖY: Kapalı form BTTS = 1 - e^-μ - e^-ν + e^-(μ+ν).
+6) BÖY: Geometrik kalibrasyon (sqrt(core*prior)) ve normalizasyon.
+7) BÖY: Posterior harmanı (weights.prior/pois/calib).
+8) BÖY: Fair odds, edge ve Kelly stake hesabı.
+9) BÖY: Acceptance kontrolleri (posterior aralık/ toplam, fair uyumu).
+10) BÖY: EWMA/discipline/tilt kancaları için genişletilebilir yapı.
+11) %BAH: Pazar esnek girişi (array/obj) ve robust parse.
+12) %BAH: Eksik veri durumunda güvenli default (0.5/0.5).
+13) %BAH: UI dışa vurum tablo üretici (getBTTSTable).
+14) %BAH: Parametre aşırı yükleme (paramsOverride.weights) ile strateji değişimi.
+15) %BAH: Hata/uyarı log’ları tanılama amaçlı.
+16) %BAH: Vig kaynağı farklılaştırılabilir (GG alias desteği).
+17) %BAH: İleri aşamada ROM entegrasyonu için arayüz uyumu.
+18) %BAH: Dakika/score/reds alanlarını taşımaya uygun signature.
+19) %BAH: NaN ve negatif korumaları (EPS, clamp).
+20) %BAH: Tek sorumluluk ilkesi; DOM ve render’dan bağımsız çekirdek.
+*/
+
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: karsilikligol.js
+// Konum: C:\codes\bahis\futbol\js\karsilikligol.js
 // karsilikligol.js
 // Karşılıklı Gol (BTTS) — Standart model (Evet/Hayır)
 
@@ -210,9 +237,6 @@ export function selfTestBTTS() {
 		FT_OU: { over: 1.95, under: 1.85, line: 2.5 },
 		state: { minute: 15, score: { home: 0, away: 0 }, reds: { home: 0, away: 0 }, stoppage_expected_min: 5 }
 	};
-	const res = estimateBTTSModel(sample);
-	return { ok: acceptanceBTTS(res), diag: res.diag, logs: res.logs };
-}
 	const res = estimateBTTSModel(sample);
 	return { ok: acceptanceBTTS(res), diag: res.diag, logs: res.logs };
 }

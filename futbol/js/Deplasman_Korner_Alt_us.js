@@ -1,3 +1,7 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: Deplasman_Korner_Alt_us.js
+// Konum: C:\codes\bahis\futbol\js\Deplasman_Korner_Alt_us.js
 // Deplasman Korner Alt/Üst (FT) — Standart model (birinciyariciftesans.js ile aynı şablon)
 
 export const metaAwayCornersOU = {
