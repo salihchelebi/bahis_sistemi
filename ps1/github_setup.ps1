@@ -3,6 +3,75 @@ param(
   [string]$MainBranch = "main"
 )
 
+# --- 25 Talimat (özet) ---
+# 1) .env oku, 2) git kontrol, 3) repo kökü, 4) init, 5) dal tespiti/oluştur,
+# 6) klasörler, 7) ilk commit, 8) remote ayarı, 9) ssh-agent, 10) ssh-add/core.sshCommand,
+# 11) known_hosts, 12) core.sshCommand, 13) dosya tarama %,
+# 14) add -A, 15) diff --cached, 16) auto-commit, 17) push HEAD, 18) push spinner,
+# 19) HEAD SHA, 20) ssh→https URL, 21) Chrome sekme, 22) kanıt URL’leri,
+# 23) kısa gecikme, 24) tamamla, 25) try/catch ve uyarılar.
+
+function Get-RepoHttpsUrl([string]$url) {
+  if (-not $url) { return $null }
+  # git@github.com:kullanici/repo.git -> https://github.com/kullanici/repo
+  if ($url -match "^git@github\.com:(.+?)(\.git)?$") {
+    return "https://github.com/$($matches[1])"
+  }
+  # https://github.com/kullanici/repo(.git)
+  if ($url -match "^https?://github\.com/(.+?)(\.git)?$") {
+    return "https://github.com/$($matches[1])"
+  }
+  return $null
+}
+
+function Find-ChromeExe() {
+  try {
+    $reg = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\chrome.exe"
+    $p = (Get-ItemProperty -Path $reg -ErrorAction SilentlyContinue).'(default)'
+    if ($p) { return $p }
+  } catch {}
+  $c1 = "$env:ProgramFiles(x86)\Google\Chrome\Application\chrome.exe"
+  $c2 = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+  if (Test-Path $c1) { return $c1 }
+  if (Test-Path $c2) { return $c2 }
+  return "chrome" # PATH’te ise
+}
+
+function Open-ChromeTab([string]$url) {
+  if (-not $url) { return }
+  $chrome = Find-ChromeExe
+  try {
+    # Mevcut açık Chrome varsa yeni sekme olarak açılır
+    $running = Get-Process chrome -ErrorAction SilentlyContinue
+    if ($running) {
+      Start-Process -FilePath $chrome -ArgumentList @("--new-tab", $url) -WindowStyle Normal | Out-Null
+    } else {
+      Start-Process -FilePath $chrome -ArgumentList @($url) -WindowStyle Normal | Out-Null
+    }
+  } catch {
+    # Fallback: varsayılan tarayıcı
+    Start-Process $url | Out-Null
+  }
+}
+
+function Open-ProofUrls([string]$repoHttps, [string]$branch, [string]$sha) {
+  if (-not $repoHttps) { return }
+  $urls = @()
+  if ($branch) {
+    $urls += ("{0}/tree/{1}" -f $repoHttps, $branch)
+    $urls += ("{0}/commits/{1}" -f $repoHttps, $branch)
+    $urls += ("{0}/pull/new/{1}" -f $repoHttps, $branch)
+  } else {
+    $urls += $repoHttps
+  }
+  if ($sha) { $urls += ("{0}/commit/{1}" -f $repoHttps, $sha) }
+
+  foreach ($u in $urls) {
+    Open-ChromeTab $u
+    Start-Sleep -Milliseconds 400
+  }
+}
+
 Write-Host "[GitHub Setup] Başlıyor..." -ForegroundColor Cyan
 
 # Git kontrolü
@@ -150,24 +219,52 @@ Show-StageProgress 1 "Commit kontrol ediliyor"
 # Staged değişiklik var mı?
 git diff --cached --quiet
 $hasChanges = ($LASTEXITCODE -ne 0)
+$lastCommitSha = $null
 if ($hasChanges) {
   $msg = "chore: auto sync {0}" -f (Get-Date -Format "yyyy-MM-ddTHH:mm:ss")
   git commit -m $msg | Out-Null
   Write-Host "Commit: $msg" -ForegroundColor Green
-} else {
-  Write-Host "Commitlenecek değişiklik yok." -ForegroundColor DarkYellow
 }
+# Son commit SHA (kanıt URL’si için)
+$lastCommitSha = (git rev-parse HEAD 2>$null).Trim()
+
 Show-StageProgress 2 "Uzak repoya push ediliyor"
 
-# Push — mevcut dalı (HEAD) push et; ‘main’ dalı yoksa hatayı önler
+# Push — mevcut dalı (HEAD) push et; spinner ile canlı çıktı göster
 try {
   $currBranch = (git rev-parse --abbrev-ref HEAD 2>$null).Trim()
   if (-not $currBranch) { $currBranch = "HEAD" }
   Write-Host ("Push edilecek dal: {0}" -f $currBranch) -ForegroundColor Cyan
-  git push -u origin HEAD
+
+  $spin = @('|','/','-','\'); $si = 0
+  $id = 3
+  $pushCmd = "git push -u origin HEAD"
+  $ps = Start-Process -FilePath "powershell" -ArgumentList "-NoProfile","-Command",$pushCmd -NoNewWindow -PassThru -RedirectStandardOutput "$env:TEMP\_gitpush.out" -RedirectStandardError "$env:TEMP\_gitpush.err"
+  while (-not $ps.HasExited) {
+    $si = ($si + 1) % $spin.Length
+    $status = "Push çalışıyor... {0}" -f $spin[$si]
+    Write-Progress -Id $id -Activity "Push" -Status $status -PercentComplete (-1)
+    Start-Sleep -Milliseconds 150
+  }
+  Write-Progress -Id $id -Activity "Push" -Completed
+  # Çıktıları göster (isteğe bağlı kısa özet)
+  $err = Get-Content "$env:TEMP\_gitpush.err" -ErrorAction SilentlyContinue
+  $out = Get-Content "$env:TEMP\_gitpush.out" -ErrorAction SilentlyContinue
+  if ($err) { $err | ForEach-Object { Write-Host $_ } }
+  if ($out) { $out | ForEach-Object { Write-Host $_ } }
 } catch {
   Write-Host "Push sırasında hata: $($_.Exception.Message)" -ForegroundColor Red
 }
 Show-StageProgress 3 "Tamamlandı"
+
+# Kanıt URL’lerini mevcut Chrome’da yeni sekme olarak aç
+try {
+  $remoteNow = (git remote get-url origin 2>$null).Trim()
+  if ($remoteNow) { $RemoteUrl = $remoteNow }
+  $repoHttps = Get-RepoHttpsUrl $RemoteUrl
+  Open-ProofUrls -repoHttps $repoHttps -branch $currBranch -sha $lastCommitSha
+} catch {
+  Write-Host "URL açma sırasında hata: $($_.Exception.Message)" -ForegroundColor Yellow
+}
 
 Write-Host "[GitHub Setup] Tamamlandı." -ForegroundColor Cyan
