@@ -81,8 +81,18 @@ if ($SSH_PRIVATE_KEY_PATH -and (Test-Path $SSH_PRIVATE_KEY_PATH)) {
     if (-not $svc -or $svc.Status -ne "Running") {
       Start-Service ssh-agent -ErrorAction SilentlyContinue
     }
-    # Anahtarı ekle (zaten ekliyse hata vermez)
-    & ssh-add "$SSH_PRIVATE_KEY_PATH" 2>$null | Out-Null
+    # Anahtarı ekle (ssh-add mevcutsa); yoksa core.sshCommand yeterlidir
+    $sshAddCmd = $null
+    if (Get-Command ssh-add -ErrorAction SilentlyContinue) {
+      $sshAddCmd = "ssh-add"
+    } elseif (Test-Path "$env:WINDIR\System32\OpenSSH\ssh-add.exe") {
+      $sshAddCmd = "$env:WINDIR\System32\OpenSSH\ssh-add.exe"
+    }
+    if ($sshAddCmd) {
+      & $sshAddCmd "$SSH_PRIVATE_KEY_PATH" 2>$null | Out-Null
+    } else {
+      Write-Host "Bilgi: ssh-add bulunamadı, core.sshCommand ile devam ediliyor." -ForegroundColor Yellow
+    }
   } catch { Write-Host "ssh-agent/ssh-add atlandı: $($_.Exception.Message)" -ForegroundColor Yellow }
 
   # known_hosts: github.com anahtarını ekle (yoksa)
@@ -92,8 +102,12 @@ if ($SSH_PRIVATE_KEY_PATH -and (Test-Path $SSH_PRIVATE_KEY_PATH)) {
     $khPath = Join-Path $sshDir "known_hosts"
     $hasGH = (Test-Path $khPath) -and (Select-String -Path $khPath -Pattern "github.com" -SimpleMatch -Quiet)
     if (-not $hasGH) {
-      $keys = & ssh-keyscan github.com 2>$null
-      if ($keys) { Add-Content -Path $khPath -Value $keys }
+      if (Get-Command ssh-keyscan -ErrorAction SilentlyContinue) {
+        $keys = & ssh-keyscan github.com 2>$null
+        if ($keys) { Add-Content -Path $khPath -Value $keys }
+      } else {
+        Write-Host "Bilgi: ssh-keyscan yok; known_hosts adımı atlandı." -ForegroundColor Yellow
+      }
     }
     # Git için özel SSH komutu (özel anahtar ile)
     git config core.sshCommand "ssh -i `"$SSH_PRIVATE_KEY_PATH`" -o IdentitiesOnly=yes" | Out-Null
@@ -145,9 +159,12 @@ if ($hasChanges) {
 }
 Show-StageProgress 2 "Uzak repoya push ediliyor"
 
-# Push
+# Push — mevcut dalı (HEAD) push et; ‘main’ dalı yoksa hatayı önler
 try {
-  git push -u origin $MainBranch
+  $currBranch = (git rev-parse --abbrev-ref HEAD 2>$null).Trim()
+  if (-not $currBranch) { $currBranch = "HEAD" }
+  Write-Host ("Push edilecek dal: {0}" -f $currBranch) -ForegroundColor Cyan
+  git push -u origin HEAD
 } catch {
   Write-Host "Push sırasında hata: $($_.Exception.Message)" -ForegroundColor Red
 }
