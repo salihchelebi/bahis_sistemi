@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>1. Yarı Gol Analizi</title>
+  <link rel="stylesheet" href="../ui.css" />
+</head>
+<body>
+  <h1>1. Yarı Gol Analizi</h1>
+  <textarea id="odds" style="width:100%;height:150px"></textarea>
+  <button id="analyzeBtn">Analiz Et</button>
+  <div id="yarigolFirsatlar"></div>
+  <script type="module">
+    import { SampleData } from '../sd.js';
+    import { estimateFirstHalfModel } from '../futbol/birinciyarigol.js';
+    function setSampleDataToOdds() {
+      const oddsArea = document.getElementById('odds');
+      if (oddsArea && oddsArea.value.trim() === '') {
+        oddsArea.value = SampleData.text;
+      }
+    }
+    window.addEventListener('DOMContentLoaded', setSampleDataToOdds);
+    document.getElementById('analyzeBtn').onclick = function() {
+      const oddsRaw = document.getElementById('odds').value.trim();
+      // Burada gerekli inputları oddsRaw'dan parse edip estimateFirstHalfModel fonksiyonuna iletebilirsiniz
+      // Örnek input:
+      const inputs = {};
+      try {
+        const result = estimateFirstHalfModel(inputs);
+        let tableHtml = `<table class='firsat-table'><caption>1. Yarı Gol Fırsatları</caption><thead><tr><th>Bahis</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+        // result.table örnek
+        result.table.forEach(row => {
+          tableHtml += `<tr><td>${row.bahis}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+        });
+        tableHtml += `</tbody></table>`;
+        document.getElementById('yarigolFirsatlar').innerHTML = tableHtml;
+      } catch(e) {
+        document.getElementById('yarigolFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+      }
+    };
+  </script>
+</body>
+</html>

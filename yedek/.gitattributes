@@ -1,0 +1,5 @@
+* text=auto eol=lf
+
+# Force CRLF for Windows scripts if gerekirse (örnek):
+*.bat text eol=crlf
+*.ps1 text eol=crlf

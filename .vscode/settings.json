@@ -1,0 +1,6 @@
+// settings.json dosyası, proje genelindeki ayarları içerir.
+{
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true
+}

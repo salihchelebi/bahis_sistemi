@@ -1,0 +1,11 @@
+# Ignore legacy or mixed-content files until they are cleaned
+futbol/js/sd.js
+futbol/js/eFootball.browser.js
+futbol/tasks/*.json
+futbol/ui.html
+
+# Build outputs
+node_modules/
+dist/
+build/
+coverage/

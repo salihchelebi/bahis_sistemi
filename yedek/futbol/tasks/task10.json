@@ -1,0 +1,187 @@
+{
+  "id": "TASK-HMS-UNIFIED",
+  "name": "Handikaplı Maç Sonucu (HMS) — Çoklu Pazar Bütünleşik Model",
+  "version": "2025-08-26",
+  "target_file": "handikap.js",
+  "description": "Her handikap çizgisi için HMS1/HMSX/HMS2 posterior olasılıkları: MS, ÇŞ, OU (FT & 1Y), TT (taraf alt/üst), 1Y/2Y sonuç, MGK, Sıradaki Gol, Kombinasyon pazarları, BTTS, Farkla Kazanır, Korner/Kart sinyallerini devig edip Skellam/Poisson + kalibrasyon + tilt entegrasyonu ile birleştirir; adil oran ve edge hesaplar.",
+  "inputs": {
+    "markets_required": [
+      "MS {O1, OX, O2}",
+      "FT_OU { (1.5,2.5,3.5,4.5...) : {Under,Over} }"
+    ],
+    "markets_optional": [
+      "HMS ladder {h in [...] : {O_HMS1, O_HMSX?, O_HMS2}}",
+      "DC (Çifte Şans) {O_1X, O_12, O_X2}",
+      "1H_OU {0.5,1.5,2.5...}",
+      "2H_OU {0.5,1.5,2.5...}",
+      "TeamTotals (Taraf Alt/Üst) {Home:{0.5,1.5,2.5...}, Away:{...}}",
+      "1H_Result {O_H, O_X, O_A}",
+      "2H_Result {O_H, O_X, O_A}",
+      "BTTS {O_Yes, O_No} + 1H/2H BTTS if any",
+      "FirstGoal {O_Home, O_None, O_Away}",
+      "MGK (Maçın Geri Kalanı) {O_H, O_X, O_A}",
+      "MoV (Hangi Takım Kaç Farkla Kazanır) {Ev:1,2,3+, Dep:1,2,3+, Draw=0}",
+      "MS+OU combos (örn. MS1 & U2.5 ...)",
+      "Corners {FT,1H}, Cards {FT,1H}"
+    ]
+  },
+  "params": {
+    "w": { "prior": 0.30, "pois": 0.30, "calib": 0.20, "tilt": 0.20 },
+    "tilt_coeffs": { "first_goal": 0.06, "mgk": 0.06, "half_result": 0.05, "btts": 0.04, "corners": 0.03, "cards": 0.02 },
+    "ridge_lambda": 1.0,
+    "ewma_rho_live": 0.8,
+    "alpha_1H_share": 0.45,
+    "kelly_cap": 0.25,
+    "edge_z_threshold": 0.9,
+    "grid_lambda": [0.2, 4.0, 200],
+    "safety": { "prob_epsilon": 1e-9, "max_shift": 0.25 }
+  },
+  "outputs": [
+    "Posterior HMS probs per h: {p_HMS1(h), p_HMSX(h), p_HMS2(h)}",
+    "Fair odds per h",
+    "Edge report per h (value flags, z-scores, kelly stake)",
+    "Calibrated strengths {lambda_home, lambda_away}",
+    "Diagnostics (consistency checks, ladder monotonicity)",
+    "Logs (insan okunur açıklama)"
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "title": "Odds → Implied Prob ve DeVig",
+      "goal": "Tüm mevcut pazarlarda komisyon temizliği.",
+      "actions": [
+        "İki/üç yönlü her pazarda r_i=1/O_i; p̂_i=r_i/Σr",
+        "MS → MS_prior; DC → p_dc (least squares) → MS_check",
+        "OU (FT,1H,2H) → tail hedefleri: P(N≥K)"
+      ],
+      "output": "{MS_prior, DC_prior, OU_targets, devig_maps}"
+    },
+    {
+      "id": "S2",
+      "title": "Beklenen Gol (FT) ve Yarı Payları",
+      "goal": "FT λ_total ve 1H/2H paylarının bulunması.",
+      "actions": [
+        "λ_FT = argmin_λ Σ_K (P_Pois(N≥K|λ)−target_K)^2  (K: 1.5,2.5,3.5,...)",
+        "λ_1H ≈ alpha_1H_share * λ_FT; λ_2H = λ_FT − λ_1H",
+        "1H/2H OU varsa, ortak SSE ile λ_1H, λ_2H yeniden uydur"
+      ],
+      "output": "{lambda_FT, lambda_1H, lambda_2H}"
+    },
+    {
+      "id": "S3",
+      "title": "Takım Gücü Ayrıştırması",
+      "goal": "λ_home, λ_away kestirimi.",
+      "actions": [
+        "TeamTotals (Home/Away ≥1 gol) → λ_H=-ln(1-p_H≥1), λ_A=-ln(1-p_A≥1)",
+        "Yoksa: MS_prior & DC_prior & MoV ile oran-orantı ayrıştırması",
+        "Tutarlılık: λ_H+λ_A ≈ λ_FT; sapmayı oransal projeksiyonla düzelt"
+      ],
+      "output": "{lambda_home, lambda_away}"
+    },
+    {
+      "id": "S4",
+      "title": "Skellam Çekirdeği",
+      "goal": "Handikap çizgisi h için temel olasılıklar.",
+      "actions": [
+        "D = X−Y ~ Skellam(μ=λ_home, ν=λ_away)",
+        "Üç-yön handikap (tam sayı h): P1=P(D>h), PX=P(D=h), P2=P(D<h)",
+        "Yarım/çeyrek h: no-draw; 0.25/−0.25 split: {h1=0, h2=±0.5} → ortalama"
+      ],
+      "output": "core_probs(h) for requested ladder"
+    },
+    {
+      "id": "S5",
+      "title": "Pazar Kalibrasyonu (HMS hattı mevcutsa)",
+      "goal": "Skellam çıktılarını HMS piyasasına hizalama.",
+      "actions": [
+        "HMS ladder devig → target triplets per h",
+        "Calib: minimize Σ_h CE(target_h || softmax(β0 + s·z_h)) with ridge",
+        "z_h: {core logits from Skellam}; param s global skala",
+        "Sonuç: calib_probs(h) ~ market sensitivities"
+      ],
+      "output": "calib_probs(h), {β0,s}"
+    },
+    {
+      "id": "S6",
+      "title": "Tilt Entegrasyonu (Diğer Pazarlar)",
+      "goal": "Momentum/tempo/simetri sinyallerini küçük vitesle ekle.",
+      "actions": [
+        "Tilt bileşenleri: FirstGoal, MGK, 1H/2H Result, BTTS (FT & half), MS+OU, MoV, Corners, Cards",
+        "Her tilt_i → standardized z_i; Δλ_home = c_i * z_i; Δλ_away = −c_i * z_i (işaret uygunluğuna göre)",
+        "Güncel λ': clamp(|Δ| ≤ params.safety.max_shift); tekrar Skellam → tilt_probs(h)"
+      ],
+      "output": "tilt_probs(h), {lambda_home', lambda_away'}"
+    },
+    {
+      "id": "S7",
+      "title": "Posterior Birleşim",
+      "goal": "Prior + Poisson + Calib + Tilt ağırlıklandırması.",
+      "actions": [
+        "prior_probs(h): MS_prior'tan türetilmiş çizgi-shift yaklaşımı",
+        "pois_probs(h): core_probs(h) (veya tilt sonrası)",
+        "calib_probs(h): S5'ten (yoksa skip)",
+        "posterior(h) ∝ w.prior*prior + w.pois*pois + w.calib*calib + w.tilt*tilt",
+        "Normalize üçlü; yarım/çeyrek çizgide no-draw ise HMSX=0"
+      ],
+      "output": "posterior_probs(h)"
+    },
+    {
+      "id": "S8",
+      "title": "Adil Oran, Edge ve Kelly",
+      "goal": "Value/fırsat tespiti.",
+      "actions": [
+        "FairOdds_i(h)=1/posterior_i(h)",
+        "MarketProb_i(h)=DeVig(HMS odds at h)",
+        "Edge_i(h)=posterior_i−MarketProb_i; z=Edge/√(p(1−p))",
+        "Kelly_i(h)=clip( (FairOdds*MarketProb−1)/(FairOdds−1), 0, kelly_cap )"
+      ],
+      "output": "edges(h), kelly(h), fair_odds(h)"
+    },
+    {
+      "id": "S9",
+      "title": "Merdiven Tutarlılık ve Güvenlik",
+      "goal": "Handikap merdiveninde monotonluk ve mantık kontrolleri.",
+      "actions": [
+        "P(HMS1) h büyürken ↑ veya ↓? (işarete göre beklenen eğim)",
+        "No-draw çizgilerde HMSX≈0; tam sayıda PX=Skellam mass",
+        "Arbitraj/çelişki: bitişik çizgiler arasında stoch. dominance ihlali → Warning"
+      ],
+      "output": "diagnostics"
+    },
+    {
+      "id": "S10",
+      "title": "API ve Live Güncelleme",
+      "goal": "Dış arayüz ve canlı akış.",
+      "actions": [
+        "export function estimateHMS(inputs, options?) → {posterior, fair, edge, kelly, lambdas, diag, logs}",
+        "Live: ewma_rho_live ile λ akıt; kalan süre ölçeklemesi",
+        "Loglarda her adımın kısa Türkçe açıklaması"
+      ],
+      "output": "handikap.js (public API)"
+    }
+  ],
+  "formulas": {
+    "devig": "p̂_i = (1/O_i) / Σ_j (1/O_j)",
+    "poisson_tail": "P(N≥K|λ) = 1 − e^{−λ} Σ_{j=0}^{K−1} λ^j/j!",
+    "lambda_from_ge1": "λ ≈ −ln(1 − P(N≥1))",
+    "team_split": "λ_H = −ln(1 − P_H(≥1)); λ_A = −ln(1 − P_A(≥1)); enforce λ_H+λ_A≈λ_FT",
+    "skellam": "P(D=d) = e^{−(μ+ν)} (μ/ν)^{d/2} I_{|d|}(2√(μν)) ; D=X−Y",
+    "hms_integer_h": "P1=P(D>h); PX=P(D=h); P2=P(D<h)",
+    "quarter_handicap": "AH(−0.25)=0.5·AH(0) + 0.5·AH(−0.5) ; benzeri tüm ±0.25/±0.75 için",
+    "posterior_mix": "p = norm( w_prior·p_prior + w_pois·p_pois + w_calib·p_calib + w_tilt·p_tilt )",
+    "fair": "FairOdds=1/p",
+    "kelly": "f* = ((b·p − q)/b) clipped; b=O_market−1, q=1−p"
+  },
+  "acceptance_criteria": [
+    "HMS üçlü/çiftsiz tüm çizgilerde çalışır; yarım/çeyrek çizgi mantığı doğru.",
+    "MS, DC, OU, TT, 1H/2H, MGK, FirstGoal, BTTS, MoV sinyalleri entegre.",
+    "Posterior çıktılar 0..1, üçlü toplamı=1 (no-draw çizgilerde HMSX≈0).",
+    "Ladder tutarlılık uyarıları çalışır; edge & kelly hesaplanır.",
+    "Loglar Türkçe ve kısa; hata durumunda güvenli çıkış."
+  ],
+  "notes": [
+    "Lig maçları için uzatma yok varsay; kupada/elemede ayrı bayrakla genişlet.",
+    "Corners/Cards sinyalleri temponun proxy’si; küçük tilt ağırlıkları kullan.",
+    "MoV pazarı, Skellam kuyruğunu kalibre etmekte çok değerlidir."
+  ]
+}

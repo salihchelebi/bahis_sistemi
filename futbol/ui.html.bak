@@ -1,0 +1,706 @@
+<div id="birinciYariCifteSansFirsatlar"></div>
+  <div id="birinciYariCifteSansTooltip"></div>
+  <div id="cifteSansFirsatlar"></div>
+  <div id="cifteSansTooltip"></div>
+  <div id="deplasmanGolFirsatlar"></div>
+  <div id="deplasmanGolTooltip"></div>
+  <div id="evSahibiGolFirsatlar"></div>
+  <div id="evSahibiGolTooltip"></div>
+  <div id="encokGolOlacakYariFirsatlar"></div>
+  <div id="encokGolOlacakYariTooltip"></div>
+  <div id="ikinciYariSonucuFirsatlar"></div>
+  <div id="ikinciYariSonucuTooltip"></div>
+  <div id="macinGeriKalaniniKimKazanirFirsatlar"></div>
+  <div id="macinGeriKalaniniKimKazanirTooltip"></div>
+  <div id="toplamGolFirsatlar"></div>
+  <div id="toplamGolTooltip"></div>
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Regex ve Fırsat Analiz (TAA Modu) & Efutbol Dakika Hesaplama</title>
+  <link rel="stylesheet" href="./ui.css" />
+  <script type="module">
+    import { SampleData } from './sd.js';
+    function setSampleDataToOdds() {
+      const oddsArea = document.getElementById('odds');
+      if (oddsArea && oddsArea.value.trim() === '') {
+        oddsArea.value = SampleData.text;
+      }
+    }
+    window.addEventListener('DOMContentLoaded', setSampleDataToOdds);
+  </script>
+</head>
+<body>
+<h1>Regex ve Fırsat Analiz (TAA Modu)</h1>
+<!-- Yeni: Gerçek Futbol Dakikası Hesaplama UI -->
+<div id="conversion" style="margin-bottom:1rem;">
+  <div class="button-group">
+    <button id="ilkYariMacSkoruBtn">İLK YARI / MAÇ SKORU</button>
+    <button id="birinciYariKornerAraligiBtn">1.YARI KORNER ARALIĞI</button>
+    <button id="encokKornerBtn">EN ÇOK KORNER</button>
+    <button id="toplamKornerAraligiBtn">TOPLAM KORNER ARALIĞI</button>
+    <button id="deplasmanKornerAltUsBtn">DEPLASMAN KORNER ALT/ÜST</button>
+    <button id="evSahibiKornerAltUsBtn">EV SAHİBİ KORNER ALT/ÜST</button>
+    <button id="macsonucuBtn">MACSONUCU</button>
+    <button id="yarigolBtn">1.YARI GOL</button>
+    <button id="handikapBtn">HANDİKAP</button>
+    <button id="birinciYariCifteSansBtn">1.YARI ÇİFTE ŞANS</button>
+    <button id="cifteSansBtn">ÇİFTE ŞANS</button>
+    <button id="deplasmanGolBtn">DEPLASMAN GOL</button>
+    <button id="evSahibiGolBtn">EV SAHİBİ GOL</button>
+    <button id="encokGolOlacakYariBtn">EN ÇOK GOL OLACAK YARI</button>
+    <button id="ikinciYariSonucuBtn">2.YARI SONUCU</button>
+    <button id="macinGeriKalaniniKimKazanirBtn">MAÇIN GERİ KALANINI KİM KAZANIR</button>
+    <button id="toplamGolBtn">TOPLAM GOL</button>
+    <button id="tumMarketlerBtn">TÜMÜ</button>
+  </div>
+  <div id="ilkYariMacSkoruFirsatlar"></div>
+  <div id="ilkYariMacSkoruTooltip"></div>
+  <div id="birinciYariKornerAraligiFirsatlar"></div>
+  <div id="birinciYariKornerAraligiTooltip"></div>
+  <div id="encokKornerFirsatlar"></div>
+  <div id="encokKornerTooltip"></div>
+  <div id="toplamKornerAraligiFirsatlar"></div>
+  <div id="toplamKornerAraligiTooltip"></div>
+  <div id="deplasmanKornerAltUsFirsatlar"></div>
+  <div id="deplasmanKornerAltUsTooltip"></div>
+  <div id="evSahibiKornerAltUsFirsatlar"></div>
+  <div id="evSahibiKornerAltUsTooltip"></div>
+  <div id="tumMarketlerFirsatlar"></div>
+  <div id="tumMarketlerTooltip"></div>
+  <div id="macsonucuFirsatlar"></div>
+  <div id="macsonucuAnaliz"></div>
+  <div id="yarigolFirsatlar"></div>
+  <div id="yarigolAnaliz"></div>
+  <div id="handikapFirsatlar"></div>
+  <div id="handikapAnaliz"></div>
+  <button id="macsonucuHelp" style="margin-top:1rem;font-size:14px;background:#eee;color:#222;border-radius:6px;padding:6px 12px;">Bu ne demek?</button>
+  <button id="macsonucuBtn" style="margin-bottom:1rem;font-size:16px;font-weight:bold;background:#222;color:#fff;border-radius:8px;padding:8px 16px;">Maç Sonucu Hesapla</button>
+  <h2>Gerçek Futbol Dakikası → Efutbol Dakikası & Yüzde Hesabı</h2>
+  <input type="number" id="realMinute" placeholder="Gerçek Dakika" style="width:120px;"/>
+  <button id="convertBtn">Hesapla</button>
+  <div id="conversionResult" style="margin-top:0.5rem;font-size:16px;"></div>
+</div>
+<textarea id="odds" style="width:100%;height:150px"></textarea>
+<button id="loadSampleBtn">Örnek Veriyi Yükle</button>
+<button id="analyzeBtn">Analiz Et</button>
+<label for="riskFilter" style="margin-left:1rem">İkincil Risk Filtresi:</label>
+<select id="riskFilter">
+  <option value="none">Seçilmedi</option>
+  <option value="low">Az Riskli</option>
+  <option value="medium">Orta Riskli</option>
+  <option value="risky">Riskli</option>
+  <option value="smart">Mantıklı Riskli</option>
+</select>
+<div id="results"></div>
+<div class="log" id="log"></div>
+<script type="module">
+import { SampleData } from './sd.js';
+
+function setSampleDataToOdds() {
+  if (SampleData && SampleData.text) {
+    const oddsArea = document.getElementById('odds');
+    if (oddsArea) oddsArea.value = SampleData.text.trim();
+  }
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', setSampleDataToOdds);
+} else {
+  setSampleDataToOdds();
+}
+
+// Esnek ve toleranslı Çifte Şans oranı yakalama fonksiyonu
+function parseDoubleChanceOdds(input) {
+  // Hem tab/boşluk hem de - işaretini yakalayacak regex
+  const regex = /Çifte Şans[^\n]*\n.*ÇŞ 1-X[^\t\n]*\t*ÇŞ 1-2[^\t\n]*\t*ÇŞ X-2[^\n]*\n([\d\.\-]+)[\t ]*([\d\.\-]+)[\t ]*([\d\.\-]+)/i;
+  const match = input.match(regex);
+  if (!match) return null;
+  // '-' olanları null olarak döndür
+  return match.slice(1,4).map(x => x === '-' ? null : parseFloat(x));
+}
+
+// 1. Yarı Çifte Şans için esnek ve toleranslı regex fonksiyonu
+function parseFirstHalfDoubleChanceOdds(input) {
+  const regex = /1\. Yarı Çifte Şans[^\n]*\n.*1\.Y 1-X[^\t\n]*\t*1\.Y 1-2[^\t\n]*\t*1\.Y X-2[^\n]*\n([\d\.\-]+)[\t ]*([\d\.\-]+)[\t ]*([\d\.\-]+)/i;
+  const match = input.match(regex);
+  if (!match) return null;
+  return match.slice(1,4).map(x => x === '-' ? null : parseFloat(x));
+}
+
+
+import { estimateFirstHalfModel } from './birinciyarigol.js';
+import { calculateMatchResult } from './macsonucu.js';
+import { estimateHMS } from './handikap.js';
+import { calculateFirstHalfDoubleChance, getFirstHalfDoubleChanceTable } from './birinciyariciftesans.js';
+import { calculateDoubleChance, getDoubleChanceTable } from './ciftesans.js';
+import { calculateAwayGoals, getAwayGoalsTable } from './deplasmangol.js';
+import { calculateHomeGoals, getHomeGoalsTable } from './evsahibigol.js';
+import { calculateMostGoalsHalf, getMostGoalsHalfTable } from './encokgololacakyari.js';
+import { calculateSecondHalfResult, getSecondHalfResultTable } from './ikinciyarisonucu.js';
+import { calculateWhoWinsRestOfMatch, getWhoWinsRestOfMatchTable } from './Macingerikalaninikimkazanir.js';
+import { calculateTotalGoals, getTotalGoalsTable } from './toplamgol.js';
+import { estimateFirstHalfScoreModel } from './ilkYari_Mac_Skoru.js';
+import { estimateFirstHalfCornerRangeModel } from './birinciyarikorneraraligi.js';
+import { estimateMostCornersModel } from './encokkorner.js';
+import { estimateTotalCornerRangeModel } from './ToplamKornerAraligi.js';
+import { estimateAwayCornerUnderOverModel } from './Deplasman_Korner_Alt_us.js';
+import { estimateHomeCornerUnderOverModel } from './Ev_Sahibi_Korner_Alt_us.js';
+// İLK YARI / MAÇ SKORU butonu ve tablo gösterimi
+document.getElementById('ilkYariMacSkoruBtn').onclick = function() {
+  const oddsRaw = document.getElementById('odds').value.trim();
+  // Gerekli oranları regex ile çekmek için örnek: skor kombinasyonları
+  // Basit input: boş obje
+  const inputs = {};
+  try {
+    const result = estimateFirstHalfScoreModel(inputs);
+    let tableHtml = `<table class='firsat-table'><caption>İlk Yarı / Maç Skoru Fırsatları</caption><thead><tr><th>Skor</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+    result.table.forEach(row => {
+      tableHtml += `<tr><td>${row.skor}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+    });
+    tableHtml += `</tbody></table>`;
+    document.getElementById('ilkYariMacSkoruFirsatlar').innerHTML = tableHtml;
+    document.getElementById('ilkYariMacSkoruTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.EffectWeights.map(e => `${e.name}: ${e.percent}%`).join('<br>');
+  } catch(e) {
+    document.getElementById('ilkYariMacSkoruFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+// 1.YARI KORNER ARALIĞI butonu ve tablo gösterimi
+document.getElementById('birinciYariKornerAraligiBtn').onclick = function() {
+  const oddsRaw = document.getElementById('odds').value.trim();
+  const inputs = {};
+  try {
+    const result = estimateFirstHalfCornerRangeModel(inputs);
+    let tableHtml = `<table class='firsat-table'><caption>1.Yarı Korner Aralığı Fırsatları</caption><thead><tr><th>Aralık</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+    result.table.forEach(row => {
+      tableHtml += `<tr><td>${row.aralik}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+    });
+    tableHtml += `</tbody></table>`;
+    document.getElementById('birinciYariKornerAraligiFirsatlar').innerHTML = tableHtml;
+    document.getElementById('birinciYariKornerAraligiTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.EffectWeights.map(e => `${e.name}: ${e.percent}%`).join('<br>');
+  } catch(e) {
+    document.getElementById('birinciYariKornerAraligiFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+// EN ÇOK KORNER butonu ve tablo gösterimi
+document.getElementById('encokKornerBtn').onclick = function() {
+  const oddsRaw = document.getElementById('odds').value.trim();
+  const inputs = {};
+  try {
+    const result = estimateMostCornersModel(inputs);
+    let tableHtml = `<table class='firsat-table'><caption>En Çok Korner Fırsatları</caption><thead><tr><th>Takım</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+    result.table.forEach(row => {
+      tableHtml += `<tr><td>${row.takim}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+    });
+    tableHtml += `</tbody></table>`;
+    document.getElementById('encokKornerFirsatlar').innerHTML = tableHtml;
+    document.getElementById('encokKornerTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.EffectWeights.map(e => `${e.name}: ${e.percent}%`).join('<br>');
+  } catch(e) {
+    document.getElementById('encokKornerFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+// TOPLAM KORNER ARALIĞI butonu ve tablo gösterimi
+document.getElementById('toplamKornerAraligiBtn').onclick = function() {
+  const oddsRaw = document.getElementById('odds').value.trim();
+  const inputs = {};
+  try {
+    const result = estimateTotalCornerRangeModel(inputs);
+    let tableHtml = `<table class='firsat-table'><caption>Toplam Korner Aralığı Fırsatları</caption><thead><tr><th>Aralık</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+    result.table.forEach(row => {
+      tableHtml += `<tr><td>${row.aralik}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+    });
+    tableHtml += `</tbody></table>`;
+    document.getElementById('toplamKornerAraligiFirsatlar').innerHTML = tableHtml;
+    document.getElementById('toplamKornerAraligiTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.EffectWeights.map(e => `${e.name}: ${e.percent}%`).join('<br>');
+  } catch(e) {
+    document.getElementById('toplamKornerAraligiFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+// DEPLASMAN KORNER ALT/ÜST butonu ve tablo gösterimi
+document.getElementById('deplasmanKornerAltUsBtn').onclick = function() {
+  const oddsRaw = document.getElementById('odds').value.trim();
+  const inputs = {};
+  try {
+    const result = estimateAwayCornerUnderOverModel(inputs);
+    let tableHtml = `<table class='firsat-table'><caption>Deplasman Korner Alt/Üst Fırsatları</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+    result.table.forEach(row => {
+      tableHtml += `<tr><td>${row.secenek}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+    });
+    tableHtml += `</tbody></table>`;
+    document.getElementById('deplasmanKornerAltUsFirsatlar').innerHTML = tableHtml;
+    document.getElementById('deplasmanKornerAltUsTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.EffectWeights.map(e => `${e.name}: ${e.percent}%`).join('<br>');
+  } catch(e) {
+    document.getElementById('deplasmanKornerAltUsFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+// EV SAHİBİ KORNER ALT/ÜST butonu ve tablo gösterimi
+document.getElementById('evSahibiKornerAltUsBtn').onclick = function() {
+  const oddsRaw = document.getElementById('odds').value.trim();
+  const inputs = {};
+  try {
+    const result = estimateHomeCornerUnderOverModel(inputs);
+    let tableHtml = `<table class='firsat-table'><caption>Ev Sahibi Korner Alt/Üst Fırsatları</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+    result.table.forEach(row => {
+      tableHtml += `<tr><td>${row.secenek}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+    });
+    tableHtml += `</tbody></table>`;
+    document.getElementById('evSahibiKornerAltUsFirsatlar').innerHTML = tableHtml;
+    document.getElementById('evSahibiKornerAltUsTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.EffectWeights.map(e => `${e.name}: ${e.percent}%`).join('<br>');
+  } catch(e) {
+    document.getElementById('evSahibiKornerAltUsFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+// Sayfa açıldığında sampleData.js verisini inputa otomatik yerleştir (#DELİL 95)
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('odds').value = SampleData.text.trim();
+});
+  // TÜMÜ butonu ve toplu analiz gösterimi
+  document.getElementById('tumMarketlerBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    // Tüm market fonksiyonlarını çağır
+    let results = [];
+    try {
+      results.push({name:'1.Yarı Çifte Şans', ...calculateFirstHalfDoubleChance(inputData)});
+      results.push({name:'Çifte Şans', ...calculateDoubleChance(inputData)});
+      results.push({name:'Deplasman Gol', ...calculateAwayGoals(inputData)});
+      results.push({name:'Ev Sahibi Gol', ...calculateHomeGoals(inputData)});
+      results.push({name:'En Çok Gol Olacak Yarı', ...calculateMostGoalsHalf(inputData)});
+      results.push({name:'2.Yarı Sonucu', ...calculateSecondHalfResult(inputData)});
+      results.push({name:'Maçın Geri Kalanını Kim Kazanır', ...calculateWhoWinsRestOfMatch(inputData)});
+      results.push({name:'Toplam Gol', ...calculateTotalGoals(inputData)});
+    } catch(e) {
+      document.getElementById('tumMarketlerFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+      return;
+    }
+    // Tüm marketlerden olasılıkları toplayıp, en yüksekten en düşüğe sırala
+    let firsatlar = [];
+    results.forEach(res => {
+      Object.keys(res).forEach(key => {
+        if(key.startsWith('P_')) {
+          firsatlar.push({market:res.name, bahis:key, olasilik:res[key], etkiler:res.EffectWeights});
+        }
+      });
+    });
+    firsatlar = firsatlar.filter(f => typeof f.olasilik === 'number').sort((a,b) => b.olasilik - a.olasilik);
+    let tableHtml = `<table class='firsat-table'><caption>Tüm Market Fırsatları</caption><thead><tr><th>Market</th><th>Bahis</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+    firsatlar.forEach(f => {
+      tableHtml += `<tr><td>${f.market}</td><td>${f.bahis}</td><td>${(f.olasilik*100).toFixed(2)}</td></tr>`;
+    });
+    tableHtml += `</tbody></table>`;
+    document.getElementById('tumMarketlerFirsatlar').innerHTML = tableHtml;
+    // Tooltip: en yüksek etkiyi göster
+    let etkilerHtml = '<b>En yüksek etki yüzdeleri:</b><br>';
+    firsatlar.slice(0,5).forEach(f => {
+      etkilerHtml += `${f.market}: ${f.etkiler[0].name} (${f.etkiler[0].percent}%)<br>`;
+    });
+    document.getElementById('tumMarketlerTooltip').innerHTML = etkilerHtml;
+  };
+
+document.getElementById('macsonucuBtn').onclick = function() {
+  // Inputtaki veriden regex ile MS oranlarını yakala (#DELİL 96)
+  const oddsRaw = document.getElementById('odds').value.trim();
+  const msRegex = /MS 1\s+MS X\s+MS 2\s*\n([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)/i;
+  const msMatch = oddsRaw.match(msRegex);
+  if (!msMatch) {
+    document.getElementById('macsonucuFirsatlar').innerHTML = '<span style="color:#c00;font-weight:bold">Maç Sonucu oranları bulunamadı!</span>';
+    return;
+  }
+  const odds = [parseFloat(msMatch[1]), parseFloat(msMatch[2]), parseFloat(msMatch[3])];
+  try {
+    const result = calculateMatchResult(odds);
+    // Fırsatlar tablosu (AIAI renkli)
+    const firsatlar = [
+      {tur:'MS1', bahis:'Ev Sahibi', oran:odds[0], yuzde:(result.normalizedProbabilities[0]*100).toFixed(2)+'%', emoji:'⚽'},
+      {tur:'MSX', bahis:'Beraberlik', oran:odds[1], yuzde:(result.normalizedProbabilities[1]*100).toFixed(2)+'%', emoji:'🤝'},
+      {tur:'MS2', bahis:'Deplasman', oran:odds[2], yuzde:(result.normalizedProbabilities[2]*100).toFixed(2)+'%', emoji:'🚀'}
+    ];
+    let firsatTable = `<table class='firsat-table' aria-label='Fırsat Analiz Tablosu'><caption>Fırsat Analiz Tablosu</caption><thead><tr><th title='Bahis türü: MS1/MSX/MS2'>Bahis Türü 🏷️</th><th title='Bahis açıklaması'>Oynanacak Bahis 📋</th><th title='Girilen oran'>Oran 🎲</th><th title='Model olasılığı'>Yüzdesel Olasılık 📊</th></tr></thead><tbody>`;
+    firsatlar.forEach((f,i) => {
+      firsatTable += `<tr tabindex='0' aria-label='${f.tur} satırı'>
+        <td title='${f.tur} — ${f.emoji}'>${f.emoji} ${f.tur}</td>
+        <td title='${f.bahis} — ${f.emoji}'>${f.bahis}</td>
+        <td title='Oran: ${f.oran}'>${isNaN(f.oran)?'<span style="color:#c00;font-weight:bold">Hatalı</span>':f.oran}</td>
+        <td title='Olasılık: ${f.yuzde}'>${f.yuzde}</td>
+      </tr>`;
+    });
+    firsatTable += `</tbody></table>`;
+    document.getElementById('macsonucuFirsatlar').innerHTML = firsatTable; // #DELİL 97: MACSONUCU regex ile inputtan veri
+  } catch(e) {
+    document.getElementById('macsonucuFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+document.getElementById('yarigolBtn').onclick = function() {
+  // Inputtaki veriden regex ile 1. Yarı Alt/Üst 0.5 ve 1.5 oranlarını yakala (#DELİL 98)
+  const oddsRaw = document.getElementById('odds').value.trim();
+  const ou05Regex = /1\. Yarı 0,5 Gol Alt\/Üst\s*Alt\s*Üst\s*([\d\.]+)\s*([\d\.]+)/i;
+  const ou15Regex = /1\. Yarı 1,5 Gol Alt\/Üst\s*Alt\s*Üst\s*([\d\.]+)\s*([\d\.]+)/i;
+  const ou05Match = oddsRaw.match(ou05Regex);
+  const ou15Match = oddsRaw.match(ou15Regex);
+  if (!ou05Match || !ou15Match) {
+    document.getElementById('yarigolFirsatlar').innerHTML = '<span style="color:#c00;font-weight:bold">1. Yarı Alt/Üst oranları bulunamadı!</span>';
+    return;
+  }
+  const oddsArr = [parseFloat(ou05Match[1]), parseFloat(ou05Match[2]), parseFloat(ou15Match[1]), parseFloat(ou15Match[2])];
+  const inputs = {
+    "1H_OU_0_5": { UnderOdds: oddsArr[0], OverOdds: oddsArr[1] },
+    "1H_OU_1_5": { UnderOdds: oddsArr[2], OverOdds: oddsArr[3] }
+  };
+  try {
+    const result = estimateFirstHalfModel(inputs);
+    // Fırsatlar tablosu (AIAI renkli)
+    const firsatlar = [
+      {tur:'Alt 0.5', bahis:'1. Yarı 0.5 Alt', oran:oddsArr[0], yuzde:(result.Tail_1H.P_ge1*100).toFixed(2)+'%', emoji:'🛡️'},
+      {tur:'Üst 0.5', bahis:'1. Yarı 0.5 Üst', oran:oddsArr[1], yuzde:((1-result.Tail_1H.P_ge1)*100).toFixed(2)+'%', emoji:'⚡'},
+      {tur:'Alt 1.5', bahis:'1. Yarı 1.5 Alt', oran:oddsArr[2], yuzde:(result.Tail_1H.P_ge2*100).toFixed(2)+'%', emoji:'🧊'},
+      {tur:'Üst 1.5', bahis:'1. Yarı 1.5 Üst', oran:oddsArr[3], yuzde:((1-result.Tail_1H.P_ge2)*100).toFixed(2)+'%', emoji:'🔥'}
+    ];
+    let firsatTable = `<table class='firsat-table' aria-label='Fırsat Analiz Tablosu'><caption>Fırsat Analiz Tablosu</caption><thead><tr><th title='Bahis türü: Alt/Üst çizgiler'>Bahis Türü 🏷️</th><th title='Bahis açıklaması'>Oynanacak Bahis 📋</th><th title='Girilen oran'>Oran 🎲</th><th title='Model olasılığı'>Yüzdesel Olasılık 📊</th></tr></thead><tbody>`;
+    firsatlar.forEach((f,i) => {
+      firsatTable += `<tr tabindex='0' aria-label='${f.tur} satırı'>
+        <td title='${f.tur} — ${f.emoji}'>${f.emoji} ${f.tur}</td>
+        <td title='${f.bahis} — ${f.emoji}'>${f.bahis}</td>
+        <td title='Oran: ${f.oran}'>${isNaN(f.oran)?'<span style="color:#c00;font-weight:bold">Hatalı</span>':f.oran}</td>
+        <td title='Olasılık: ${f.yuzde}'>${f.yuzde}</td>
+      </tr>`;
+    });
+    firsatTable += `</tbody></table>`;
+    document.getElementById('yarigolFirsatlar').innerHTML = firsatTable; // #DELİL 98: 1.YARI GOL regex ile inputtan veri
+  } catch(e) {
+    document.getElementById('yarigolFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+document.getElementById('handikapBtn').onclick = function() {
+  // Inputtaki veriden regex ile handikap oranlarını yakala
+  const oddsRaw = document.getElementById('odds').value.trim();
+  // Örnek: Handikaplı Maç Sonucu (0:1)\nHMS 1\s+HMS X\s+HMS 2\s*\n([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)
+  const hmsRegex = /Handikaplı Maç Sonucu \(0:1\)[\s\S]*?HMS 1\s+HMS X\s+HMS 2\s*\n([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)/i;
+  const hmsMatch = oddsRaw.match(hmsRegex);
+  if (!hmsMatch) {
+    document.getElementById('handikapFirsatlar').innerHTML = '<span style="color:#c00;font-weight:bold">Handikap oranları bulunamadı!</span>';
+    return;
+  }
+  const hmsOdds = [parseFloat(hmsMatch[1]), parseFloat(hmsMatch[2]), parseFloat(hmsMatch[3])];
+  // MS oranlarını da yakala
+  const msRegex = /MS 1\s+MS X\s+MS 2\s*\n([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)/i;
+  const msMatch = oddsRaw.match(msRegex);
+  const msOdds = msMatch ? [parseFloat(msMatch[1]), parseFloat(msMatch[2]), parseFloat(msMatch[3])] : [2.5,3.2,2.8];
+  // FT_OU 2.5
+  const ouRegex = /2,5 Gol Alt\/Üst[\s\S]*?Alt.*?Üst.*?\n([\d\.]+)\s+([\d\.]+)/i;
+  const ouMatch = oddsRaw.match(ouRegex);
+  const FT_OU = ouMatch ? { '2.5': { Under: parseFloat(ouMatch[1]), Over: parseFloat(ouMatch[2]) } } : { '2.5': { Under: 2.44, Over: 1.22 } };
+  // Model inputu hazırla
+  const inputs = {
+    MS: msOdds,
+    FT_OU,
+    HMS_odds: hmsOdds,
+    HMS_h: 0 // örnek handikap çizgisi
+  };
+  try {
+    const result = estimateHMS(inputs);
+    // Fırsatlar tablosu (animasyonlu, basit)
+    const firsatlar = [
+      {tur:'HMS1', bahis:'Ev Handikap', oran:hmsOdds[0], yuzde:(result.posterior[0]*100).toFixed(2)+'%', emoji:'🏆'},
+      {tur:'HMSX', bahis:'Beraberlik', oran:hmsOdds[1], yuzde:(result.posterior[1]*100).toFixed(2)+'%', emoji:'🤝'},
+      {tur:'HMS2', bahis:'Dep Handikap', oran:hmsOdds[2], yuzde:(result.posterior[2]*100).toFixed(2)+'%', emoji:'🚀'}
+    ];
+    let firsatTable = `<table class='firsat-table' aria-label='Handikap Fırsat Tablosu'><caption>Handikap Fırsat Tablosu</caption><thead><tr><th title='Bahis türü: HMS1/HMSX/HMS2'>Bahis Türü 🏷️</th><th title='Bahis açıklaması'>Oynanacak Bahis 📋</th><th title='Girilen oran'>Oran 🎲</th><th title='Model olasılığı'>Yüzdesel Olasılık 📊</th></tr></thead><tbody>`;
+    firsatlar.forEach((f,i) => {
+      firsatTable += `<tr tabindex='0' aria-label='${f.tur} satırı' style='animation:fadein 0.7s ${i*0.2}s forwards;opacity:0;'>
+        <td title='${f.tur} — ${f.emoji}'>${f.emoji} ${f.tur}</td>
+        <td title='${f.bahis} — ${f.emoji}'>${f.bahis}</td>
+        <td title='Oran: ${f.oran}'>${isNaN(f.oran)?'<span style="color:#c00;font-weight:bold">Hatalı</span>':f.oran}</td>
+        <td title='Olasılık: ${f.yuzde}'>${f.yuzde}</td>
+      </tr>`;
+    });
+    firsatTable += `</tbody></table>`;
+    document.getElementById('handikapFirsatlar').innerHTML = firsatTable;
+    // Basit animasyon ekle
+    const style = document.createElement('style');
+    style.innerHTML = `@keyframes fadein{to{opacity:1;}}`;
+    document.head.appendChild(style);
+  } catch(e) {
+    document.getElementById('handikapFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+  }
+};
+
+  // 1.YARI ÇİFTE ŞANS butonu ve tablo gösterimi
+  document.getElementById('birinciYariCifteSansBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const oddsArr = parseFirstHalfDoubleChanceOdds(oddsRaw);
+    if (!oddsArr) {
+      document.getElementById('birinciYariCifteSansFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>1.Yarı Çifte Şans oranları bulunamadı!</span>`;
+      return;
+    }
+    const inputs = { FHDC: oddsArr };
+    try {
+      const result = calculateFirstHalfDoubleChance(inputs);
+      let firsatTable = `<table class='firsat-table'><caption>1.Yarı Çifte Şans Tablosu</caption><thead><tr><th>Bahis</th><th>Oran</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+      ['1Y 1-X','1Y 1-2','1Y X-2'].forEach((bahis,i) => {
+        let oran = oddsArr[i];
+        let olasilik = result[`P_1Y_${['1X','12','X2'][i]}`] ? (result[`P_1Y_${['1X','12','X2'][i]}`]*100).toFixed(2) : '-';
+        firsatTable += `<tr><td>${bahis}</td><td>${oran === null ? '<span style="color:#c00;font-weight:bold">Yok</span>' : oran}</td><td>${olasilik}</td></tr>`;
+      });
+      firsatTable += `</tbody></table>`;
+      document.getElementById('birinciYariCifteSansFirsatlar').innerHTML = firsatTable;
+      const etkiler = result.effectWeights || result.EffectWeights || [];
+      document.getElementById('birinciYariCifteSansTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + etkiler.map(e => `${e.name||e.market}: ${(e.percent||e.weight).toFixed(1)}%`).join('<br>');
+      const style = document.createElement('style');
+      style.innerHTML = `@keyframes fadein{to{opacity:1;}}`;
+      document.head.appendChild(style);
+    } catch(e) {
+      document.getElementById('birinciYariCifteSansFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+  // ÇİFTE ŞANS butonu ve tablo gösterimi
+  document.getElementById('cifteSansBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const oddsArr = parseDoubleChanceOdds(oddsRaw);
+    if (!oddsArr) {
+      document.getElementById('cifteSansFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Çifte Şans oranları bulunamadı!</span>`;
+      return;
+    }
+    // Model inputu: null olan oranlar için uygun işaretleme
+    const inputData = { DC: oddsArr };
+    try {
+      const result = calculateDoubleChance(inputData);
+      // Tablo oluştur
+      let tableHtml = `<table class='firsat-table'><caption>Çifte Şans Fırsatları</caption><thead><tr><th>Bahis</th><th>Oran</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+      ['ÇŞ 1-X','ÇŞ 1-2','ÇŞ X-2'].forEach((bahis,i) => {
+        let oran = oddsArr[i];
+        let olasilik = result[`P_DC_${i+1}`] ? (result[`P_DC_${i+1}`]*100).toFixed(2) : '-';
+        tableHtml += `<tr><td>${bahis}</td><td>${oran === null ? '<span style="color:#c00;font-weight:bold">Yok</span>' : oran}</td><td>${olasilik}</td></tr>`;
+      });
+      tableHtml += `</tbody></table>`;
+      document.getElementById('cifteSansFirsatlar').innerHTML = tableHtml;
+      document.getElementById('cifteSansTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + (result.effectWeights||[]).map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('cifteSansFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+  // DEPLASMAN GOL butonu ve tablo gösterimi
+  document.getElementById('deplasmanGolBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    try {
+      const result = calculateAwayGoals(inputData);
+      const tableHtml = getAwayGoalsTable(result);
+      document.getElementById('deplasmanGolFirsatlar').innerHTML = tableHtml;
+      document.getElementById('deplasmanGolTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('deplasmanGolFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+  // EV SAHİBİ GOL butonu ve tablo gösterimi
+  document.getElementById('evSahibiGolBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    try {
+      const result = calculateHomeGoals(inputData);
+      const tableHtml = getHomeGoalsTable(result);
+      document.getElementById('evSahibiGolFirsatlar').innerHTML = tableHtml;
+      document.getElementById('evSahibiGolTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('evSahibiGolFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+  // EN ÇOK GOL OLACAK YARI butonu ve tablo gösterimi
+  document.getElementById('encokGolOlacakYariBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    try {
+      const result = calculateMostGoalsHalf(inputData);
+      const tableHtml = getMostGoalsHalfTable(result);
+      document.getElementById('encokGolOlacakYariFirsatlar').innerHTML = tableHtml;
+      document.getElementById('encokGolOlacakYariTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('encokGolOlacakYariFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+  // 2.YARI SONUCU butonu ve tablo gösterimi
+  document.getElementById('ikinciYariSonucuBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    try {
+      const result = calculateSecondHalfResult(inputData);
+      const tableHtml = getSecondHalfResultTable(result);
+      document.getElementById('ikinciYariSonucuFirsatlar').innerHTML = tableHtml;
+      document.getElementById('ikinciYariSonucuTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('ikinciYariSonucuFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+  // MAÇIN GERİ KALANINI KİM KAZANIR butonu ve tablo gösterimi
+  document.getElementById('macinGeriKalaniniKimKazanirBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    try {
+      const result = calculateWhoWinsRestOfMatch(inputData);
+      const tableHtml = getWhoWinsRestOfMatchTable(result);
+      document.getElementById('macinGeriKalaniniKimKazanirFirsatlar').innerHTML = tableHtml;
+      document.getElementById('macinGeriKalaniniKimKazanirTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('macinGeriKalaniniKimKazanirFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+  // TOPLAM GOL butonu ve tablo gösterimi
+  document.getElementById('toplamGolBtn').onclick = function() {
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    try {
+      const result = calculateTotalGoals(inputData);
+      const tableHtml = getTotalGoalsTable(result);
+      document.getElementById('toplamGolFirsatlar').innerHTML = tableHtml;
+      document.getElementById('toplamGolTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('toplamGolFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+  // EV SAHİBİ HER İKİ YARIYI DA KAZANIR butonu ve tablo gösterimi
+  document.getElementById('evIkiYariBtn').onclick = function() {
+    // inputData: Tüm market oranlarını ve istatistikleri regex ile yakala
+    const oddsRaw = document.getElementById('odds').value.trim();
+    const inputData = {};
+    // Örnek: Maç Sonucu
+    const msRegex = /MS 1\s+MS X\s+MS 2\s*\n([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)/i;
+    const msMatch = oddsRaw.match(msRegex);
+    if (msMatch) {
+      inputData['Maç Sonucu'] = (parseFloat(msMatch[1]) + parseFloat(msMatch[2]) + parseFloat(msMatch[3])) / 3;
+    }
+    // Örnek: Ev Sahibi Hangi Yarıda Daha Çok Gol Atar
+    const evYariRegex = /Ev Sahibi Hangi Yarıda Daha Çok Gol Atar\s*([\d\.]+)/i;
+    const evYariMatch = oddsRaw.match(evYariRegex);
+    if (evYariMatch) {
+      inputData['Ev Sahibi Hangi Yarıda Daha Çok Gol Atar'] = parseFloat(evYariMatch[1]);
+    }
+    // Diğer marketler için benzer şekilde eklenebilir
+    // ...
+    try {
+      const result = calculateHomeWinBothHalves(inputData);
+      const tableHtml = getHomeWinBothHalvesTable(result);
+      document.getElementById('evIkiYariFirsatlar').innerHTML = tableHtml;
+      document.getElementById('evIkiYariTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('evIkiYariFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+    // DEPLASMAN HER İKİ YARIYI DA KAZANIR butonu ve tablo gösterimi
+    document.getElementById('depIkiYariBtn').onclick = function() {
+      // inputData: Tüm market oranlarını ve istatistikleri regex ile yakala
+      const oddsRaw = document.getElementById('odds').value.trim();
+      const inputData = {};
+      // Örnek: Maç Sonucu
+      const msRegex = /MS 1\s+MS X\s+MS 2\s*\n([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)/i;
+      const msMatch = oddsRaw.match(msRegex);
+      if (msMatch) {
+        inputData['Maç Sonucu'] = (parseFloat(msMatch[1]) + parseFloat(msMatch[2]) + parseFloat(msMatch[3])) / 3;
+      }
+      // Örnek: Deplasman Hangi Yarıda Daha Çok Gol Atar
+      const depYariRegex = /Deplasman Hangi Yarıda Daha Çok Gol Atar\s*([\d\.]+)/i;
+      const depYariMatch = oddsRaw.match(depYariRegex);
+      if (depYariMatch) {
+        inputData['Deplasman Hangi Yarıda Daha Çok Gol Atar'] = parseFloat(depYariMatch[1]);
+      }
+      // Diğer marketler için benzer şekilde eklenebilir
+      // ...
+      try {
+        const result = calculateAwayWinBothHalves(inputData);
+        const tableHtml = getAwayWinBothHalvesTable(result);
+        document.getElementById('depIkiYariFirsatlar').innerHTML = tableHtml;
+        document.getElementById('depIkiYariTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+      } catch(e) {
+        document.getElementById('depIkiYariFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+      }
+    };
+
+  // EN ÇOK KORNER (2. Yarı) butonu ve tablo gösterimi
+  document.getElementById('encokKornerBtn').onclick = function() {
+    // inputData: Tüm market oranlarını ve istatistikleri regex ile yakala
+    const oddsRaw = document.getElementById('odds').value.trim();
+    // Basit örnek: Sadece bazı marketleri parse et (örnek)
+    const inputData = {};
+    // Örnek: Maç Sonucu
+    const msRegex = /MS 1\s+MS X\s+MS 2\s*\n([\d\.]+)\s+([\d\.]+)\s+([\d\.]+)/i;
+    const msMatch = oddsRaw.match(msRegex);
+    if (msMatch) {
+      inputData['Maç Sonucu'] = (parseFloat(msMatch[1]) + parseFloat(msMatch[2]) + parseFloat(msMatch[3])) / 3;
+    }
+    // Örnek: Toplam Korner Aralığı
+    const kornerRegex = /Toplam Korner Aralığı\s*([\d\.]+)/i;
+    const kornerMatch = oddsRaw.match(kornerRegex);
+    if (kornerMatch) {
+      inputData['Toplam Korner Aralığı'] = parseFloat(kornerMatch[1]);
+    }
+    // Diğer marketler için benzer şekilde eklenebilir
+    // ...
+    try {
+      const result = calculateMostCornersSecondHalf(inputData);
+      const tableHtml = getCornersSecondHalfTable(result);
+      document.getElementById('encokKornerFirsatlar').innerHTML = tableHtml;
+      document.getElementById('encokKornerTooltip').innerHTML = '<b>Bilimsel Etki Yüzdeleri:</b><br>' + result.effectWeights.map(e => `${e.market}: ${(e.weight*100).toFixed(1)}%`).join('<br>');
+    } catch(e) {
+      document.getElementById('encokKornerFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+    }
+  };
+
+// T7-5: Kullanıcı dostu açıklama butonu
+document.getElementById('macsonucuHelp').onclick = function() {
+  alert('Tablolardaki emojiler ve tooltipler, karmaşık terimleri günlük hayat benzetmeleriyle açıklar. Örneğin: Handikap = "Takıma sanal gol hediye etmek gibi". Her başlık ve kolon üzerine gelince açıklama açılır.'); // #DELİL 37: Kullanıcı dostu açıklama
+};
+</script>
+<script src="./eFootball.js"></script> <!-- #DELİL 3: Ana script importu eklendi -->
+<style>
+/* Task5 card styles */
+.card{border-radius:12px;padding:12px;margin:10px 0;position:relative;display:flex;align-items:center}
+.card .content{flex:1}
+.card .heart{width:36px;height:36px;margin-left:12px;display:flex;align-items:center;justify-content:center}
+.level1{background:#000;color:#fff;font-weight:700;font-size:50px}
+.level2{background:#c22;color:#fff;font-weight:700;font-size:45px}
+.level3{background:#ff0;color:#000;font-weight:700;font-size:40px}
+.level4{background:#ddd;color:#03143b;font-weight:700;font-size:35px}
+.level5{background:#fff;color:#064; font-weight:700;font-size:30px}
+.anomaly-badge{position:absolute;right:12px;top:12px;background:#d22;color:#fff;padding:6px;border-radius:6px;font-weight:bold}
+.tooltip{cursor:help}
+@keyframes heart-pulse-1{0%{transform:scale(0.9)}50%{transform:scale(1.1)}100%{transform:scale(0.9)}}
+@keyframes heart-pulse-2{0%{transform:scale(0.95)}50%{transform:scale(1.05)}100%{transform:scale(0.95)}}
+@keyframes heart-pulse-3{0%{transform:scale(0.9)}50%{transform:scale(1.05)}100%{transform:scale(0.9)}}
+@keyframes heart-pulse-4{0%{transform:scale(0.95)}50%{transform:scale(1)}100%{transform:scale(0.95)}}
+@keyframes heart-pulse-5{0%{transform:scale(0.98)}50%{transform:scale(1.02)}100%{transform:scale(0.98)}}
+.heart.p1{animation:heart-pulse-1 1s infinite ease-in-out}
+.heart.p2{animation:heart-pulse-2 1s infinite ease-in-out}
+.heart.p3{animation:heart-pulse-3 1s infinite ease-in-out}
+.heart.p4{animation:heart-pulse-4 1.2s infinite ease-in-out}
+.heart.p5{animation:heart-pulse-5 1.6s infinite ease-in-out}
+</style>
+</body>
+</html>
+.anomaly-badge{position:absolute;right:12px;top:12px;background:#d22;color:#fff;padding:6px;border-radius:6px;font-weight:bold}
+.tooltip{cursor:help}
+@keyframes heart-pulse-1{0%{transform:scale(0.9)}50%{transform:scale(1.1)}100%{transform:scale(0.9)}}
+@keyframes heart-pulse-2{0%{transform:scale(0.95)}50%{transform:scale(1.05)}100%{transform:scale(0.95)}}
+@keyframes heart-pulse-3{0%{transform:scale(0.9)}50%{transform:scale(1.05)}100%{transform:scale(0.9)}}
+@keyframes heart-pulse-4{0%{transform:scale(0.95)}50%{transform:scale(1)}100%{transform:scale(0.95)}}
+@keyframes heart-pulse-5{0%{transform:scale(0.98)}50%{transform:scale(1.02)}100%{transform:scale(0.98)}}
+.heart.p1{animation:heart-pulse-1 1s infinite ease-in-out}
+.heart.p2{animation:heart-pulse-2 1s infinite ease-in-out}
+.heart.p3{animation:heart-pulse-3 1s infinite ease-in-out}
+.heart.p4{animation:heart-pulse-4 1.2s infinite ease-in-out}
+.heart.p5{animation:heart-pulse-5 1.6s infinite ease-in-out}
+</style>
+</body>
+</html>

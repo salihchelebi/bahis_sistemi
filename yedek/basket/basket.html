@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Basketbol MS (OT) — Posterior Hesaplayıcı</title>
+  <style>
+    :root{
+      --bg:#0f1115; --panel:#151922; --muted:#95a1b5; --text:#e8edf6;
+      --ok:#17b26a; --bad:#ef4444; --warn:#eab308; --line:#212736; --accent:#2d6cdf;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,Segoe UI,Roboto,Inter,Arial}
+    a{color:var(--accent);text-decoration:none}
+    .app{display:grid;grid-template-columns:1fr;gap:14px;max-width:1200px;margin:0 auto;padding:14px}
+    header{display:flex;gap:12px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+    header h1{font-size:18px;margin:0}
+    .grid{display:grid;grid-template-columns:1fr;gap:14px}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .field{display:flex;flex-direction:column;gap:6px}
+    label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+    input,textarea,select{background:#0b0e14;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.3 system-ui;outline:none}
+    textarea{min-height:140px;resize:vertical}
+    .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    button{background:var(--accent);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:600;cursor:pointer}
+    button.secondary{background:#263043}
+    .help{position:relative;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:999px;background:#263043;color:#cbd5e1;font-size:11px;cursor:help}
+    .tooltip{position:absolute;z-index:10;bottom:125%;left:50%;transform:translateX(-50%);min-width:220px;max-width:80vw;background:#0b0e14;border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.45);color:#dbe3f2;padding:10px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s}
+    .help:hover .tooltip{opacity:1}
+    .muted{color:var(--muted);}
+    .results{display:grid;grid-template-columns:1fr;gap:12px}
+    .stat{display:flex;justify-content:space-between;align-items:center;background:#0b0e14;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+    .kpi{font-size:18px;font-weight:800}
+    .kpi.ok{color:var(--ok)} .kpi.bad{color:var(--bad)}
+    .log{height:220px;overflow:auto;background:#0b0e14;border:1px solid var(--line);border-radius:12px;padding:10px;font-family:ui-monospace,Consolas,Menlo,monospace;font-size:12px;white-space:pre-wrap}
+    .chips{display:flex;flex-wrap:wrap;gap:6px}
+    .chip{background:#0b0e14;border:1px dashed var(--line);border-radius:999px;padding:6px 10px;font-size:12px}
+    footer{opacity:.8;text-align:center;font-size:12px}
+    /* Responsive */
+    @media(min-width:920px){
+      .grid{grid-template-columns: minmax(340px,45%) 1fr}
+      .results{grid-template-columns:repeat(2,1fr)}
+      .row{grid-template-columns:repeat(2,1fr)}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🏀 Basketbol MS (OT dahil) — Posterior Hesaplayıcı</h1>
+      <div class="chips">
+        <div class="chip">TANRISAL MATRIX (2121) 🧠1️⃣2️⃣3️⃣4️⃣5️⃣6️⃣7️⃣8️⃣9️⃣🔟</div>
+        <div class="chip">NİSOS — Log+Try/Catch+Optimize</div>
+        <div class="chip">C:\codes\basket.html</div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2 style="margin:0 0 8px 0;">Girdi</h2>
+        <div class="row">
+          <div class="field">
+            <label>Moneyline — Ev (decimal)
+              <span class="help">?
+                <span class="tooltip">Ev takımı oranı (OT dahil). Daha küçük oran= daha favori.</span>
+              </span>
+            </label>
+            <input id="home_odds" type="number" step="0.01" placeholder="örn: 1.80">
+          </div>
+          <div class="field">
+            <label>Moneyline — Deplasman
+              <span class="help">?
+                <span class="tooltip">Deplasman oranı (OT dahil). İki yönlü pazar.</span>
+              </span>
+            </label>
+            <input id="away_odds" type="number" step="0.01" placeholder="örn: 2.05">
+          </div>
+        </div>
+
+        <details style="margin-top:10px">
+          <summary class="muted">▶ Gelişmiş Pazarlar (spread/total/çeyrek/prop…)</summary>
+          <div class="row" style="margin-top:10px">
+            <div class="field">
+              <label>Spread Line
+                <span class="help">?
+                  <span class="tooltip">Negatif → Ev favori. Pozitif → Deplasman favori.</span>
+                </span>
+              </label>
+              <input id="spread_line" type="number" step="0.5" placeholder="-4.5">
+            </div>
+            <div class="field">
+              <label>Spread Fiyatları (Ev / Dep)
+                <span class="help">?
+                  <span class="tooltip">Spread için iki yönlü fiyatlar (ör: 1.90 / 1.90)</span>
+                </span>
+              </label>
+              <div class="row">
+                <input id="spread_home" type="number" step="0.01" placeholder="1.90">
+                <input id="spread_away" type="number" step="0.01" placeholder="1.90">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label>Game Total (line / Over / Under)
+                <span class="help">?
+                  <span class="tooltip">Toplam sayı eşiği. Over lehine sinyal, favoriyi güçlendirir.</span>
+                </span>
+              </label>
+              <div class="row">
+                <input id="gt_line" type="number" step="0.5" placeholder="236.5">
+                <input id="gt_over" type="number" step="0.01" placeholder="1.85">
+                <input id="gt_under" type="number" step="0.01" placeholder="1.95">
+              </div>
+            </div>
+            <div class="field">
+              <label>OT (Yes / No)
+                <span class="help">?
+                  <span class="tooltip">Yakın maç sinyalidir. OT olasılığı arttıkça favori zayıflar.</span>
+                </span>
+              </label>
+              <div class="row">
+                <input id="ot_yes" type="number" step="0.01" placeholder="3.20">
+                <input id="ot_no" type="number" step="0.01" placeholder="1.36">
+              </div>
+            </div>
+          </div>
+
+          <div class="field" style="margin-top:10px">
+            <label>Gelişmiş JSON (opsiyonel)
+              <span class="help">?
+                <span class="tooltip">YAML’deki tüm alanları JSON olarak girebilirsin. Formdaki değerler bununla birleştirilir.</span>
+              </span>
+            </label>
+            <textarea id="json_input" placeholder='{"tt_home":{"line":116.5,"over_price":1.95,"under_price":1.90}}'></textarea>
+          </div>
+        </details>
+
+        <div class="btns">
+          <button id="example">Örneği Doldur</button>
+          <button id="compute">Hesapla</button>
+          <button id="clear" class="secondary">Temizle</button>
+          <button id="exportLog" class="secondary">Logu İndir</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin:0 0 8px 0;">Sonuç</h2>
+        <div class="results">
+          <div class="stat">
+            <div>MS1 (Ev) Posterior</div>
+            <div class="kpi" id="ms1">—</div>
+          </div>
+          <div class="stat">
+            <div>MS2 (Dep) Posterior</div>
+            <div class="kpi" id="ms2">—</div>
+          </div>
+          <div class="stat">
+            <div>Manipülasyon Farkı (MS1)</div>
+            <div class="kpi" id="gap1">—</div>
+          </div>
+          <div class="stat">
+            <div>Manipülasyon Farkı (MS2)</div>
+            <div class="kpi" id="gap2">—</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          <div class="muted" style="margin-bottom:6px">NİSOS Log</div>
+          <div class="log" id="log"></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="card">
+      <h2 style="margin:0 0 8px 0;">Sözlük (Tooltip Özetleri)</h2>
+      <ul style="margin:0 0 4px 18px;line-height:1.45">
+        <li><b>Moneyline:</b> Maçı kimin kazanacağı; OT dahil.</li>
+        <li><b>Spread:</b> Handikap. Negatif line ev favori, pozitif deplasman.</li>
+        <li><b>Total:</b> Maçın toplam sayısı. Over eğilimi → favori güç.</li>
+        <li><b>OT:</b> Uzatma. Yakın maç sinyali → favori zayıflar.</li>
+        <li><b>Posterior:</b> Yan piyasalarla düzeltilmiş kazanma olasılığı.</li>
+      </ul>
+    </section>
+
+    <footer>© 2025 Basket MS Posterior • C:\codes\basket.html • <span class="muted">Responsive + Tooltip</span></footer>
+  </div>
+
+  <script src="./basket.js"></script>
+</body>
+</html>

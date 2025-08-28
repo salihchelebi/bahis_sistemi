@@ -1,0 +1,364 @@
+//3-harikalalastirma_plani.json
+{
+  "project_name": "Futbol Bahis Pazarları Standardizasyonu",
+  "task_title": "harikalalastirma_plani",
+  "purpose": "Bu master task.json’un amacı, proje içerisindeki tüm futbol bahis pazarlarına ait JavaScript dosyalarını tek ve bütünleşik bir formalizasyona çekmektir. Amaç: her dosyada yalnızca basit oran hesaplamaları değil, aynı zamanda Poisson/Skellam temelli matematiksel modelleme, tilt ve kart düzeltmeleri, kalibrasyon, posterior birleşim, edge/Kelly analizi, loglama ve UI entegrasyonu gibi gelişmiş özelliklerin standart hale getirilmesidir. Böylece tüm sistem bilimsel doğruluk, güvenilirlik ve kullanıcı arayüzü açısından homojenleşir.",
+  "scope": {
+    "main_modules": [
+      "C:\\codes\\eFootball.js",
+      "C:\\codes\\eFootball.browser.js",
+      "C:\\codes\\efutbol_script_tmp.js"
+    ],
+    "core_market_files": [
+      "C:\\codes\\macsonucu.js",
+      "C:\\codes\\ciftesans.js",
+      "C:\\codes\\toplamgol.js",
+      "C:\\codes\\handikap.js",
+      "C:\\codes\\karsilikligol.js"
+    ],
+    "half_modules": [
+      "C:\\codes\\birinciyariciftesans.js",
+      "C:\\codes\\birinciyarigol.js",
+      "C:\\codes\\birinciyarikorneraraligi.js",
+      "C:\\codes\\ilkYari_Mac_Skoru.js",
+      "C:\\codes\\ikinciyarisonucu.js"
+    ],
+    "home_away_modules": [
+      "C:\\codes\\evsahibigol.js",
+      "C:\\codes\\deplasmangol.js",
+      "C:\\codes\\Ev_Sahibi_Korner_Alt_us.js",
+      "C:\\codes\\Deplasman_Korner_Alt_us.js",
+      "C:\\codes\\EvSahibiHerİkiYariyidaKazanir.js",
+      "C:\\codes\\DeplasmanHerikiYariyidaKazanir.js"
+    ],
+    "special_experimental_modules": [
+      "C:\\codes\\encokkorner.js",
+      "C:\\codes\\encokgololacakyari.js",
+      "C:\\codes\\hangiyariencokornerolacak.js",
+      "C:\\codes\\joker.js",
+      "C:\\codes\\Macingerikalaninikimkazanir.js",
+      "C:\\codes\\ToplamKornerAraligi.js"
+    ],
+    "test_utility_files": [
+      "C:\\codes\\regex_test.js",
+      "C:\\codes\\sd.js",
+      "C:\\codes\\test_full_pipeline.js",
+      "C:\\codes\\test_implied_mu.js",
+      "C:\\codes\\test_run.js",
+      "C:\\codes\\normalizeMod.js",
+      "C:\\codes\\parseMod.js",
+      "C:\\codes\\modelMod.js"
+    ]
+  },
+  "instructions": [
+    {
+      "id": "1",
+      "title": "Dosya Tanımları ve Metadata Standardizasyonu",
+      "description": "Her JS dosyası master task.json içinde `id`, `name`, `version`, `target_file`, `description` alanlarıyla tanımlanmalıdır. Böylece dosya hangi pazara ait olursa olsun açıklamasıyla beraber şeffaf bir şekilde sistemde görünecek, ileride izlenebilirlik sağlanacaktır. Her metadata alanı zorunlu olacak, eksik tanım tespit edilirse dosya çalıştırılmadan önce hata loguna yazılacaktır."
+    },
+    {
+      "id": "2",
+      "title": "State Parametrelerinin Zorunlu Eklenmesi",
+      "description": "Tüm dosyalara aynı `state` şablonu uygulanmalıdır: dakika aralığı (0–120), skor bilgisi (home/away), kırmızı kart sayıları, uzatma dakikası beklentisi. Böylece hangi market çalıştırılırsa çalıştırılsın, kalan süre modellemeleri doğru yapılabilir. Eksik state parametresi olursa sistem varsayılan değer atar, ayrıca log’da “Eksik state parametresi düzeltildi” notu düşer."
+    },
+    {
+      "id": "3",
+      "title": "Inputs (Girdi) Yapısının Bütünleştirilmesi",
+      "description": "Her dosya için `markets_required` ve `markets_optional` ayrı ayrı tanımlanmalıdır. Örneğin `macsonucu.js` için zorunlu market “MS” ve “FT_OU” olabilir, `birinciyarigol.js` için “1H_OU” zorunlu olur. Bu ayrım sayesinde her model sadece kendi çekirdeğini çalıştırırken yine de diğer pazarlardan sinyal toplayabilir. Eksik veya yanlış input verilirse sistem test datasından örnekle doldurur."
+    },
+    {
+      "id": "4",
+      "title": "DeVig Hesaplamasının Her Dosyada Zorunlu Olması",
+      "description": "Tüm oranlar önce komisyon temizleme (deVig) işleminden geçirilmelidir. Bu işlem `p̂_i = (1/O_i)/Σ(1/O_j)` formülüyle yapılır. Eğer bir dosya bu hesaplamayı içermezse sonuçlar adil olmaz. Master task.json her modelde otomatik deVig fonksiyonunu çağırır. Böylece kullanıcı her zaman vig-free olasılıklarla başlar, yanılgıya düşmez."
+    },
+    {
+      "id": "5",
+      "title": "Poisson Çekirdeği ile Olasılıkların Hesaplanması",
+      "description": "Gol, korner, kart gibi olay sayıları için tüm dosyalar Poisson dağılımı üzerinden modelleme yapmak zorundadır. Formül: `P(N≥K|λ) = 1 – e^–λ Σ λ^j/j!`. Her modelde önce λ tahmini yapılır, sonra tail olasılıkları çıkarılır. Böylece sadece basit oranlar değil, matematiksel tahmin gücü de devreye girer."
+    },
+    {
+      "id": "6",
+      "title": "Skellam Dağılımı ile Fark Olasılıklarının Hesaplanması",
+      "description": "Ev–deplasman farkı ile çalışan tüm pazarlar için Skellam modeli uygulanmalıdır. Formül: `P(D=d)=e^(–(μ+ν))(μ/ν)^(d/2)I|d|(2√μν)`. Böylece örneğin “kim kazanır” pazarlarında kalan süre için doğru şekilde ev/deplasman/beraberlik olasılıkları çıkar. Bu adım tüm dosyalarda standart hale getirilmelidir."
+    },
+    {
+      "id": "7",
+      "title": "Tilt (Canlı Sinyal Entegrasyonu) Zorunluluğu",
+      "description": "Her model skor, ilk gol, sıradaki gol, kırmızı kart, tempo, korner sayısı gibi canlı sinyallerden tilt düzeltmeleri almak zorunda olmalıdır. Bu düzeltmeler standartlaştırılmış z-score çevirisiyle hesaplanır. Böylece sadece statik olasılık değil, gerçek maç dinamikleri modele yansır. Tilt uygulanmazsa sistem çalıştırmayı reddeder."
+    },
+    {
+      "id": "8",
+      "title": "Kırmızı Kart ve Disiplin Çarpanları",
+      "description": "Kırmızı kart gören takımın kalan sürede gol olasılığı 0.70 çarpanla azaltılmalı, rakibin gol olasılığı 1.20 çarpanla artırılmalıdır. Bu oranlar parametreler içinde ayarlanabilir olmalı. Ayrıca fazla sarı kart veya yoğun korner temposu küçük hızlandırma/ yavaşlatma etkisi yapmalıdır. Tüm bu disiplin faktörleri her dosyada zorunludur."
+    },
+    {
+      "id": "9",
+      "title": "Posterior Birleşim Karışımı",
+      "description": "Her dosya çıktılarını `posterior = w_prior·prior + w_pois·core + w_calib·calib + w_tilt·tilt` karışımı ile oluşturmalıdır. Ağırlıklar parametrelerden alınmalı (`prior=0.25`, `pois=0.35`, `calib=0.20`, `tilt=0.20`). Böylece tüm dosyalar tek standarda bağlanır, farklı pazarlardan gelen veriler tutarlı birleşir."
+    },
+    {
+      "id": "10",
+      "title": "Kalibrasyon Aşaması ile Pazarlara Hizalama",
+      "description": "Her model kendi pazarını, mevcut market verisiyle kalibre etmek zorundadır. Örneğin `birinciyarigol.js` çekirdek olasılıkları hesapladıktan sonra 1H_OU pazarıyla kalibre olur. Bu kalibrasyon `cross-entropy minimization` ile yapılır. Böylece model çıkışı piyasa beklentileriyle uyumlu, ama aynı zamanda daha bilimsel hale gelir."
+    },
+    {
+      "id": "11",
+      "title": "Edge ve Kelly Hesaplamaları",
+      "description": "Her dosya posterior sonrası edge değerlerini (model – market farkı) hesaplamalıdır. Sonra `z-score` ile istatistiksel güven ölçülmeli, ardından Kelly kriteri ile bahis miktarı önerilmelidir. Kelly `f* = ((b·p – q)/b)` formülüyle hesaplanır. Bu üç katman olmadan dosya tamamlanmış sayılmaz."
+    },
+    {
+      "id": "12",
+      "title": "Safety Clamp ve Hata Önleme",
+      "description": "Her modelde sapmalar sınırlanmalıdır. Örneğin tilt etkisi toplamda %20’den fazla kayma yapamaz (`max_tilt_shift=0.20`). λ sapmaları da en fazla %30 ile sınırlandırılır. Bu clamp değerleri sayesinde saçma olasılık çıkmaz, sistem güvenilir kalır. Safety clamp olmadan sistem log’a “Dangerous shift” uyarısı basar."
+    },
+    {
+      "id": "13",
+      "title": "Türkçe Loglama ve Adım Takibi",
+      "description": "Her model tüm adımları Türkçe açıklamalarla log’a yazmalıdır. Örn: “Devig işlemi tamamlandı”, “Poisson λ bulundu=1.98”, “Tilt düzeltmesi eklendi (kart=+0.05)”. Böylece kullanıcı her adımda sistemin ne yaptığını anlayabilir. Bu loglar ayrıca UI’da gösterilebilir, debugging kolaylaşır."
+    },
+    {
+      "id": "14",
+      "title": "UI Entegrasyon Standardı",
+      "description": "Tüm dosyalar için master task.json’da aynı UI entegrasyonu tanımlanmalıdır: `calculateX(inputs)` fonksiyonu ve `getXTable(result)` fonksiyonu. Böylece her pazarın UI’si aynı kontratla çalışır, HTML tarafında farklılık yaşanmaz. Butonlar `btn-primary` sınıfıyla standardize edilmelidir."
+    },
+    {
+      "id": "15",
+      "title": "Acceptance Criteria Zorunluluğu",
+      "description": "Her model acceptance kriterleriyle test edilmelidir: posterior 0–1 arasında olmalı, toplamı 1 olmalı, fair odds =1/p_i doğru hesaplanmalı, tilt clamp sınırları aşılmamalı. Bu kurallar test edilmeden sonuç kullanıcıya gösterilmez. Böylece kalite güvence sağlanır."
+    },
+    {
+      "id": "16",
+      "title": "Formül Havuzu Ortaklaştırılması",
+      "description": "Tüm Poisson, Skellam, devig, Kelly formülleri master task.json içinde “formulas” bölümünde tanımlanmalı. Tüm dosyalar buradan referans almalı. Böylece farklı dosyalarda aynı formülün farklı varyasyonları kullanılmaz, tutarlılık korunur."
+    },
+    {
+      "id": "17",
+      "title": "Normalize ve Regex Modüllerinin Zorunlu Kullanımı",
+      "description": "Her dosya `normalizeMod.js` ve `parseMod.js` ile çalışmalı. Normalize inputları temizler, parseMod marketleri regex ile çıkarır. Hiçbir dosya kendi başına regex yazmamalı, tek merkezden yönetilmelidir. Böylece parsing hataları azalır, yeni market eklemek kolaylaşır."
+    },
+    {
+      "id": "18",
+      "title": "Pipeline Test Runner",
+      "description": "`test_full_pipeline.js` dosyası master pipeline olarak tüm JS dosyalarını sırayla çalıştırmalı. Her dosya test datası (sd.js) ile denetlenir, sonuçlar tabloda kıyaslanır. Hatalı çıkan dosya otomatik işaretlenir. Böylece toplu doğrulama yapılır, manuel kontrol azalır."
+    },
+    {
+      "id": "19",
+      "title": "UI Test Runner",
+      "description": "Her HTML dosyası (örn. `birinciyarigol.html`, `macsonucu.html`) master pipeline’dan geçmeli. Buton tıklanınca sonuç gerçekten tabloya geliyor mu, acceptance kriterlerini sağlıyor mu test edilir. Bu otomatik test olmazsa kullanıcı hatalı UI görebilir."
+    },
+    {
+      "id": "20",
+      "title": "EWMA Canlı Güncelleme",
+      "description": "Her model yeni canlı oran geldiğinde λ değerlerini EWMA (Exponential Weighted Moving Average) ile güncellemelidir. Rho parametresi (`ρ=0.82`) master config’te tanımlanır. Böylece anlık sıçramalar yumuşatılır, model stabil kalır."
+    },
+    {
+      "id": "21",
+      "title": "Hatalı Veri Senaryolarına Karşı Önlem",
+      "description": "Eğer inputlarda boş oran, 0 değeri veya saçma değer gelirse model asla çökmez. Master pipeline `isEmptyOdds` kontrolü yapar, eksik veriyi default parametreyle doldurur ve log’a “Eksik veri dolduruldu” yazar. Bu koruma olmadan sistem kırılgan olurdu."
+    },
+    {
+      "id": "22",
+      "title": "Marketler Arası Uyumluluk Haritası",
+      "description": "Her dosya için `markets_required` ve `markets_optional` listeleri master pipeline’da tutulur. Böylece `birinciyariciftesans.js` yanlışlıkla “Toplam Korner” pazarı çağırmaz. Bu uyumluluk haritası sayesinde hangi dosya hangi pazara bağlıdır net şekilde kontrol edilir."
+    },
+    {
+      "id": "23",
+      "title": "Çıktı Formatının Tek Tip Olması",
+      "description": "Her model çıktısı aynı formatta olmalı: `{posterior, fair, edge, kelly, lambdas, diag, logs}`. Böylece UI tarafında veya API tarafında farklılık yaşanmaz. Eğer dosya farklı format döndürürse master pipeline otomatik düzeltir."
+    },
+    {
+      "id": "24",
+      "title": "Uyarı ve Diagnostic Mekanizması",
+      "description": "Her model çalıştıktan sonra “Diagnostics” çıktısı üretmelidir. Monotonluk hataları, saçma olasılıklar, pazar çelişkileri burada listelenir. Örneğin “Dakika 85 ama λ_total_rem=2.5 çıktı” gibi uyarılar kullanıcıya gösterilir. Böylece güvenilirlik artar."
+    },
+    {
+      "id": "25",
+      "title": "Sürüm Takibi ve Versiyonlama",
+      "description": "Her JS dosyası master pipeline içinde versiyon numarası ile takip edilmelidir. Yeni parametreler eklenirse `version` alanı güncellenir. Bu sayede hangi dosya hangi şablonla çalışıyor takip edilebilir. Ayrıca loglarda “Versiyon farkı tespit edildi” uyarısı çıkar, kullanıcıya eski versiyonla çalıştığı hatırlatılır."
+    }
+  ],
+  "config": {
+    "weights": { "prior": 0.25, "pois": 0.35, "calib": 0.20, "tilt": 0.20 },
+    "clamps": { "max_tilt_shift": 0.20, "max_lambda_shift": 0.30 },
+    "ewma_rho": 0.82,
+    "state_schema": {
+      "minute": { "min": 0, "max": 120 },
+      "score": { "home": 0, "away": 0 },
+      "reds": { "home": 0, "away": 0 },
+      "stoppage_expected_min": 4
+    },
+    "state_defaults": {
+      "minute": 0,
+      "score": { "home": 0, "away": 0 },
+      "reds": { "home": 0, "away": 0 },
+      "stoppage_expected_min": 4
+    },
+    "discipline_multipliers": {
+      "red_card_offense_mult": 0.70,
+      "red_card_opponent_mult": 1.20,
+      "yellow_card_per_team_accel": 0.02,
+      "high_corner_tempo_accel": 0.03
+    },
+    "missing_data": {
+      "isEmptyOdds_fill_with_defaults": true,
+      "fallback_dataset": "C:\\codes\\sd.js",
+      "on_missing_state": "fill_and_log"
+    },
+    "output_format": ["posterior", "fair", "edge", "kelly", "lambdas", "diag", "logs"]
+  },
+  "formulas": {
+    "devig": "p_i = (1/O_i)/Σ_j(1/O_j)",
+    "poisson_tail": "P(N≥K|λ) = 1 − e^(−λ) · Σ_{j=0..K−1} λ^j/j!",
+    "skellam_pmf": "P(D=d) = e^{−(μ+ν)} · (μ/ν)^{d/2} · I_|d|(2·√(μν))",
+    "kelly": "f* = (b·p − q)/b, b = odds−1, q = 1−p",
+    "ewma": "λ_t = ρ·λ_{t−1} + (1−ρ)·λ_new",
+    "z_score": "z = (p_model − p_mkt)/√(p_mkt·(1−p_mkt)/n_eff), n_eff configurable"
+  },
+  "file_registry": {
+    "auto_register_from_scope": true,
+    "defaults_by_category": {
+      "core_market_files": {
+        "version": "1.0.0",
+        "markets_optional": ["1H_OU", "DC", "BTTS"],
+        "description_suffix": " — standardize edilmiş Poisson/Skellam çekirdeği, deVig, tilt, kalibrasyon, Kelly."
+      },
+      "half_modules": {
+        "version": "1.0.0",
+        "markets_optional": ["MS", "FT_OU"],
+        "description_suffix": " — 1. veya 2. yarı odaklı Poisson, tilt ve kalibrasyon."
+      },
+      "home_away_modules": {
+        "version": "1.0.0",
+        "markets_optional": ["MS", "BTTS", "FT_OU"],
+        "description_suffix": " — ev/deplasman yoğunluk ve kart etkileriyle.
+        "
+      },
+      "special_experimental_modules": {
+        "version": "0.9.0-exp",
+        "markets_optional": ["FT_Corners_OU", "FT_Cards_OU"],
+        "description_suffix": " — deneysel; safety clamp ve diag vurgulu."
+      },
+      "main_modules": {
+        "version": "1.0.0",
+        "type": "entrypoint",
+        "description_suffix": " — tarayıcı/node orkestrasyon."
+      },
+      "test_utility_files": {
+        "version": "1.0.0",
+        "type": "utility",
+        "description_suffix": " — test ve yardımcı modüller."
+      }
+    },
+    "examples": [
+      {
+        "id": "MS",
+        "name": "Maç Sonucu",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\macsonucu.js",
+        "description": "90 dk maç sonucu için Skellam çekirdekli model — standardize edilmiş Poisson/Skellam çekirdeği, deVig, tilt, kalibrasyon, Kelly.",
+        "markets_required": ["MS", "FT_OU"],
+        "markets_optional": ["1H_OU", "DC", "BTTS"]
+      },
+      {
+        "id": "FT_OU",
+        "name": "Toplam Gol (FT_OU)",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\toplamgol.js",
+        "description": "Tam maç toplam gol Over/Under — standardize edilmiş Poisson çekirdeği, kalibrasyon ve tilt.",
+        "markets_required": ["FT_OU"],
+        "markets_optional": ["MS", "BTTS"]
+      },
+      {
+        "id": "BTTS",
+        "name": "Karşılıklı Gol (BTTS)",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\karsilikligol.js",
+        "description": "Her iki takım gol atar pazarına yönelik model.",
+        "markets_required": ["BTTS"],
+        "markets_optional": ["FT_OU", "MS"]
+      },
+      {
+        "id": "1H_OU",
+        "name": "1. Yarı Gol (1H_OU)",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\birinciyarigol.js",
+        "description": "İlk yarı toplam gol modellemesi.",
+        "markets_required": ["1H_OU"],
+        "markets_optional": ["MS", "FT_OU"]
+      },
+      {
+        "id": "DC",
+        "name": "Çifte Şans",
+        "version": "1.0.0",
+        "target_file": "C:\\codes\\ciftesans.js",
+        "description": "Çifte şans kombinasyonları için Skellam tabanlı fark dağılımı.",
+        "markets_required": ["DC"],
+        "markets_optional": ["MS", "FT_OU"]
+      }
+    ]
+  },
+  "market_compatibility": {
+    "C:\\codes\\macsonucu.js": { "markets_required": ["MS", "FT_OU"], "markets_optional": ["1H_OU", "DC", "BTTS"] },
+    "C:\\codes\\ciftesans.js": { "markets_required": ["DC"], "markets_optional": ["MS", "FT_OU"] },
+    "C:\\codes\\toplamgol.js": { "markets_required": ["FT_OU"], "markets_optional": ["MS", "BTTS"] },
+    "C:\\codes\\handikap.js": { "markets_required": ["AH"], "markets_optional": ["MS", "FT_OU"] },
+    "C:\\codes\\karsilikligol.js": { "markets_required": ["BTTS"], "markets_optional": ["FT_OU", "MS"] },
+    "C:\\codes\\birinciyarigol.js": { "markets_required": ["1H_OU"], "markets_optional": ["MS", "FT_OU"] },
+    "C:\\codes\\birinciyariciftesans.js": { "markets_required": ["1H_DC"], "markets_optional": ["1H_OU"] },
+    "C:\\codes\\ikinciyarisonucu.js": { "markets_required": ["2H_MS"], "markets_optional": ["FT_OU"] },
+    "C:\\codes\\Ev_Sahibi_Korner_Alt_us.js": { "markets_required": ["FT_Corners_OU_Home"], "markets_optional": ["FT_Corners_OU"] },
+    "C:\\codes\\Deplasman_Korner_Alt_us.js": { "markets_required": ["FT_Corners_OU_Away"], "markets_optional": ["FT_Corners_OU"] }
+  },
+  "ui_contract": {
+    "calculateFunctionPattern": "calculate{Code}(inputs)",
+    "tableFunctionPattern": "get{Code}Table(result)",
+    "buttonClass": "btn-primary",
+    "state_injection_required": true,
+    "normalize_and_parse_required": true
+  },
+  "acceptance": {
+    "rules": [
+      "posterior_values_in_[0,1]",
+      "sum_posterior_equals_1_for_multiway",
+      "fair_odds_equals_1_over_posterior",
+      "abs(tilt_effect)<=max_tilt_shift",
+      "abs(lambda_shift)<=max_lambda_shift"
+    ],
+    "n_eff_default": 8000,
+    "on_fail": "withhold_output_and_log"
+  },
+  "diagnostics": {
+    "enabled": true,
+    "samples": [
+      "Monotonluk hatası: p(Over x) < p(Over y) for x<y",
+      "Zaman uyumsuzluğu: minute>80 ve λ_total_rem>2.5",
+      "Pazar çelişkisi: MS_Home+p_Draw+p_Away ≠ 1"
+    ]
+  },
+  "pipeline": {
+    "master_runner": "C:\\codes\\test_full_pipeline.js",
+    "data_file": "C:\\codes\\sd.js",
+    "normalize_module": "C:\\codes\\normalizeMod.js",
+    "parse_module": "C:\\codes\\parseMod.js",
+    "model_module": "C:\\codes\\modelMod.js",
+    "ui_test_enabled": true,
+    "run_order_from_scope": true,
+    "isEmptyOdds_protect": true
+  },
+  "versioning": {
+    "schema": "semver",
+    "on_mismatch": "warn_and_log",
+    "log_message": "Versiyon farkı tespit edildi"
+  },
+  "logging": {
+    "language": "tr-TR",
+    "samples": [
+      "Devig işlemi tamamlandı",
+      "Poisson λ bulundu=1.98",
+      "Tilt düzeltmesi eklendi (kart=+0.05)",
+      "Eksik state parametresi düzeltildi",
+      "Dangerous shift: clamp uygulandı"
+    ]
+  },
+  "summary": "İşte bu 25 talimat → Master task.json tüm JS dosyalarını **tek şablona**, **bilimsel doğrulukla** çeker. Böylece **80/100 → 100/100** garanti olur."
+}

@@ -1,0 +1,31 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "C:\\codes\\bahis",
+    "shell": {
+      "executable": "pwsh",
+      "args": ["-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-Command"]
+    }
+  },
+  "presentation": {
+    "reveal": "always",
+    "panel": "dedicated",
+    "clear": true
+  },
+  "runOptions": { "reevaluateOnRerun": true },
+  "tasks": [
+    {
+      "label": "AJAN: Full Autopilot (No-Confirm)",
+      "type": "shell",
+      "command": "node .\\scripts\\nisos_agent.cjs --noConfirm --plans \\\\",
+      "args": [
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\3_harikalalastirma_plani.json\"",
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\1-ui-task.json\"",
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\task_repo_yeniden_olusturma.json\"",
+        "\"C:\\\\codes\\\\bahis\\\\.vscode\\\\2-secure-local-to-server.json\""
+      ],
+      "problemMatcher": [],
+      "detail": "Ajan tüm planları sırayla/koşul bazlı uygular; onay istemez; hata/engel varsa alternatifleri dener, 5 denemede olmazsa erteleyip sıradakine geçer, sonra geri döner. Tüm adımlar loglanır."
+    }
+  ]
+}

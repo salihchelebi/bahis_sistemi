@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>1. Yarı Çifte Şans Analizi</title>
+  <link rel="stylesheet" href="../ui.css" />
+</head>
+<body>
+  <h1>1. Yarı Çifte Şans Analizi</h1>
+  <textarea id="odds" style="width:100%;height:150px"></textarea>
+  <button id="analyzeBtn">Analiz Et</button>
+  <div id="birinciYariCifteSansFirsatlar"></div>
+  <script type="module">
+    import { SampleData } from '../sd.js';
+    import { calculateFirstHalfDoubleChance } from '../futbol/birinciyariciftesans.js';
+    function setSampleDataToOdds() {
+      const oddsArea = document.getElementById('odds');
+      if (oddsArea && oddsArea.value.trim() === '') {
+        oddsArea.value = SampleData.text;
+      }
+    }
+    window.addEventListener('DOMContentLoaded', setSampleDataToOdds);
+    document.getElementById('analyzeBtn').onclick = function() {
+      const oddsRaw = document.getElementById('odds').value.trim();
+      // Burada gerekli inputları oddsRaw'dan parse edip calculateFirstHalfDoubleChance fonksiyonuna iletebilirsiniz
+      // Örnek input:
+      const inputs = {};
+      try {
+        const result = calculateFirstHalfDoubleChance(inputs);
+        let tableHtml = `<table class='firsat-table'><caption>1. Yarı Çifte Şans Fırsatları</caption><thead><tr><th>Bahis</th><th>Olasılık (%)</th></tr></thead><tbody>`;
+        // result.table örnek
+        result.table.forEach(row => {
+          tableHtml += `<tr><td>${row.bahis}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+        });
+        tableHtml += `</tbody></table>`;
+        document.getElementById('birinciYariCifteSansFirsatlar').innerHTML = tableHtml;
+      } catch(e) {
+        document.getElementById('birinciYariCifteSansFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+      }
+    };
+  </script>
+</body>
+</html>

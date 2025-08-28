@@ -1,0 +1,20 @@
+# Genel
+.DS_Store
+Thumbs.db
+*.log
+logs/
+.tmp/
+.temp/
+
+# Node/JS
+node_modules/
+dist/
+build/
+coverage/
+
+# Env
+.env
+.env.*
+
+# VS Code
+.vscode/*.history

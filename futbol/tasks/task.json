@@ -1,0 +1,803 @@
+{
+  "id": "task2",
+  "name": "eFootball.js Yapılandırma",
+  "description": "Boş eFootball.js dosyasını doldurma, tüm hesaplama ve regex mantığını HTML'den ayırma. Her adım REVX protokolüne uygun yazıldı ve her aşamadan sonra test edilip sonuçlar paylaşılacak.",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Regex Fonksiyonlarını Tanımla",
+      "instructions": "Maç Sonucu, 1. Yarı, OU 2.5 ve Ev Sahibi 1.5 pazarları için ayrı regex fonksiyonları tanımla. Her fonksiyon en az iki alternatif regex yöntemi içermeli ve fallback mekanizmasıyla çalışmalı. Adım sonunda test yap ve sonucu paylaş."
+    },
+    {
+      "id": "T2",
+      "name": "Regex A/B/C Yöntemleri",
+      "instructions": "Regex yakalama işlemleri için üçlü yöntem uygula: A=Başlık+etiket+oran satırı, B=etiket arama, C=anahtar eşleştirme. En az biri başarılı olmalı, aksi halde UI loguna 'Regex boş' mesajı yazdırılmalı. Test et ve sonuçları bana bildir."
+    },
+    {
+      "id": "T3",
+      "name": "Olasılık Hesaplama Fonksiyonları",
+      "instructions": "calculateImplied() fonksiyonuyla her oranı implied probability’e çevir. Ardından removeVig() fonksiyonuyla vig arındırma yap. Sonuçlar console yerine UI log fonksiyonuna gönderilmeli. Bu fonksiyonları test ederek çıktıları benimle paylaş."
+    },
+    {
+      "id": "T4",
+      "name": "Poisson Model Başlat",
+      "instructions": "solveMuTotal() fonksiyonunu tanımla ve OU 2.5 verisinden μ_total kök çözümünü hesapla. Bu işlem sırasında her matematiksel adım UI log alanına kaydedilmeli. Adımı test et ve hesaplanan μ_total sonucunu paylaş."
+    },
+    {
+      "id": "T5",
+      "name": "Ev Sahibi μ_home Hesapla",
+      "instructions": "solveMuHome() fonksiyonunu oluştur ve Ev Sahibi 1.5 Üst oranından μ_home değerini çöz. Negatif değer olmaması için kontrol ekle. Çalıştırdıktan sonra test yap ve elde edilen μ_home değerini bana bildir."
+    },
+    {
+      "id": "T6",
+      "name": "Deplasman μ_away Hesapla",
+      "instructions": "solveMuAway() fonksiyonunu oluştur ve μ_total − μ_home işlemiyle hesapla. Negatif sonuç çıkarsa minimum 0.1 ata. Test et, çıkan μ_away değerini UI loglarında göster ve benimle paylaş."
+    },
+    {
+      "id": "T7",
+      "name": "MS Modelini Hesapla",
+      "instructions": "calculateMSModel() fonksiyonunu yaz. 0–12 skor kombinasyonları üzerinden Poisson dağılımı ile P_Hwin, P_Draw, P_Awin değerlerini hesapla. Test et, normalize edilmiş değerleri paylaş ve toplam %100 olduğunu doğrula."
+    },
+    {
+      "id": "T8",
+      "name": "EV Hesaplama Fonksiyonları",
+      "instructions": "calculateEV() fonksiyonunu yaz. Her seçenek için EV_i = P_model_i*odd_i − 1 formülünü uygula. Value% hesapla. Fonksiyonu test ederek EV sonuçlarını 25+ satır log ile paylaş."
+    },
+    {
+      "id": "T9",
+      "name": "Fair Odds Fonksiyonu",
+      "instructions": "calculateFairOdds() fonksiyonunu ekle. Her seçenek için odd_fair = 1/P_model_i hesapla. Test yap, fair oranları paylaş ve eşik değerleri UI log alanında göster."
+    },
+    {
+      "id": "T10",
+      "name": "Fırsat Kriterlerini Tanımla",
+      "instructions": "Value% ≥ +2% olduğunda Fırsat, −2% ≤ Value% < +2% ve sinyal ≥0.4 olduğunda Yakın Fırsat, aksi halde Eşik Kartı üret. Test et, kriterlere göre çıkan sonuçları bana bildir."
+    },
+    {
+      "id": "T11",
+      "name": "Destekleyici Sinyal Hesabı",
+      "instructions": "τ = 2*P_over25 − 1, η_H = 2*P(H≥2) − 1, S = 0.5*(|τ|+|η_H|) formüllerini uygula. Test yap, hesaplanan sinyal değerlerini paylaş ve EV sonuçlarıyla nasıl birleştiğini UI logunda göster."
+    },
+    {
+      "id": "T12",
+      "name": "Her Durumda Göster Politikası",
+      "instructions": "Pozitif EV yoksa bile asla boş dönme. En az üç kart göster: Yakın Fırsat, Eşik Kartı ve Türev Pazar. Adımı test et, üç kartın da UI’da göründüğünü doğrula ve bana sonuçları bildir."
+    },
+    {
+      "id": "T13",
+      "name": "UI Loglama Fonksiyonu",
+      "instructions": "addLog(message, type) fonksiyonunu eFootball.js içine yaz. Timestamp, renklendirme ve ayrac eklensin. Test et, 25+ satırlık log oluştur, UI’da görünürlüğünü doğrula ve bana çıktılarını paylaş."
+    },
+    {
+      "id": "T14",
+      "name": "UI Fırsat Kartları",
+      "instructions": "renderOpportunityCard(type, data) fonksiyonunu yaz. Kartlar büyük, kalın ve renkli olacak. Fonksiyonu test et, farklı tip kartları render et ve UI çıktısını bana göster."
+    },
+    {
+      "id": "T15",
+      "name": "Dummy Data Testi",
+      "instructions": "sampleOdds adında dummy veri seti tanımla. Regex, vig, Poisson ve EV fonksiyonlarını bu veriyle çalıştır. Test et, tüm süreç loglarını paylaş ve UI kartlarının doğru şekilde üretildiğini doğrula."
+    }
+  ]
+}
+{
+  "id": "task3",
+  "name": "eFootball.html Temizleme ve JS Import",
+  "description": "eFootball.html dosyasından inline JavaScript kodlarını kaldırıp yalnızca eFootball.js ve diğer JS dosyalarına import yapılması. HTML sade kalır, tüm mantık dış dosyalara taşınır. REVX protokolüne uygun, her adım sonunda test edilir.",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Inline Scriptleri Kaldır",
+      "instructions": "eFootball.html içindeki tüm <script> bloklarını kaldır. Sadece dış dosya importları kalmalı. Test et, HTML açıldığında hatasız yüklenip boş ekran kalmadığını bana bildir."
+    },
+    {
+      "id": "T2",
+      "name": "Ana Script Importu",
+      "instructions": "<script src=\"eFootball.js\"></script> satırını body kapanışından hemen önce ekle. Test et, eFootball.js içindeki fonksiyonların HTML butonları tarafından çağrıldığını doğrula."
+    },
+    {
+      "id": "T3",
+      "name": "Regex Test Dosyası Dahil Et",
+      "instructions": "regex_test.js dosyasını import et. Test et, örnek regex fonksiyonları çağrıldığında UI log alanına sonuç yazıldığını bana göster."
+    },
+    {
+      "id": "T4",
+      "name": "Sample Data Dahil Et",
+      "instructions": "sampleData.js dosyasını HTML içine dahil et. Test et, analyze() fonksiyonu çalıştırıldığında bu sample data ile UI loglarının oluştuğunu bana bildir."
+    },
+    {
+      "id": "T5",
+      "name": "Pipeline Test Importu",
+      "instructions": "test_full_pipeline.js dosyasını import et. Test et, tüm akışın uçtan uca sample data ile çalıştığını ve UI loglarının eksiksiz oluştuğunu bana bildir."
+    },
+    {
+      "id": "T6",
+      "name": "Mu Hesaplama Testi",
+      "instructions": "test_implied_mu.js dosyasını import et. Test et, implied probability ve μ hesaplarının doğru çalıştığını loglarla bana paylaş."
+    },
+    {
+      "id": "T7",
+      "name": "Run Test Dosyası Dahil Et",
+      "instructions": "test_run.js dosyasını import et. Test et, fonksiyonların sırasıyla çağrıldığını ve loglara yazıldığını bana göster."
+    },
+    {
+      "id": "T8",
+      "name": "Geçici Scriptleri Hariç Bırak",
+      "instructions": "_efutbol_script_tmp.js dosyası import edilmeyecek. Test et, HTML sayfası açıldığında hata vermediğini ve gerekli fonksiyonların çalıştığını doğrula."
+    },
+    {
+      "id": "T9",
+      "name": "HTML İskeletini Temizle",
+      "instructions": "HTML dosyasında sadece arayüz öğeleri (buton, input, log alanı) kalmalı. Test et, gereksiz scriptler çıkarıldığında sayfa UI elemanlarını doğru şekilde gösteriyor mu bana bildir."
+    },
+    {
+      "id": "T10",
+      "name": "Buton Eventleri Bağla",
+      "instructions": "Buton onclick eventleri eFootball.js fonksiyonlarını çağırmalı. Test et, örneğin Analiz Et butonuna basıldığında eFootball.js içindeki analyze() fonksiyonunun çalıştığını bana göster."
+    },
+    {
+      "id": "T11",
+      "name": "Log Alanı Doğrulaması",
+      "instructions": "UI’da log alanı boş olmalı ama fonksiyon çağrıldığında loglar eFootball.js’den gelmeli. Test et, en az 25 satırlık log çıktığını bana paylaş."
+    },
+    {
+      "id": "T12",
+      "name": "Kart Alanı Doğrulaması",
+      "instructions": "Fırsat kartlarının render edildiği alanı HTML’de bırak. Test et, eFootball.js fonksiyonları çalıştırıldığında bu alanda kartların render edilip edilmediğini bana göster."
+    },
+    {
+      "id": "T13",
+      "name": "CSS Uyumluluğu Kontrolü",
+      "instructions": "CSS tarafında değişiklik yapılmadığından emin ol. Test et, UI öğelerinin bozulmadan aynı şekilde göründüğünü bana paylaş."
+    },
+    {
+      "id": "T14",
+      "name": "Dosya Boyutu Azaltma",
+      "instructions": "eFootball.html dosyasının boyutunu kontrol et. Inline scriptler çıkınca küçülmüş olmalı. Test et, boyut düşüşünü bana raporla."
+    },
+    {
+      "id": "T15",
+      "name": "Nihai Test ve Onay",
+      "instructions": "Tüm JS importları yapıldıktan sonra sayfayı tam çalıştır. Test et, UI logları, fırsat kartları ve tüm fonksiyonlar çalışıyor mu bana nihai onay raporunu gönder."
+    }
+  ]
+} 
+
+
+{
+  "id": "task5",
+  "name": "efutbol.html Fırsat Görselleştirme (Detaylı 10 Talimat + macsonucu.js)",
+  "description": "Yanlış olasılık yüzdeleri düzeltilerek, Türkçe ve basit anlaşılır şekilde ilk 5 fırsat sonuçları ekranda gösterilir. Ayrıca maç sonucunun hesaplanması için ayrı bir macsonucu.js dosyası kullanılacaktır. Her talimat en az 150 kelime, macsonucu.js için olan en az 400 kelime ile açıklanmıştır.",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Formül Revizyonu",
+      "instructions": "Bu adımda amaç, daha önce sistemin %389 gibi saçma yüzdeler üretmesini engellemek ve tüm hesapların doğru normalize edilmesini sağlamaktır. Bunun için temel yaklaşım olarak Implied Probability yani olasılık = 1 / oran formülü kullanılacak, ardından tüm pazar seçenekleri için toplanacak. Daha sonra DeVig adı verilen normalizasyon süreci uygulanarak, yani her ihtimal kendi implied değerinin toplam tüm implied değerlerine bölünmesiyle elde edilecek. Böylece sonuçlar her zaman %0 ile %100 arasında kalacak ve toplam yaklaşık %100 edecektir. Bu düzenleme yapılmadığı durumda sistem aşırı değerler çıkarabilir, yanlış yönlendirme yapabilir. Ayrıca bu aşama, tüm sonraki hesaplamaların temelini oluşturduğu için kritik bir adımdır. Eğer normalize edilmezse, sonraki Poisson ya da tilt hesaplamaları da tutarsız sonuçlar verebilir. Bu nedenle revizyon sürecinde tüm ihtimaller p_model = (1/odd) / Σ(1/odd) şeklinde düzenlenecektir."
+    },
+    {
+      "id": "T2",
+      "name": "Sonuç Gösterimi",
+      "instructions": "Bu adım, kullanıcıya sonuçların nasıl yansıtılacağını tanımlar. Her hesaplama sonucunda ekranda belirli bir format kullanılmalıdır. Format şu şekilde tasarlanır: 'ŞUNA OYNA: [SEÇENEK]' ifadesi büyük harflerle ve anlaşılır şekilde gösterilir. Hemen altında 'ORAN: [ODD]' bilgisi yer alır. Sonraki satırda ise 'İHTİMAL: %[p_model]' bilgisi eklenir. Bunun yanında, kullanıcıya daha fazla bilgi sunabilmek için her seçeneğe bir tooltip eklenir. Bu tooltipte, neden o seçeneğin ön plana çıktığı anlaşılır bir dille açıklanır. Örneğin: 'Bu sonucun seçilme sebebi tersine mühendislik ve anomali analizine göre en avantajlı olmasıdır'. Böylece kullanıcı sadece sayıları değil, aynı zamanda kararın nedenlerini de öğrenir. Bu sayede kullanıcı, verileri yorumlamakta zorlanmaz ve yönlendirme daha güvenilir olur."
+    },
+    {
+      "id": "T3",
+      "name": "İlk 5 Fırsat",
+      "instructions": "Her hesaplamadan sonra kullanıcıya sadece en önemli fırsatların gösterilmesi gerekir. Bu nedenle sistem, tüm pazar sonuçlarını sıralayacak ve en yüksek 5 fırsatı kullanıcıya sunacaktır. Bu fırsatlar önem sırasına göre tasarlanmış görsel stillerle ayrılacaktır. 1. En Avantajlı siyah arka plan üzerinde beyaz yazı ve büyük puntolarla vurgulanacaktır. 2. Çok Güçlü kırmızı arka plan ve beyaz yazıyla, 3. Güçlü sarı arka plan ve siyah yazıyla, 4. Orta seviyeli lacivert ve gri tonlarla, 5. İzlenebilir ise yeşil ve beyaz tonlarla gösterilecektir. Bu sayede kullanıcı bir bakışta hangi fırsatın daha cazip olduğunu anlar. Ayrıca bu tasarım, risk düzeyini görsel olarak da yansıtır. Böylece karmaşık yüzdeler yerine herkesin anlayabileceği, renk ve fontlarla desteklenmiş bir sıralama elde edilir."
+    },
+    {
+      "id": "T4",
+      "name": "Tooltip Açıklamaları",
+      "instructions": "Her fırsatın yanında kullanıcıya detaylı ama anlaşılır açıklamalar yapılmalıdır. Bunun için mouse ile üzerine gelindiğinde açılan tooltip yapısı kullanılacaktır. Tooltiplerde son derece basit bir dil kullanılmalı ve teknik ifadeler kullanıcıya sadeleştirilmiş biçimde aktarılmalıdır. Örneğin 'Bu sonuç tersine mühendislik testinde diğer ihtimallerden daha yüksek çıktı' veya 'Nesine oranıyla bizim modelimiz arasındaki fark %X olduğundan fırsat kabul edildi'. Böylece kullanıcı hem oranları görür hem de neden bu fırsatın önerildiğini öğrenir. Bu şeffaflık, kullanıcı güveni açısından kritiktir. Ayrıca tooltipler, sadece matematiksel sebebi değil, aynı zamanda pratik yorumları da içermelidir. Bu sayede en cahil kullanıcı bile 'neden bu sonucu seçmeliyim?' sorusuna kolayca cevap bulur."
+    },
+    {
+      "id": "T5",
+      "name": "Uyarı Kartları",
+      "instructions": "Bazı durumlarda sistem pozitif beklenen değer (EV) göstermeyebilir. Ancak kullanıcıya hiçbir bilgi göstermemek doğru olmaz. Bu nedenle uyarı kartları devreye girer. Eğer pozitif fırsat yoksa, sistem en az 3 uyarı kartı üretir. Bu kartların formatı 'EŞİK KARTI: Bu oran en az [oddfair] olmalı' şeklinde olur. Böylece kullanıcı, hangi eşik değerin aşılması gerektiğini öğrenir. Bu yaklaşım, fırsat bulunamasa bile kullanıcıya rehberlik etmeye devam eder. Ayrıca bu kartlar, kullanıcıya piyasada manipülasyon olabileceğini veya beklenmesi gerektiğini açıklar. Bu tür şeffaflık, kullanıcıyı yanlış beklentilerden korur. Bu kartlar da görsel olarak ayrı vurgulanır ve kullanıcıya net mesajlar verir."
+    },
+    {
+      "id": "T6",
+      "name": "Doğru Olasılık Hesabı",
+      "instructions": "Olasılık hesaplarının doğru yapılması, tüm sistemin güvenilirliği açısından kritiktir. Bu adımda, olasılıklar tersine mühendislik Poisson modeliyle hesaplanacak, ancak çıktılar normalize edilerek yüzdesel ifadeye dönüştürülecektir. Böylece aşırı veya yanlış sonuçlar engellenir. Örneğin MS1 için oran 12.75 olduğunda, implied probability 1/12.75 ≈ 0.0784 yani %7.8 olacaktır. Tooltipte ise 'Gerçekte kazanma şansı %7.8' ifadesi gösterilir. Bu sayede kullanıcı sayısal sonuçları doğrudan yüzdesel değer olarak görür. Ayrıca bu hesaplamalar sadece maç sonucu için değil, tüm pazarlar için aynı şekilde yapılacaktır. Böylece sistem tutarlı ve güvenilir olur."
+    },
+    {
+      "id": "T7",
+      "name": "Gösterim Örneği",
+      "instructions": "Kullanıcıya sistemin nasıl çalıştığını gösterebilmek için örnek çıktılar sunmak faydalıdır. Bu adımda, tipik bir ekran çıktısı şu şekilde tasarlanır: 'ŞUNA OYNA: MS2' | 'ORAN: 2.24' | 'İHTİMAL: %43'. Tooltipte ise 'Diğer tüm pazarlarla karşılaştırıldığında MS2 için modelimiz yüksek kazanma olasılığı göstermektedir' ifadesi yer alır. Bu tür örnekler kullanıcıya sistemin mantığını öğretir. Ayrıca bu çıktılar, farklı pazar türleri için de hazırlanabilir. Örneğin 'Alt/Üst', 'Çifte Şans' gibi pazarlar için de aynı format kullanılarak anlaşılır örnekler sunulur. Bu sayede kullanıcı sistemin güvenilirliğini test eder."
+    },
+    {
+      "id": "T8",
+      "name": "Risk Filtreleri",
+      "instructions": "Bu aşamada kullanıcıya risk düzeyine göre sonuçları filtreleme imkanı sunulur. Dört filtre seçeneği vardır: 'Az Riskli', 'Orta Riskli', 'Riskli' ve 'Mantıklı Riskli'. Kullanıcı herhangi bir seçim yapmazsa, sistem varsayılan olarak tüm sonuçları gösterir. Ancak kullanıcı bir filtre seçerse, sonuçlar yeniden sıralanır. Örneğin kullanıcı 'Riskli' filtresini seçtiğinde, normalde 5. sırada yer alan bir fırsat, anomali analizine göre en öne geçebilir. Bu sayede sistem, risk tercihlerini doğrudan sonuçlara yansıtır. Böyle bir yapı, kullanıcıya kişiselleştirilmiş deneyim sunar."
+    },
+    {
+      "id": "T9",
+      "name": "Anomali Analizi",
+      "instructions": "Sistemin temel işlevlerinden biri, Nesine tarafından verilen oranlar ile bizim modelimizin hesapladığı olasılıklar arasındaki sapmaları yakalamaktır. Bu sapmalar 'anomali' olarak tanımlanır ve fırsatların belirlenmesinde kilit rol oynar. Eğer bir sonucun modelimizdeki olasılığı Nesine’ye göre çok daha yüksekse, bu bir fırsat olarak işaretlenir. Bu analizde her pazar tek tek değerlendirilir ve en büyük yüzdesel farklara göre sıralama yapılır. Ayrıca kullanıcı seçtiği risk filtresine göre bu anomalilerden öncelikli olanları görebilir. Bu, sistemin manipülatif oranları yakalamasına ve kullanıcıya daha güvenilir öneriler sunmasına imkan tanır."
+    },
+    {
+      "id": "T10",
+      "name": "macsonucu.js Analiz Modülü",
+      "instructions": "Bu talimat, macsonucu.js dosyasının içeriğini ve hesaplama yöntemlerini detaylı şekilde açıklar. Öncelikle implied probability hesaplanır: Implied(p) = 1 / odds. Daha sonra her pazar için DeVig işlemi uygulanır: p̂_i = (1/o_i) / Σ_j(1/o_j). Bu işlemle MS_prior elde edilir, örneğin oranlar {3.07, 2.43, 2.18} için {0.2724, 0.3441, 0.3836}. Ardından DC sistemi çözülür: 1X, 12 ve X2 için r = {1/1.20, 1/1.15, 1/1.07} değerleri kullanılarak p1+px, p1+p2, px+p2 kombinasyonları minimize edilir, sonuçta p_dc ≈ {0.2780, 0.3430, 0.3790}. Daha sonra toplam gol ortalaması λ_total, OU pazarlarından tahmin edilir. 1.5 gol için DeVig(1.99, 1.44) ile P(N≥2)=0.5802, 2.5 gol için DeVig(1.22, 2.67) ile P(N≥3)=0.3136 hesaplanır. Bu hedefler için Poisson dağılımı minimize edilerek λ_total ≈ 1.957 bulunur. Takım bazında dağılım için P(H≥1)=DeVig(1.97,1.45)=0.5760, buradan λ_home = -ln(1-0.5760)=0.8581 elde edilir. Benzer şekilde P(A≥1)=DeVig(2.41,1.28)=0.6531, buradan λ_away=1.0588 bulunur. Sonra Poisson üçlü sonuçları (ev, beraberlik, deplasman) hesaplanır: p_pois ≈ {0.2895, 0.3143, 0.3962}. Margin verilerinden ise p_margin ≈ {0.2804, 0.3282, 0.3914} bulunur. Tilt bileşenleri eklenir: Turu tilt, Handikap tilt, İlk gol tilt ve λTilt hesaplanarak ortalaması alınır. Buradan Δ = {-0.0126, -0.0063, +0.0126} bulunur. Nihai posterior dağılımı, 0.35*MS_prior + 0.35*p_pois + 0.15*p_margin + 0.15*Δ ile hesaplanır ve normalize edilerek toplam 1 olacak şekilde düzenlenir. Bu tüm adımlar macsonucu.js dosyasında uygulanacaktır ve nihai olarak kullanıcıya maç sonucu ihtimalleri sunulacaktır."
+    }
+  ]
+}
+{
+  "id": "task6",
+  "name": "CANLI MAÇ VERİLERİNDEN ÇAPRAZ-PAZAR DESTEK + ANOMALİ + FIRSAT ÇIKARMA",
+  "description": "Canlı maç verilerini regex ile yakalayıp normalize eden, implied probability ve model probability kıyaslamasıyla anomali ve fırsat çıkaran, risk filtreleri ve görsel BÜA efektleriyle sunum yapan sistem.",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Girdi Temizleme + Bağlam",
+      "instructions": "Skoru tespit et (örn. 'Maçın Geri Kalanını Kim Kazanır 3:0' → skor=3:0). Ondalıkları normalize et (virgül/nokta). Eksik ayraçları düzelt (örn. 'MS 1MS XMS 21.115.105.95' → 1.11 / 5.10 / 5.95). Odds<=0 ise null işaretle ve UI loguna yaz."
+    },
+    {
+      "id": "T2",
+      "name": "Regex Yakalama",
+      "instructions": "A: Başlık+etiket+sayısal satır. B: Etiketleri tüm metinde ara → en yakın sayı üçlüsüyle eşleştir. C: Serbest anahtarlar (MS1, X, 2, Alt/Üst, Ev/Dep) ile kolon seç. Başarısız eşleşmeleri 'Regex boş (neden=..)' diye UI logla."
+    },
+    {
+      "id": "T3",
+      "name": "Olasılıklar: Piyasa ve Model",
+      "instructions": "Piyasa: vig-free implied p hesapla: p_raw=1/odd, Z=Σ p_raw, p_nesine=p_raw/Z. Model: Bivariate Poisson remainder λ_h^R, λ_a^R. 'Sıradaki Gol (4)' oranlarından kalibre et, TT ve Alt/Üst ile μ_h, μ_a kısıtlarını güncelle."
+    },
+    {
+      "id": "T4",
+      "name": "Value, Anomali, Kelly, RSI",
+      "instructions": "Value%=100*(p_biz*odd−1). Anomali%=100*(p_biz−p_nesine). Kelly=(odd*p_biz−1)/(odd−1). RSI=0.4*(1−p_biz)+0.4*(4p_biz(1−p_biz))+0.2*((odd−1)/7). Tüm metrikleri UI logunda göster."
+    },
+    {
+      "id": "T5",
+      "name": "Çapraz-Pazar Destek Matrisi",
+      "instructions": "MGK=2 @1.19 ve Sıradaki Gol Dep @1.19 → DESTEK+. Ev 3.5 Üst 1.23 → dengeleyici. Dep 2.5 Alt 1.79 → DESTEK+. HMS (0:2) HMS2 @1.79 → DESTEK+. Tabloda her pazar için DESTEK(+), NÖTR, ZAYIF(−) skorlarını hesapla."
+    },
+    {
+      "id": "T6",
+      "name": "Birleşik Skor ve Risk Filtresi",
+      "instructions": "Normalize et: E=value, A=anomali, K=kelly, C=consistency, R=RSI. Varsayılan S=0.5E+0.3A+0.2K−0.15R+w_support. Az Riskli, Orta, Riskli, Mantıklı Riskli için ayrı ağırlık kombinasyonları uygula. w_support çapraz destek ağırlığıdır."
+    },
+    {
+      "id": "T7",
+      "name": "Sıralama + Görsel Sunum",
+      "instructions": "Sonuçları S’ye göre sırala. 1. Seviye: BÜA, bold 50pt, beyaz/siyah, kalp 45→55pt. 2. Seviye: 45pt kırmızı/beyaz, kalp 45→50pt. 3. Seviye: 40pt sarı/siyah, kalp 40→45pt. 4–5. Seviye: 35pt/30pt kontrast, küçük kalp efekti. Tooltip: %p_biz, %p_nesine, anomali, value, kelly."
+    },
+    {
+      "id": "T8",
+      "name": "Manipülasyon Teşhisi",
+      "instructions": "Anomali% ≥3 hafif, ≥6 orta, ≥10 güçlü shading uyarısı. Kart rozetinde göster. Çapraz tutarsızlık varsa (örn. Sıradaki Gol Dep ama Ev 3.5 Üst) güven katsayısını düşür (−0.03)."
+    },
+    {
+      "id": "T9",
+      "name": "Örnek Çıkarım",
+      "instructions": "MGK=2 @1.19 + Sıradaki Gol Dep @1.19 → DESTEK+. Ev 3.5 Üst @1.23 → dengeleyici. Dep 2.5 Alt @1.79 → DESTEK+. HMS (0:2) HMS2 @1.79 → DESTEK+. Riskli filtre seçilirse MGK=2 yukarı çıkar, Az Riskli’de ev/beraberlik yukarı çıkar."
+    },
+    {
+      "id": "T10",
+      "name": "Çıkış Formatı",
+      "instructions": "EN AVANTAJLI: MGK=2 OYNA (BÜA) — çünkü SIRADAKİ GOL=DEP (BÜA) ve HMS(0:2)=HMS2 destekliyor. Tooltipte KAZANMA %p_biz, PİYASA %p_nesine, FARK %+anomali, DEĞER %value, KELLY k. Diğer 2–5. seçenekler azalan punto+kalp genliğiyle gösterilir."
+    }
+  ]
+}
+
+{
+  "id": "task7",
+  "name": "Macsonucu Buton → Tablo → Tooltip Akışı",
+  "description": "Macsonucu butonuna basıldığında önce fırsatlar, ardından 7 analiz maddesi tablo ve tooltiplerle gösterilir.",
+  "steps": [
+    {
+      "id": "T7-1",
+      "name": "Buton",
+      "instructions": [
+        "Arayüzde 'Macsonucu' isminde bir buton oluştur.",
+        "Tıklandığında macsonucu.js içindeki formülleri çalıştır."
+      ]
+    },
+    {
+      "id": "T7-2",
+      "name": "Fırsatlar Tablosu",
+      "instructions": [
+        "Öncelikli tablo: Bahis Türü, Oynanacak Bahis, Oran, Yüzdesel Olasılık.",
+        "Her satır animasyonlu ve emojili olacak.",
+        "Kolonlar hover ile tooltip açıklamaları içerecek."
+      ]
+    },
+    {
+      "id": "T7-3",
+      "name": "7 Madde Analiz Tablosu",
+      "instructions": [
+        "Fırsatlar tablosunun altında 7 analiz maddesi gösterilecek.",
+        "Kolonlar: Başlık (emoji ile), Açıklama (basit), Durum (animasyonlu).",
+        "Madde-1: 💰 Fırsatlar → Avantajlı bahisleri listeler.",
+        "Madde-2: ⚠️ Manipülasyon → Anormal oran hareketlerini gösterir.",
+        "Madde-3: 🛡️ Risk Analizi → Ruin oranı ve sermaye kaybı ihtimali.",
+        "Madde-4: 📈 Trendler → Sık tekrar eden skor/gol desenleri.",
+        "Madde-5: 🎯 Kalibrasyon → Bizim olasılık vs piyasa olasılık farkı.",
+        "Madde-6: 🧮 Strateji → Martingale/Kelly gibi strateji performansları.",
+        "Madde-7: 🔗 Korelasyon → Pazarlar arasındaki bağımlılıkları gösterir."
+      ]
+    },
+    {
+      "id": "T7-3a",
+      "name": "7 Madde Tablo Formatı",
+      "instructions": [
+        "Tabloda gösterim şu formatta yapılmalı:",
+        "🔎 Başlık | 📖 Açıklama | 📊 Durum",
+        "💰 Fırsatlar | Avantajlı bahis, yüksek değer | ✅ Oynanabilir",
+        "⚠️ Manipülasyon | Anormal oran hareketi var mı? | ⚠️ Riskli",
+        "🛡️ Risk Analizi | Ruin oranı, kayıp ihtimali | 🟡 Orta",
+        "📈 Trendler | Sık tekrar eden skor/gol paternleri | 📈 Görüldü",
+        "🎯 Model Kalibrasyonu | Hesapladığın olasılık vs piyasa | 🔍 İnceleniyor",
+        "🧮 Strateji Senaryosu | Martingale/Kelly performansı | 📊 Hesaplandı",
+        "🔗 Korelasyon | Pazarlar arasındaki bağımlılıklar | 🔗 Tespit edildi"
+      ]
+    },
+    {
+      "id": "T7-4",
+      "name": "Tooltipler",
+      "instructions": [
+        "Her başlık ve kolon hover edildiğinde tooltip açılmalı.",
+        "Tooltip açıklamaları metaforlarla en cahil kullanıcının bile anlayacağı şekilde olacak.",
+        "Örn: Handikap = 'Takıma sanal gol hediye etmek gibi'."
+      ]
+    },
+    {
+      "id": "T7-5",
+      "name": "Kullanıcı Dostu Sunum",
+      "instructions": [
+        "Animasyonlu ikonlar, emojiler ve basit dil kullanılmalı.",
+        "Karmaşık terimler yerine günlük hayat benzetmeleri yapılmalı.",
+        "Tablo altında 'Bu ne demek?' butonu konulabilir."
+      ]
+    }
+  ]
+}
+{
+  "id": "TASK-8", 
+  "name": "1. Yarı Gol Modeli (λ_HT + Takım Ayrıştırma)",
+  "version": "2025-08-26",
+  "target_file": "birinciyarigol.js",
+  "description": "1. yarı Alt/Üst 0.5/1.5/2.5 oranlarından komisyonu temizleyip Poisson tabanlı λ_HT tahmini; varsa takım 0.5 çizgilerinden λ_H1/λ_A1 ayrıştırması; canlı düzeltmeler; değer testi.",
+  "inputs": {
+    "markets_required": [
+      "1H_OU_0_5 {UnderOdds, OverOdds}",
+      "1H_OU_1_5 {UnderOdds, OverOdds}"
+    ],
+    "markets_optional": [
+      "1H_OU_2_5 {UnderOdds?, OverOdds?}",
+      "Team1H_Home_OU_0_5 {UnderOdds, OverOdds}",
+      "Team1H_Away_OU_0_5 {UnderOdds, OverOdds}",
+      "1H_Result {H, X, A odds}",
+      "FirstGoal {Home, None, Away odds}",
+      "1H_BTTS {Yes?, No? odds}"
+    ]
+  },
+  "params": {
+    "c1_halftime_result_tilt": 0.05,
+    "c2_first_goal_tilt": 0.05,
+    "c3_btts_tilt": 0.03,
+    "rho_ewma_live": 0.8,
+    "alpha_FT_to_1H_fallback": 0.45,
+    "newton_max_iter": 30,
+    "newton_tol": 1e-8
+  },
+  "outputs": [
+    "lambda_HT (1. yarı toplam gol ortalaması)",
+    "lambda_H1, lambda_A1 (varsa takım ayrıştırması)",
+    "PMF_1H: P(N=n) for n=0..6 (kuyruk toplanır)",
+    "Tail_1H: P(N>=K) for K in {1,2,3}",
+    "1H_BTTS (varsa takımdan veya yaklaşık)",
+    "1H_Result {pH, pX, pA} (Skellam yaklaşımı)",
+    "ValueFlags: piyasa vs model farkları",
+    "Logs: her adım için açıklama"
+  ],
+  "steps": [
+    {
+      "id": "S1",
+      "title": "Girdi Doğrulama ve Hazırlık",
+      "goal": "Zorunlu çizgiler mevcut mu? Sayısal ve pozitiflik kontrolleri.",
+      "actions": [
+        "Odds→number; >1 olmalı.",
+        "Eksik zorunlu market varsa hata ver: 1H_OU_0_5, 1H_OU_1_5 zorunlu.",
+        "Opsiyoneller yoksa NULL bırak; fallback kurallarını aktif et."
+      ],
+      "output": "validatedInputs"
+    },
+    {
+      "id": "S2",
+      "title": "De-Vig (Komisyon Temizleme)",
+      "goal": "İki yönlü (Under/Over) marketlerde adil olasılıklar.",
+      "actions": [
+        "r_U=1/O_U, r_O=1/O_O, S=r_U+r_O",
+        "p̂_U=r_U/S, p̂_O=r_O/S",
+        "Haritalama: 0.5→P(N≥1)=p̂_O; 1.5→P(N≥2)=p̂_O; 2.5→P(N≥3)=p̂_O (varsa)"
+      ],
+      "output": "targets: {P_ge1, P_ge2, P_ge3?}"
+    },
+    {
+      "id": "S3",
+      "title": "λ_HT Tahmini (Çoklu Çizgi Uyumlama)",
+      "goal": "Poisson kuyruğu P(N≥K|λ) ile hedefleri uydur.",
+      "actions": [
+        "Amaç: min_λ Σ_K (P_Pois(N≥K|λ) − target_K)^2, K∈{1,2,(3?)}",
+        "Yöntem: tek çizgi 0.5 ise kapalı form λ=−ln(1−P_ge1)",
+        "Yöntem: tek çizgi 1.5 ise Newton: f(λ)=1−e^{−λ}(1+λ)−P_ge2",
+        "Birden fazla çizgide golden-section / 1D grid + ince Newton",
+        "λ_HT>0 şartı; başarısızsa güvenli grid taraması [0.05, 2.5]"
+      ],
+      "output": "lambda_HT"
+    },
+    {
+      "id": "S4",
+      "title": "Takım Ayrıştırması (λ_H1, λ_A1) — Varsa",
+      "goal": "Ev/Dep 1Y 0.5 çizgilerinden takım ortalamaları.",
+      "actions": [
+        "Home: p_ge1^H = DeVig(Under,Over)→Over; λ_H1=−ln(1−p_ge1^H)",
+        "Away: p_ge1^A = DeVig(Under,Over)→Over; λ_A1=−ln(1−p_ge1^A)",
+        "Toplam tutarlılığı: if |(λ_H1+λ_A1)−λ_HT|>ε ⇒ orantısal projeksiyon"
+      ],
+      "output": "lambda_H1, lambda_A1 or NULL"
+    },
+    {
+      "id": "S5",
+      "title": "Takım Ayrıştırması Yoksa Tilt ile Paylaştırma",
+      "goal": "1H_Result, FirstGoal, 1H_BTTS sinyalleriyle λ_HT’yi tarafa dağıt.",
+      "actions": [
+        "Draw tilt düşükse güçlü tarafa +δ; FirstGoal(Away)>Home ise Away λ +δ",
+        "BTTS yüksekse simetri artar; düşükse tek taraf ağırlık artar",
+        "Sonuç: λ_H1+λ_A1≈λ_HT; alt/üst sınırlarla kırp"
+      ],
+      "output": "lambda_H1, lambda_A1 (approx)"
+    },
+    {
+      "id": "S6",
+      "title": "Dağılımlar ve Türetilmiş Olasılıklar",
+      "goal": "PMF, kuyruklar, 1Y BTTS, 1Y Sonuç.",
+      "actions": [
+        "PMF: P(N=n)=e^{−λ_HT} λ_HT^n/n! ; n=0..6 (kuyruğu 1−Σ)",
+        "Tail: P(N≥K)=1−Σ_{j=0}^{K−1} PMF(j) ; K∈{1,2,3}",
+        "1H_BTTS=1−e^{−λ_H1}−e^{−λ_A1}+e^{−(λ_H1+λ_A1)}",
+        "1H_Result ≈ Skellam(λ_H1,λ_A1) ile {pH,pX,pA}"
+      ],
+      "output": "{PMF_1H, Tail_1H, BTTS_1H, Result_1H}"
+    },
+    {
+      "id": "S7",
+      "title": "Canlı Düzeltme ve Zaman Ölçekleme",
+      "goal": "Oran hareketine ve kalan süreye göre güncel λ.",
+      "actions": [
+        "EWMA: λ_t = ρ·λ_{t−1} + (1−ρ)·λ_new  (ρ=params.rho_ewma_live)",
+        "Kalan dakika τ için: λ_rem = λ_t · (τ/45)",
+        "Aşırı sıçramalarda değişimi %±25 ile sınırla (clamp)"
+      ],
+      "output": "lambda_live, lambda_remaining"
+    },
+    {
+      "id": "S8",
+      "title": "Değer/Anomali Testleri",
+      "goal": "Model vs piyasa farklarını işaretle.",
+      "actions": [
+        "Her mevcut çizgide: p_model vs p_market (DeVig) farkı = Δp",
+        "EdgeScore = Δp / sqrt(p(1−p)) ; eşik: |EdgeScore|≥0.9",
+        "Tutarsızlık: P_ge1<P_ge2 gibi mantık ihlali varsa uyarı"
+      ],
+      "output": "ValueFlags, EdgeScores, Warnings"
+    },
+    {
+      "id": "S9",
+      "title": "Hata Yönetimi, Kırpma ve Normalizasyon",
+      "goal": "Sayısal kararlılık ve güvenli çıkış.",
+      "actions": [
+        "Negatif/NaN olasılıkları 0’a kırp; toplamları 1’e normla",
+        "Parametrelerin (λ, PMF) makul aralıkta olduğunu kontrol et",
+        "Loglara adım adım gerekçe yaz (insan okuyabilir açıklama)"
+      ],
+      "output": "sanitizedModel"
+    },
+    {
+      "id": "S10",
+      "title": "API ve Dışa Aktarım",
+      "goal": "birinciyarigol.js içinde tek giriş-tek çıkış fonksiyonu.",
+      "actions": [
+        "export function estimateFirstHalfModel(inputs, paramsOverride?) → outputs",
+        "Outputs: {lambda_HT, lambda_H1, lambda_A1, PMF_1H, Tail_1H, BTTS_1H, Result_1H, ValueFlags, Logs}",
+        "Basit test: verilen örnek oranlarla λ_HT≈0.8–0.9 aralığı beklenir"
+      ],
+      "output": "birinciyarigol.js (public API)"
+    }
+  ],
+  "acceptance_criteria": [
+    "Zorunlu marketlerle çalışır, opsiyoneller yoksa fallback uygular.",
+    "Tek çizgide kapalı form; çoklu çizgide SSE uyumlama yapar.",
+    "Takım ayrıştırması varsa toplamı λ_HT’ye yakınsar.",
+    "PMF ve kuyruklar monoton ve 0..1 arasında.",
+    "ValueFlags tutarlı; mantık ihlallerine uyarı üretir.",
+    "Canlı modda EWMA ve zaman ölçekleme uygulanır.",
+    "Tüm adımlar loglanır; hata durumunda güvenli çıkış verir."
+  ],
+  "notes": [
+    "Alt/Üst haritalaması: 0.5→P(N≥1), 1.5→P(N≥2), 2.5→P(N≥3).",
+    "Skellam yaklaşımı küçük λ rejiminde yeterli doğruluk sağlar.",
+    "EdgeScore eşiği saha testleriyle yeniden ayarlanabilir."
+  ]
+}
+
+
+{
+  "id": "task",
+  "name": "Nesine Parser — ESM Refactor Doğrulama (15 küçük görev)",
+  "description": "bahis.js → 4 modül ESM yapısının küçük adımlarla doğrulanması, test edilmesi ve temiz yayına alınması.",
+  "root_dir": "C:\\codes\\bahis",
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Dizin ve artifacts klasörlerini hazırla",
+      "goal": "Proje ve artifacts klasörlerinin varlığını doğrula/oluştur.",
+      "actions": [
+        "C:\\codes\\bahis var mı kontrol et; yoksa oluştur.",
+        "C:\\codes\\bahis\\artifacts var mı kontrol et; yoksa oluştur."
+      ],
+      "acceptance_criteria": [
+        "Her iki klasör erişilebilir durumda."
+      ],
+      "outputs": [
+        "artifacts/T1-folders.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T1 tamam. T2’ye geçeyim mi?"
+    },
+    {
+      "id": "T2",
+      "title": "Modül dosyalarının varlığını doğrula",
+      "goal": "normalizeMod.js, parseMod.js, modelMod.js, app.js mevcudiyetini kontrol et.",
+      "actions": [
+        "js/normalizeMod.js, js/parseMod.js, js/modelMod.js, js/app.js dosyalarını listele ve boyutlarını yaz."
+      ],
+      "acceptance_criteria": [
+        "Dört dosya da bulunuyor ve boş değil."
+      ],
+      "outputs": [
+        "artifacts/T2-files-list.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T2 tamam. T3’e geçeyim mi?"
+    },
+    {
+      "id": "T3",
+      "title": "HTML modül script kontrolü",
+      "goal": "bahis.html içinde yalnızca module script ile app.js yüklendiğini doğrula.",
+      "actions": [
+        "bahis.html dosyasını tara.",
+        "Şu satır var mı kontrol et: <script type=\"module\" src=\"./js/app.js\"></script>",
+        "Eski tip başka <script> referansı var mı kontrol et."
+      ],
+      "acceptance_criteria": [
+        "Sadece module script mevcut; eski script referansı yok."
+      ],
+      "outputs": [
+        "artifacts/T3-html-script-check.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T3 tamam. T4’e geçeyim mi?"
+    },
+    {
+      "id": "T4",
+      "title": "Dosya özetleri ve satır sayıları",
+      "goal": "Tüm ilgili dosyaların SHA-256 özeti ve satır sayısını çıkar.",
+      "actions": [
+        "bahis.html ve js/*.js için sha256 ve line count al.",
+        "Toplam satır farkını raporla."
+      ],
+      "acceptance_criteria": [
+        "Özet ve satır sayıları tek raporda listelendi."
+      ],
+      "outputs": [
+        "artifacts/T4-hashes-and-lines.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T4 tamam. T5 (import/export) için devam edeyim mi?"
+    },
+    {
+      "id": "T5",
+      "title": "ESM import/export statik kontrolü",
+      "goal": "İçe/dışa aktarımlar doğru mu, sembol isimleri tutarlı mı.",
+      "actions": [
+        "parseMod.js içinde normalizeMod import’u doğru path ile mi: './normalizeMod.js'.",
+        "app.js içinde normalizeMod, parseMod, modelMod import’ları mevcut mu.",
+        "Her modülde named export kullanımı (default yok) doğrula."
+      ],
+      "acceptance_criteria": [
+        "Import yolları doğru, isim çakışması yok."
+      ],
+      "outputs": [
+        "artifacts/T5-esm-static.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T5 tamam. T6 (dairesel bağımlılık) için geçeyim mi?"
+    },
+    {
+      "id": "T6",
+      "title": "Dairesel bağımlılık ve global sızıntı taraması",
+      "goal": "Çevrimsel import ve window.* sızıntısı olup olmadığını saptamak.",
+      "actions": [
+        "Modülleri AST/regex ile tarayıp import grafiğini çıkar.",
+        "window, globalThis, self atamaları var mı bak."
+      ],
+      "acceptance_criteria": [
+        "Döngü bulunmadı veya çözüm önerisi notlandı.",
+        "Global sızıntı yok."
+      ],
+      "outputs": [
+        "artifacts/T6-deps-graph.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T6 tamam. T7 (DOM id) için onaylar mısın?"
+    },
+    {
+      "id": "T7",
+      "title": "DOM id envanteri",
+      "goal": "JS tarafının beklediği tüm id’lerin bahis.html’de varlığını kontrol et.",
+      "actions": [
+        "İstenen id listesi: [\"tbody\",\"model-tbody\",\"tests\",\"evidence-list\",\"warnings-list\",\"normalized-input\",\"nsbg-top3\",\"filters\",\"q\",\"input\",\"btnAnalyze\",\"btnTxt\",\"btnJson\",\"group\",\"corr\",\"corrVal\"].",
+        "Her biri için var/yok raporu yaz."
+      ],
+      "acceptance_criteria": [
+        "Tüm id’lerin durumu raporlandı."
+      ],
+      "outputs": [
+        "artifacts/T7-dom-ids.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T7 tamam. Eksik varsa T8’de patch önerisine geçeyim mi?"
+    },
+    {
+      "id": "T8",
+      "title": "Eksik DOM id’leri için minimal patch",
+      "goal": "Eksik/hatalı id’ler varsa küçük HTML yaması öner.",
+      "actions": [
+        "Eksik/hatalılar için minimal snippet/diff üret.",
+        "Uygulama talimatını 3 adımda yaz (yedekle, yamayı uygula, test et)."
+      ],
+      "acceptance_criteria": [
+        "Patch önerisi ve uygulama adımları hazır."
+      ],
+      "outputs": [
+        "artifacts/T8-dom-patch.html"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T8 hazır. Yamayı uygulayayım mı ve T9’a geçeyim mi?"
+    },
+    {
+      "id": "T9",
+      "title": "Smoke Test — Sample ile analiz",
+      "goal": "Sample.text → Analiz akışında hata var mı kontrol et.",
+      "actions": [
+        "App’i aç, 'Yapıştır' butonu ile Sample.text yükle.",
+        "‘Analiz’ tetikle ve konsol loglarını kaydet.",
+        "Tabloların satır > 0 olduğunu ve sayaçların güncellendiğini doğrula."
+      ],
+      "acceptance_criteria": [
+        "Console error yok.",
+        "Tablolar ve sayaçlar dolu."
+      ],
+      "outputs": [
+        "artifacts/T9-smoke-log.txt",
+        "artifacts/T9-smoke.png"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T9 geçti. T10 (sentetik metin A) için devam?"
+    },
+    {
+      "id": "T10",
+      "title": "Sentetik Test A — Sadece Maç Sonucu",
+      "goal": "MS bloğunda normalize ve p_nesine toplamı ≈ 1 kontrolü.",
+      "actions": [
+        "Sadece 'Maç Sonucu' başlığı + 3 oran içeren metni gir.",
+        "parseMod.analyze çıktısını al; S ve p_nesine toplamını hesapla."
+      ],
+      "acceptance_criteria": [
+        "Her market için Σ p_nesine ≈ 1 (±0.01 tolerans)."
+      ],
+      "outputs": [
+        "artifacts/T10-ms-only.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T10 tamam. T11 (A/U + BTTS) için geçeyim mi?"
+    },
+    {
+      "id": "T11",
+      "title": "Sentetik Test B — Maç A/U + BTTS",
+      "goal": "Birden çok pazar çıktısında uyarı eşikleri ve normalizasyonu doğrula.",
+      "actions": [
+        "Aynı metinde 'Gol Alt/Ust' ve 'Karsilikli Gol' bloklarını ver.",
+        "Warn koşulları (S<0.9 veya S>1.15) tetikleniyor mu bak."
+      ],
+      "acceptance_criteria": [
+        "Uygun pazarlarda warn bayrağı doğru set.",
+        "p_nesine toplamları ≈ 1."
+      ],
+      "outputs": [
+        "artifacts/T11-au-btts.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T11 tamam. T12 (TXT export) onay?"
+    },
+    {
+      "id": "T12",
+      "title": "Export Test — TXT",
+      "goal": "rapor.txt indirme içeriğinin biçimini doğrula.",
+      "actions": [
+        "Analiz sonrası 'TXT indir' butonunu tetikle.",
+        "Başlık, toplam seçim ve en az 1 veri satırı kontrol et.",
+        "Alanların ' | ' ile ayrıldığını doğrula."
+      ],
+      "acceptance_criteria": [
+        "rapor.txt hatasız ve alanlar doğru formatta."
+      ],
+      "outputs": [
+        "artifacts/T12-export-txt.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T12 tamam. T13 (JSON export) devam?"
+    },
+    {
+      "id": "T13",
+      "title": "Export Test — JSON",
+      "goal": "sonuc.json alanlarının eksiksiz olduğunu doğrula.",
+      "actions": [
+        "Analiz sonrası 'JSON indir' butonunu tetikle.",
+        "Her öğede gerekli 13 alanın varlığını kontrol et."
+      ],
+      "acceptance_criteria": [
+        "JSON her öğede tüm alanları içeriyor (marketKey,...,evidenceText)."
+      ],
+      "outputs": [
+        "artifacts/T13-export-json.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T13 tamam. T14 (LocalStorage) için onaylıyor musun?"
+    },
+    {
+      "id": "T14",
+      "title": "LocalStorage kalıcılık testi",
+      "goal": "Filtreler ve ayarların tarayıcı yeniden yüklemesinde korunduğunu doğrula.",
+      "actions": [
+        "farklı checkbox’ları işaretle, budget/corr değerini değiştir.",
+        "Sayfayı yenile; değerlerin korunduğunu doğrula."
+      ],
+      "acceptance_criteria": [
+        "nesine_filters, nesine_budget, nesine_corr anahtarları beklenen değerlerle geliyor."
+      ],
+      "outputs": [
+        "artifacts/T14-localstorage.txt"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T14 tamam. Son adım T15 (temizlik) için devam?"
+    },
+    {
+      "id": "T15",
+      "title": "Temizlik ve belgeleme",
+      "goal": "Eski bahis.js’yi devre dışı bırak, refactor raporunu yaz.",
+      "actions": [
+        "Varsa bahis.js dosyasını bahis.js.bak olarak yeniden adlandır.",
+        "artifacts klasörüne kopyasını koy.",
+        "Refactor-Report.md yaz: modüler yapıya geçiş, satır farkı (+145) açıklaması, test özeti, DOM id listesi."
+      ],
+      "acceptance_criteria": [
+        "bahis.js aktif kullanılmıyor.",
+        "Refactor-Report.md hazır ve artifacts’ler kayıtlı."
+      ],
+      "outputs": [
+        "artifacts/bahis.js.bak",
+        "Refactor-Report.md"
+      ],
+      "requires_approval": true,
+      "approval_prompt": "T15 tamamlandı. Yedek kalsın mı, süreci kapatayım mı?"
+    }
+  ],
+  "notes": [
+    "İş mantığı (regex, eşik, fonksiyon adları) değiştirilmeyecek.",
+    "Harici kütüphane yok; tarayıcı ES Modules hedefleniyor.",
+    "Her adım bitiminde onay beklenerek ilerlenir."
+  ]
+}
+

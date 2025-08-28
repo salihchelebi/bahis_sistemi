@@ -1,0 +1,7 @@
+//extensions.json
+{
+  "recommendations": [
+    "github.vscode-pull-request-github",
+    "eamodio.gitlens"
+  ]
+}

@@ -1,0 +1,270 @@
+//1-ui-task.json
+{
+  "id": "task11",
+  "name": "ui.html — Modern Arayüz + JS Çalıştırma (Genişletilmiş)",
+  "description": "ui.html dosyası; ui.css’den faydalanarak, htmls klasöründeki parçaları include eder, tüm JS modüllerini butonlarla çalıştırır ve sonuçları modern tabloda gösterir.",
+  "tasks": [
+    {
+      "id": "U1",
+      "name": "Ana Yapı",
+      "instructions": [
+        "ui.html ana container olarak <div id='app'> kullansın.",
+        "Üstte header bölümü olacak: logo, başlık, tema butonu.",
+        "Solda sidebar: modül listesi, hızlı erişim butonları.",
+        "Ortada content alanı: sonuç tabloları burada render edilecek.",
+        "Sağda opsiyonel log viewer: işlem adımları listelenecek.",
+        "Footer kısmı: versiyon bilgisi, telif hakkı, kısa açıklama.",
+        "Grid layout: header üstte, sidebar solda, content ortada."
+      ]
+    },
+    {
+      "id": "U2",
+      "name": "CSS Entegrasyonu",
+      "instructions": [
+        "ui.css responsive tasarım için import edilecek.",
+        "Ana renk paleti: siyah, beyaz, kırmızı, sarı, mavi, yeşil.",
+        "Butonlar hover ve active durumda gradient efekt alacak.",
+        "Tablolar için zebra çizgili satır stilleri olacak.",
+        "Mobil cihazlarda sidebar gizlenip hamburger menüye dönüşecek.",
+        "Dark/Light mode toggle ile tema değiştirilebilecek.",
+        "CSS değişkenleri (--primary, --secondary) tanımlanacak."
+      ]
+    },
+    {
+      "id": "U3",
+      "name": "HTML Include",
+      "instructions": [
+        "htmls klasöründeki tüm alt HTML parçaları include edilecek.",
+        "<div include-html='htmls/...'> yapısı kullanılacak.",
+        "JavaScript ile include edilen HTML parçaları dinamik olarak yüklenmeli.",
+        "Her include edilen dosya ayrı section olarak ekrana gelsin.",
+        "Eksik dosya varsa console’da uyarı gösterilsin.",
+        "Include işlemi sayfa yüklenirken otomatik tetiklensin.",
+        "Kullanıcı F5 yaptığında tüm include parçaları yeniden yüklensin."
+      ]
+    },
+    {
+      "id": "U4",
+      "name": "JavaScript Import",
+      "instructions": [
+        "Ana dosya: eFootball.js import edilecek.",
+        "regex_test.js regex pipeline testleri için import edilecek.",
+        "test_full_pipeline.js pipeline bütününü test etmek için import edilecek.",
+        "test_implied_mu.js implied probability test için import edilecek.",
+        "test_run.js genel çalıştırma testi için import edilecek.",
+        "macsonucu.js maç sonucu hesaplama için import edilecek.",
+        "Tüm importlar type='module' ile yapılacak."
+      ]
+    },
+    {
+      "id": "U5",
+      "name": "Buton Tasarımı",
+      "instructions": [
+        "Her JS dosyası için ayrı renkli buton üretilecek.",
+        "eFootball.js → mavi arka plan beyaz yazı.",
+        "regex_test.js → yeşil arka plan beyaz yazı.",
+        "test_full_pipeline.js → kırmızı arka plan beyaz yazı.",
+        "test_implied_mu.js → turuncu arka plan siyah yazı.",
+        "test_run.js → mor arka plan beyaz yazı.",
+        "macsonucu.js → siyah-beyaz gradient arka plan.",
+        "Butonlar hover’da hafif büyüme efekti alacak."
+      ]
+    },
+    {
+      "id": "U6",
+      "name": "Buton Fonksiyonları",
+      "instructions": [
+        "Her butona basıldığında ilgili JS fonksiyonu çalıştırılacak.",
+        "Sonuç tabloya yazılacak.",
+        "Çalışma süresi ms olarak gösterilecek.",
+        "Hata olursa kırmızı renkle log gösterilecek.",
+        "Başarılı sonuç yeşil renkle işaretlenecek.",
+        "Her butonun kendi altına sonuç bölgesi olacak.",
+        "Buton tıklandığında loading spinner çıkacak."
+      ]
+    },
+    {
+      "id": "U7",
+      "name": "Sonuç Tablosu",
+      "instructions": [
+        "Tablo başlıkları: ANA BAHİS İSMİ, ALT BAHİS İSMİ, BAHİS ORANI, FIRSAT YÜZDESİ, TERSİNE MÜHENDİSLİK.",
+        "Tablo responsive olacak.",
+        "Mobilde kart görünümüne dönüşecek.",
+        "Tablo CSS ile modern görünecek.",
+        "Sütun başlıkları bold olacak.",
+        "Satırlar hover’da renk değiştirecek.",
+        "Tablonun en üstünde filtre menüsü olacak."
+      ]
+    },
+    {
+      "id": "U8",
+      "name": "Fırsat Yüzdesi",
+      "instructions": [
+        "Fırsat yüzdesi hesaplanacak: EV = p_biz*odd − 1.",
+        "Pozitif sonuçlar yeşil renkle gösterilecek.",
+        "Negatif sonuçlar kırmızı renkle gösterilecek.",
+        "Tooltip ile detaylı açıklama eklenecek.",
+        "Yuvarlama 2 ondalık olacak.",
+        "Yüksek fırsatlar kalın yazılacak.",
+        "Düşük fırsatlar gri renkle gösterilecek."
+      ]
+    },
+    {
+      "id": "U9",
+      "name": "Tersine Mühendislik",
+      "instructions": [
+        "p_nesine ile p_biz farkı hesaplanacak.",
+        "Anomali yüzdesi = p_biz − p_nesine.",
+        "Sonuç TERSİNE MÜHENDİSLİK sütununa yazılacak.",
+        "Pozitif anomaliler mavi renkle gösterilecek.",
+        "Negatif anomaliler turuncu renkle gösterilecek.",
+        "Tooltip ile açıklama eklenecek.",
+        "Çok büyük fark varsa kalın yazılacak."
+      ]
+    },
+    {
+      "id": "U10",
+      "name": "Standart Sapma",
+      "instructions": [
+        "Fırsat yüzdesi ile tersine mühendislik farkı gösterilecek.",
+        "SS hesaplanıp yüzde ile eklenecek.",
+        "Tooltip: Bu fırsat piyasa ile model arasındaki en büyük farktır.",
+        "Negatif SS kırmızı renkle işaretlenecek.",
+        "Pozitif SS yeşil renkle işaretlenecek.",
+        "SS değerleri yuvarlanacak.",
+        "Tabloda ayrı sütun olacak."
+      ]
+    },
+    {
+      "id": "U11",
+      "name": "Tablo Renk Kodları",
+      "instructions": [
+        "1. fırsat: siyah zemin, beyaz yazı, 50px.",
+        "2. fırsat: kırmızı zemin, beyaz yazı, 45px.",
+        "3. fırsat: sarı zemin, siyah yazı, 40px.",
+        "4. fırsat: lacivert-gri zemin, 35px.",
+        "5. fırsat: yeşil-beyaz zemin, 30px.",
+        "6+. fırsatlar normal tablo stili.",
+        "Kalp animasyonu CSS ile entegre olacak."
+      ]
+    },
+    {
+      "id": "U12",
+      "name": "Animasyon",
+      "instructions": [
+        "Kalp efekti CSS keyframes ile yapılacak.",
+        "1. seviye 45→55px büyüyüp küçülecek.",
+        "2. seviye 45→50px büyüyüp küçülecek.",
+        "3. seviye 40→45px büyüyüp küçülecek.",
+        "4. seviye küçük büyüme efekti alacak.",
+        "Hover’da ek büyüme efekti olacak.",
+        "Animasyon infinite loop çalışacak.",
+        "FPS dostu olacak şekilde optimize edilecek."
+      ]
+    },
+    {
+      "id": "U13",
+      "name": "Tooltip Açıklamaları",
+      "instructions": [
+        "Her hücreye tooltip eklenecek.",
+        "Tooltip sade Türkçe cümle içerecek.",
+        "Örn: Bu oran piyasa ile model arasında %10 fark gösteriyor.",
+        "Tooltip hover’da görünecek.",
+        "Mobilde tıklandığında çıkacak.",
+        "Tooltip CSS transition ile fade in olacak.",
+        "Tooltip arka planı siyah, yazı beyaz olacak."
+      ]
+    },
+    {
+      "id": "U14",
+      "name": "Cross-Market Destek",
+      "instructions": [
+        "Her bahis diğerleriyle kıyaslanacak.",
+        "Destek varsa DESTEK + yazılacak.",
+        "Çelişki varsa ZAYIF − yazılacak.",
+        "Nötrse NÖTR yazılacak.",
+        "Tooltipte neden destek/zayıf yazıldığı açıklanacak.",
+        "Çapraz destek loglarda da görünecek.",
+        "UI’de ayrı sütun olacak."
+      ]
+    },
+    {
+      "id": "U15",
+      "name": "UI Logları",
+      "instructions": [
+        "UI’de log viewer olacak.",
+        "En az 25 satır log görünecek.",
+        "Regex eşleşmeleri loglanacak.",
+        "Normalize edilen oranlar loglanacak.",
+        "Fırsat yüzdesi hesapları loglanacak.",
+        "Anomali hesapları loglanacak.",
+        "Destek analizleri loglanacak."
+      ]
+    },
+    {
+      "id": "U16",
+      "name": "Responsive Tasarım",
+      "instructions": [
+        "Mobilde sidebar gizlenecek.",
+        "Hamburger menü olacak.",
+        "Tablolar kart görünümüne dönüşecek.",
+        "Tooltip mobilde tıklandığında çıkacak.",
+        "Butonlar mobilde %100 genişlikte olacak.",
+        "Log viewer mobilde collapse olacak.",
+        "Desktop görünümünde tüm alanlar yan yana olacak."
+      ]
+    },
+    {
+      "id": "U17",
+      "name": "Buton Sonuç Alanları",
+      "instructions": [
+        "Her butonun altında ayrı sonuç bölgesi olacak.",
+        "Sonuç bölgesi butonla aynı renkte olacak.",
+        "Sonuç JSON formatında yazılacak.",
+        "Tablo şeklinde parse edilmiş veri olacak.",
+        "Hata olursa kırmızı log çıkacak.",
+        "Başarı olursa yeşil log çıkacak.",
+        "Sonuç alanı collapse/expand yapılabilecek."
+      ]
+    },
+    {
+      "id": "U18",
+      "name": "Hata Yönetimi",
+      "instructions": [
+        "Bir JS çalışmazsa kırmızı mesaj çıkacak.",
+        "Mesaj formatı: Çalıştırma hatası: [dosyaAdı].",
+        "Hata logları console’da da görünecek.",
+        "UI’de ayrı hata tablosu olacak.",
+        "Kullanıcıya retry butonu sunulacak.",
+        "Hata tekrarı olursa limit koyulacak.",
+        "Hata sayısı log viewer’da tutulacak."
+      ]
+    },
+    {
+      "id": "U19",
+      "name": "Kullanıcı Deneyimi",
+      "instructions": [
+        "Arayüz sade olacak.",
+        "Buton isimleri anlaşılır olacak.",
+        "Tooltipler basit cümleler içerecek.",
+        "Her fırsat renkle ayrılacak.",
+        "Çok fazla teknik terim kullanılmayacak.",
+        "İlk girişte demo veri yüklenecek.",
+        "Demo çıktısı tooltiplerle anlatılacak."
+      ]
+    },
+    {
+      "id": "U20",
+      "name": "Test & Onay",
+      "instructions": [
+        "Her buton test edilecek.",
+        "Sonuç tabloda görünecek.",
+        "Loglar kontrol edilecek.",
+        "Hatalar giderilecek.",
+        "Demo çalıştırılacak.",
+        "Mobil uyum kontrol edilecek.",
+        "Son olarak kullanıcıya Başarılı mesajı verilecek."
+      ]
+    }
+  ]
+}
