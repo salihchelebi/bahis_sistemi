@@ -504,16 +504,16 @@ Tek	Çift
       <table id="firsatlar" class="ux-table" role="table" aria-label="Fırsatlar Tablosu" data-role="opportunities">
         <thead>
           <tr>
-            <th scope="col" data-k="market" title="Bahis pazarı türü (örn. MS, OU, TT)">Market</th>
-            <th scope="col" data-k="pick" title="Seçtiğin taraf/opsiyon (örn. Ev Sahibi, 2.5 Üst)">Pick</th>
-            <th scope="col" data-k="odd" title="Kitapçı oranı (decimal)">Odd</th>
-            <th scope="col" data-k="p_raw" title="Ham model olasılığı (normalize edilmemiş)">P(raw)%</th>
-            <th scope="col" data-k="p_fair" title="Adil olasılık (vig/kum payı arındırılmış)">P(fair)%</th>
-            <th scope="col" data-k="ev" title="Beklenen değer (edge x stake). Lazer renkleri burada!">EV%</th>
-            <th scope="col" data-k="edge" title="Kitapçıya göre avantaj yüzdesi">Edge%</th>
-            <th scope="col" data-k="conf" title="Model güveni (düşük/orta/yüksek)">Conf</th>
-            <th scope="col" data-k="notes" title="Kısa notlar ve istisnalar">Notes</th>
-            <th scope="col" data-k="play" title="Lazer sinyali: EV/Edge/güven kombinasyonu — KESİNLİKLE OYNAMA → MÜKEMMEL FIRSAT">Oyna/Oynama</th>
+            <th scope="col" data-k="market" title="Bahis pazarı türü (örn. MS, OU, TT)">Market <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="pick" title="Seçtiğin taraf/opsiyon (örn. Ev Sahibi, 2.5 Üst)">Pick <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="odd" title="Kitapçı oranı (decimal)">Odd <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="p_raw" title="Ham model olasılığı (normalize edilmemiş)">P(raw)% <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="p_fair" title="Adil olasılık (vig/kum payı arındırılmış)">P(fair)% <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="ev" title="Beklenen değer (edge x stake). Lazer renkleri burada!">EV% <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="edge" title="Kitapçıya göre avantaj yüzdesi">Edge% <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="conf" title="Model güveni (düşük/orta/yüksek)">Conf <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="notes" title="Kısa notlar ve istisnalar">Notes <span class="sort-caret" aria-hidden="true">⇅</span></th>
+            <th scope="col" data-k="play" title="Lazer sinyali: EV/Edge/güven kombinasyonu — KESİNLİKLE OYNAMA → MÜKEMMEL FIRSAT">Oyna/Oynama <span class="sort-caret" aria-hidden="true">⇅</span></th>
           </tr>
         </thead>
         <tbody id="resultsBody">
@@ -536,6 +536,43 @@ Tek	Çift
         </tbody>
       </table>
     </section>
+
+    <script>
+      // Minimal client-side sorter for the demo table. Toggles asc/desc per column.
+      (function(){
+        function parseCellText(td){
+          if(!td) return '';
+          const txt = td.textContent.trim();
+          // try numeric
+          const num = Number(txt.replace('%','').replace('+','').replace(',','.').replace(/[^0-9.-]/g,''));
+          if(!isNaN(num) && txt.match(/[0-9]/)) return num;
+          return txt.toLowerCase();
+        }
+        const table = document.getElementById('firsatlar'); if(!table) return;
+        const thead = table.querySelector('thead'); const tbody = table.querySelector('#resultsBody'); if(!thead||!tbody) return;
+        const state = {}; // colIndex -> asc:boolean
+        Array.from(thead.querySelectorAll('th')).forEach((th, idx)=>{
+          th.style.cursor = 'pointer';
+          th.addEventListener('click', ()=>{
+            const asc = !state[idx]; state[idx] = asc;
+            // collect rows
+            const rows = Array.from(tbody.querySelectorAll('tr'));
+            rows.sort((a,b)=>{
+              const aVal = parseCellText(a.children[idx]);
+              const bVal = parseCellText(b.children[idx]);
+              if(aVal === bVal) return 0;
+              if(typeof aVal === 'number' && typeof bVal === 'number') return asc ? aVal - bVal : bVal - aVal;
+              return asc ? (aVal > bVal ? 1 : -1) : (aVal < bVal ? 1 : -1);
+            });
+            // reattach
+            rows.forEach(r=>tbody.appendChild(r));
+            // update caret
+            thead.querySelectorAll('.sort-caret').forEach(c=> c.textContent = '⇅');
+            const caret = th.querySelector('.sort-caret'); if(caret) caret.textContent = asc ? '↑' : '↓';
+          });
+        });
+      })();
+    </script>
   </main>
 
   <textarea id="inx" class="sr" aria-hidden="true"></textarea>
