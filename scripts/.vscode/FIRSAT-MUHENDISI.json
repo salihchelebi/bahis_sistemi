@@ -1,0 +1,342 @@
+{
+  "version": "3.0.0",
+  "engine": "C:\\codes\\bahis\\firsat_muhendisi.js",
+  "envFile": "C:\\codes\\bahis\\.vscode\\.env",
+  "apiKeyVar": "CHATGPT_API_KEY",
+  "testFrequency": 1,
+  "reporting": {
+    "terminalFormat": "🏢 Departman: {department}\n📊 Görev {id} | {category}\n{statusIcon} Durum: {status}\n📌 Açıklama: {explanation}\n—",
+    "uiIntegration": {
+      "file": "C:\\codes\\bahis\\futbol\\ui.html",
+      "buttonId": "analizBtn",
+      "outputDivId": "analizSonuclari"
+    },
+    "markdownReport": {
+      "file": "C:\\codes\\bahis\\.vscode\\mds\\tasks\\firsat-muhendisi.md",
+      "appendMode": true,
+      "sectionFormat": "## {id} – {category}\n🏢 {department}\n{statusIcon} {status}\n📌 {explanation}\n---"
+    },
+    "successFailReport": {
+      "file": "C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md",
+      "appendMode": true,
+      "format": "### {id} – {category}\n✔ Başarı: {success}\n❌ Başarısız: {fail}\n---"
+    }
+  },
+  "tasks": [
+    {
+      "id": "NEO-01",
+      "category": "Multi-Analist Entegrasyonu – Temel",
+      "department": "CEO Ofisi",
+      "steps": [
+        "CHECK: Signal şeması daha önce oluşturuldu mu?",
+        "DO: Signal şemasını oluştur",
+        "CHECK: Analist kayıt defteri mevcut mu?",
+        "DO: Analist kayıt defteri başlat",
+        "DO: registerAnalyst API’sini uygula",
+        "REPORT: CEO ofisi işe alım raporu, kısa maddeler",
+        "TEST: CEO ofisi analist işe alımı testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-02",
+      "category": "Multi-Analist Entegrasyonu – Sağlık ve Ölçek",
+      "department": "CEO Ofisi",
+      "steps": [
+        "CHECK: ts alanı eklenmiş mi?",
+        "DO: ts = Date.now() ekle",
+        "CHECK: health fonksiyonu çalışıyor mu?",
+        "DO: health sonuçlarını kaydet",
+        "DO: maxSignalsPerMatch limiti uygula",
+        "REPORT: CEO sağlık raporu, kısa maddeler",
+        "TEST: CEO sağlık testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-03",
+      "category": "Ağırlıklı Karar Mekanizması – Skor Formülü",
+      "department": "Finans Departmanı",
+      "steps": [
+        "CHECK: Ağırlık tablosu tanımlı mı?",
+        "DO: store.weights tablosunu oluştur",
+        "CHECK: conf alanı boş mu?",
+        "DO: conf yoksa defaultConf doldur",
+        "DO: Skor formülünü uygula",
+        "REPORT: Finans departmanı skor raporu, kısa maddeler",
+        "TEST: Finans departmanı test",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-04",
+      "category": "Ağırlıklı Karar Mekanizması – Konsensus ve Ceza",
+      "department": "Finans Departmanı",
+      "steps": [
+        "CHECK: consensusCount hesaplandı mı?",
+        "DO: consensusCount hesapla",
+        "CHECK: penalty eklendi mi?",
+        "DO: penalty uygula",
+        "DO: priority değeri hesapla",
+        "REPORT: Finans departmanı konsensus raporu",
+        "TEST: Konsensus test",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-05",
+      "category": "Senaryo Simülasyonu – DSL",
+      "department": "Ar-Ge Kurulu",
+      "steps": [
+        "CHECK: DSL parser mevcut mu?",
+        "DO: IF-THEN DSL parser yaz",
+        "DO: Hazır şablonları ekle",
+        "DO: linkedMarkets tablosu kur",
+        "DO: kural geçerlilik kontrolü ekle",
+        "REPORT: Ar-Ge DSL raporu",
+        "TEST: DSL kural testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-06",
+      "category": "Senaryo Simülasyonu – Monte Carlo",
+      "department": "Simülasyon Lab",
+      "steps": [
+        "CHECK: generateStates fonksiyonu mevcut mu?",
+        "DO: generateStates ile 1000 durum üret",
+        "DO: scenarioEV hesapla",
+        "DO: var hesapla",
+        "DO: upliftVsSingle çıkar",
+        "REPORT: Simülasyon Lab raporu",
+        "TEST: Monte Carlo test",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-07",
+      "category": "Senaryo Simülasyonu – İzlenebilirlik ve Önbellek",
+      "department": "Simülasyon Lab",
+      "steps": [
+        "CHECK: cache anahtarı var mı?",
+        "DO: cache anahtarı oluştur",
+        "DO: trace kaydı üret",
+        "DO: cache sayaç güncelle",
+        "DO: TTL yönetimini uygula",
+        "REPORT: Simülasyon Lab cache raporu",
+        "TEST: Cache testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-08",
+      "category": "Çelişki Çözümü – Tespit",
+      "department": "Risk Yönetimi",
+      "steps": [
+        "CHECK: çatışma ölçüldü mü?",
+        "DO: çatışma ölçümü yap",
+        "DO: sourceReliability uygula",
+        "DO: medyan tabanlı konsensus hesapla",
+        "DO: aykırıları MAD ile kırp",
+        "REPORT: Risk tespit raporu",
+        "TEST: Çelişki tespit testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-09",
+      "category": "Çelişki Çözümü – Karar ve Eskalasyon",
+      "department": "Risk Yönetimi",
+      "steps": [
+        "CHECK: eski sinyaller zayıflatıldı mı?",
+        "DO: decayFactor uygula",
+        "DO: sert çatışmada status ataması yap",
+        "DO: CCH eskalasyonu aç",
+        "DO: özet açıklama üret",
+        "REPORT: Risk eskalasyon raporu",
+        "TEST: Eskalasyon testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-10",
+      "category": "Trend Analizi – Geçmiş ve Pencereler",
+      "department": "Veri Bilimi",
+      "steps": [
+        "CHECK: store.history var mı?",
+        "DO: geçmişi sakla",
+        "DO: rolling metrikler üret",
+        "DO: CUSUM ile rejim tespiti yap",
+        "DO: opponentElo uygula",
+        "REPORT: Trend raporu",
+        "TEST: Trend testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-11",
+      "category": "Trend Analizi – Form ve Görselleştirme",
+      "department": "Veri Bilimi",
+      "steps": [
+        "CHECK: formScore üretildi mi?",
+        "DO: formScore üret",
+        "DO: trendle çelişen uyarı üret",
+        "DO: sparks verisi çıkar",
+        "DO: prune uygula",
+        "REPORT: Form raporu",
+        "TEST: Form testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-12",
+      "category": "Risk Skoru – Model",
+      "department": "Risk Yönetimi",
+      "steps": [
+        "CHECK: risk formülü mevcut mu?",
+        "DO: risk bileşenlerini hesapla",
+        "DO: varyans tahmini uygula",
+        "DO: örneklem düzeltmesi yap",
+        "DO: outlier cezası uygula",
+        "REPORT: Risk model raporu",
+        "TEST: Risk modeli testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-13",
+      "category": "Risk Skoru – Eşikler ve Etiketler",
+      "department": "Risk Yönetimi",
+      "steps": [
+        "CHECK: riskScale konfigürasyonu var mı?",
+        "DO: riskScale uygula",
+        "DO: hardStop kuralları ekle",
+        "DO: riskLabel üret",
+        "DO: unit test yaz",
+        "REPORT: Risk etiket raporu",
+        "TEST: Risk etiket testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-14",
+      "category": "Kombine Fırsatlar – Kompozisyon",
+      "department": "Ar-Ge Kurulu",
+      "steps": [
+        "CHECK: buildCombos fonksiyonu var mı?",
+        "DO: buildCombos yaz",
+        "DO: seçim filtreleri uygula",
+        "DO: tekrarları engelle",
+        "DO: combo açıklaması üret",
+        "REPORT: Ar-Ge combo raporu",
+        "TEST: Combo testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-15",
+      "category": "Kombine Fırsatlar – Bağımlılık ve Risk",
+      "department": "Ar-Ge Kurulu",
+      "steps": [
+        "CHECK: korelasyon matrisi var mı?",
+        "DO: korelasyonu hesapla",
+        "DO: EV_combo düzelt",
+        "DO: comboRisk hesapla",
+        "DO: küçük örneklem riski uygula",
+        "REPORT: Ar-Ge bağımlılık raporu",
+        "TEST: Kombin risk testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-16",
+      "category": "Kombine Fırsatlar – Sıralama ve Budama",
+      "department": "Ar-Ge Kurulu",
+      "steps": [
+        "CHECK: sıralama formülü çalışıyor mu?",
+        "DO: Rank hesapla",
+        "DO: Top-N uygula",
+        "DO: düşük katkılıları buda",
+        "DO: caps uygula",
+        "REPORT: Ar-Ge sıralama raporu",
+        "TEST: Budama testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-17",
+      "category": "Gerçek Zamanlı Filtre – Akış",
+      "department": "Operasyon",
+      "steps": [
+        "CHECK: onSignal/onTick eventleri var mı?",
+        "DO: eventleri ekle",
+        "DO: debounce uygula",
+        "DO: hot matches kuyruğu kur",
+        "DO: opportunity event yayınla",
+        "REPORT: Operasyon akış raporu",
+        "TEST: Akış testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-18",
+      "category": "Gerçek Zamanlı Filtre – Snapshot ve Bellek",
+      "department": "Operasyon",
+      "steps": [
+        "CHECK: snapshot fonksiyonu var mı?",
+        "DO: snapshot üret",
+        "DO: prune uygula",
+        "DO: delta geçmişi kaydet",
+        "DO: gracefulShutdown yaz",
+        "REPORT: Operasyon snapshot raporu",
+        "TEST: Snapshot testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-19",
+      "category": "Öğrenme Mekanizması – Sonuç Bağlama",
+      "department": "Ar-Ge Kurulu",
+      "steps": [
+        "CHECK: store.outcomes var mı?",
+        "DO: outcomes kaydet",
+        "DO: join uygula",
+        "DO: recalibrate yap",
+        "DO: bias raporu üret",
+        "REPORT: Ar-Ge öğrenme raporu",
+        "TEST: Öğrenme testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-20",
+      "category": "Öğrenme Mekanizması – Senaryo ve Combo Öğrenimi",
+      "department": "Ar-Ge Kurulu",
+      "steps": [
+        "CHECK: scenarioWinRate istatistiği var mı?",
+        "DO: scenarioWinRate hesapla",
+        "DO: comboPatterns güncelle",
+        "DO: kovaryans matrisi tazele",
+        "DO: retrospekt rapor üret",
+        "REPORT: Ar-Ge combo öğrenme raporu",
+        "TEST: Combo öğrenme testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    },
+    {
+      "id": "NEO-21",
+      "category": "Renkli Lazer Çıkışı – UI/Export",
+      "department": "Pazarlama",
+      "steps": [
+        "CHECK: renk cutoff konfigürasyonu var mı?",
+        "DO: renk cutoff uygula",
+        "DO: tooltip üret",
+        "DO: export çıktısına laser alanı ekle",
+        "DO: ikon varyantı hazırla",
+        "REPORT: Pazarlama lazer raporu",
+        "TEST: Lazer export testi",
+        "WRITE: Başarı/başarısız kaydı"
+      ]
+    }
+  ]
+}

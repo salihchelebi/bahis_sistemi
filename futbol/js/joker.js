@@ -1,3 +1,13 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, joker yardımcı işlevleri sağlar: veri/regex yardımcıları, güvenli bağlayıcılar, idempotent UI güncellemeleri, küçük test kancaları ve loglama; farklı pazar modüllerince paylaşılabilir, esnek ve hafif bir yardımcı katmandır, bakım kolaylığı ve tekrar kullanılabilirlik sunar.
+// [ID:JOKER-UTIL] [ROLE:UTIL] [INPUT:MISC] [OUTPUT:HELPERS] [SAFE:GUARDS]
+// [MODEL:NONE] [PARSER:REGEX] [RENDER:UI-HELP] [QA:N/A] [LOG:TRACE]
+// [STATE:ANY] [CFG:OPTIONS] [CACHE:NONE] [RETRY:N/A] [FALLBACK:SOFT]
+// [HOOK:UI] [HOOK:CLI] [TEST:SMOKE] [METRIC:NONE] [EXPORT:N/A]
+// [DEP:SHARED] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: joker.js
@@ -73,3 +83,4 @@ console.log('EffectWeights (En çok etkileyen 5):');
 result3.EffectWeights.slice(0,5).forEach(e => {
   console.log(`- ${e.name}: %${e.percent}`);
 });
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:59'; module.exports.__edited_by='iter-batch-92'; } }catch(e){}

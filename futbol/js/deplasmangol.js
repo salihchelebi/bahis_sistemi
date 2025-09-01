@@ -5,6 +5,13 @@
 // deplasmangol.js
 // Deplasman gol modeli (1. yarı ve 2. yarı) — Standart model (birinciyariciftesans.js ile aynı şablon)
 
+// Bu modül, deplasman gol pazarında OU ve tekil gol olasılıklarını Poisson tabanlı hesaplar, devig/kalibrasyon ve kabul denetimleri uygular, edge/kelly ile fırsat tespit eder, tabloya yansıtır, güvenli UI bağlayıcıları, test/QA kancaları ve log/rapor idempotent akış sunar.
+// [ID:DEP-GOL] [ROLE:MARKET] [INPUT:OU/TT] [OUTPUT:PROB] [SAFE:EPS]
+// [MODEL:POISSON] [PARSER:ODDS] [RENDER:ROW] [QA:LIMITS] [LOG:STEP]
+// [STATE:LIVE] [CFG:ALPHA] [CACHE:NONE] [RETRY:ALT] [FALLBACK:SAFE]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:MARJ] [EXPORT:CSV]
+// [DEP:UTIL] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 export const metaAwayGoals = {
 	id: 'AwayGoals_OU_1H_2H',
 	name: 'Deplasman Gol Alt/Üst (1H & 2H)',
@@ -265,3 +272,5 @@ export function selfTestAwayGoals() {
 	const res = estimateAwayGoalModel(sample);
 	return { ok: acceptanceAwayGoals(res), diag: res.diag, logs: res.logs };
 }
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cycle='2025-08-31-12'; module.exports.__edited_by='iter-batch-12'; } }catch(e){}

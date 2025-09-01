@@ -1,0 +1,21 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "ANAX: RUN FULL PIPELINE",
+      "type": "shell",
+      "command": "node .vscode\\TASKS\\workflow\\analiz-butonu\\run_anax_pipeline.js",
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "panel": "shared",
+        "showReuseMessage": true
+      },
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    }
+  ]
+}

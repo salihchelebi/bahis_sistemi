@@ -1,3 +1,13 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, ev sahibi her iki yarıyı da kazanır pazarını yarı-bazlı Poisson ile modelleyip Yes/No olasılıkları çıkarır, devig/kalibrasyon ve kelly uygular; tablo/QA/log ve idempotent render ile güvenli UI entegrasyonu, tutarlı raporlama ve testlenebilirlik sunar.
+// [ID:HWBH] [ROLE:MARKET] [INPUT:ODDS+STATE] [OUTPUT:YES/NO] [SAFE:CLAMP]
+// [MODEL:HALF-POIS] [PARSER:LINES] [RENDER:TABLE] [QA:ASSERT] [LOG:TRACE]
+// [STATE:MATCH] [CFG:TILT] [CACHE:NONE] [RETRY:PARAM] [FALLBACK:ALT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EV%] [EXPORT:CSV]
+// [DEP:CORE] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: EvSahibiHerİkiYariyidaKazanir.js
@@ -327,3 +337,5 @@ export function selfTestHomeWinBothHalves(){
 	const res = estimateHomeWinBothHalvesModel(sample);
 	return { ok: acceptanceHomeWinBothHalves(res), diag: res.diag, logs: res.logs };
 }
+
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_tag='2025-08-31-6'; module.exports.__edited_by='iter-batch-6'; } } catch(e) {}

@@ -1,0 +1,174 @@
+
+[
+  {
+    "id": "TASK-01",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Sistemin ilk adimi olarak, `bahx` dosyasindaki (`xx-bahis-oranlari.txt`) verileri okuyarak `inx` input alanina yüklemeyi dene.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='// Veri kaynak zinciri', new_string='// gem1\n// Veri kaynak zinciri\n    async function loadBahxData() { try { const res = await fetch(\'../test/xx-bahis-oranlari.txt\', {cache:\'no-store\'}); if (res.ok) { const txt = (await res.text()).trim(); if (txt) return txt; } } catch (e) { console.warn(\'bahx load failed\', e); } return null; }')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-02",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Eger `bahx` kaynagina erisilemez veya dosya bos ise, ikinci öncelik olarak `sdx` içerisindeki `sd.js` dosyasina yönelmelisin.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='// 3) sd.js', new_string='// gem2\n// 3) sd.js')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-03",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "`sd.js` dosyasinin da basarisiz olmasi durumunda, üçüncü ve son otomatik kaynak olan `sampleData.js` dosyasinin içerigini kullanmalisin.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='// 4) sampleData.js', new_string='// gem3\n// 4) sampleData.js')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-04",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "`kulx / verx` senaryosunu sürekli dinle; kullanici `inx` alanina manuel veri girdiginde bu durum en yüksek öncelige sahip olacaktir.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='if(ta.value && ta.value.trim().length>0){ __dataLoadOnce = true; return; }', new_string='// gem4\nif(ta.value && ta.value.trim().length>0){ __dataLoadOnce = true; return; }')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-05",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Kullanici manuel veri girisi yaptiginda (`kulx / verx` aktif), diger tüm otomatik veri yükleme mekanizmalarini (`bahx`, `sdx`) aninda devre disi birak.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='if(__dataLoadOnce) return;', new_string='// gem5\nif(__dataLoadOnce) return;')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-06",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Veri kaynagi ne olursa olsun, `inx` alanina yüklenen ham metnin sonraki analiz adimlari için hazir oldugundan emin olmalisin.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='const txt = String(ta?.value||\'\'').trim();', new_string='// gem6\nconst txt = String(ta?.value||\'\'').trim();')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-07",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Bu görevin basariyla tamamlaniyor, `inx` alaninin içeriginin sonraki regex pipeline sürecine güvenli bir sekilde aktarilmasini tetikleyecektir.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='let rows = [];', new_string='// gem7\nlet rows = [];')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-08",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Veri yükleme sürecinde `dosx` dosyasi kullanilmaz, çünkü bu asama yalnızca dogru veri kaynagini seçmekle ilgilidir ve dosya analizi gerektirmez.",
+    "tool_call": "default_api.save_memory(fact='dosx is not used in data loading phase.')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-09",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Her bir yükleme adiminin sonucunu logla; hangi kaynaktan veri alindigini veya hangi kaynaklarin basarisiz oldugunu kaydetmelisin.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='}catch{}', new_string='}catch(e){console.warn(\'Data load step failed\', e)} // gem9')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-10",
+    "group": "GÖREV 1: Veri Yükleme",
+    "instruction": "Nihai olarak, `inx` alaninin dolu ve sonraki görevin baslamasi için hazir oldugunu sisteme bildiren bir tamamlama sinyali gönder.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='setStatus(`Analiz tamamlaniyor • Toplam:${allRows.length} Filtreli:${filtered.length}`);', new_string='setStatus(`Veri Yüklendi. Toplam:${allRows.length} Filtreli:${filtered.length}`); // gem10')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-11",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "`XXX111.ps1` scripti çalistiginda, ilk olarak Görev 1'in basariyla tamamlaniyor ve `inx` input alaninin dolu oldugunu dogrula.",
+    "tool_call": "default_api.read_file(absolute_path='C:\\codes\\bahis\\futbol\\js\\ui.js')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-12",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "`eFootball.js` modülünü, `inx` alanindaki verileri ayristiracak birincil regex handler olarak yapilandir ve önbellege al.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='// regex fallback (eFootball.js varsa)', new_string='// gem12\n// regex fallback (eFootball.js varsa)')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-13",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "Arayüzdeki `anax` analiz butonunu, mevcut olsa bile her seferinde yeniden olusturarak tutarli bir kullanici deneyimi sagla.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\ui.html', old_string='<button id=\"analyze-btn\" type=\"button\" title=\"Regex + Orchestrator ile analiz et\">Analiz</button>', new_string='<!-- gem13 --><button id=\"analyze-btn\" type=\"button\" title=\"Regex + Orchestrator ile analiz et\">Analiz</button>')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-14",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "`anax` butonunun stilini `dosx` içinde belirtildigi gibi ayarla: 56 punto kalin yazi, yesil arka plan ve genis yuvarlatilmis kenarlar.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\css\\ui.css', old_string='#analyze-btn { font-size:56px; font-weight:800; background:#16a34a; color:#fff; border:none; padding:14px 24px; border-radius:20px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.15); }', new_string='/* gem14 */\n#analyze-btn { font-size:56px; font-weight:800; background:#16a34a; color:#fff; border:none; padding:14px 24px; border-radius:20px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.15); }')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-15",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "`tabx` olarak adlandirilan sonuç tablosunun iskelet yapisini HTML içinde olustur, ancak baslangiçta içini bos birakarak veri bekler halde tut.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\ui.html', old_string='<tbody id=\"body\"></tbody>', new_string='<!-- gem15 --><tbody id=\"body\"></tbody>')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-16",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "`tabx` tablosuna, Excel benzeri bir görünüm ve his kazandirmak için gerekli olan temel CSS siniflarini ve yapisal etiketleri ata.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\ui.html', old_string='<table id=\"grid\" class=\"excel\"', new_string='<!-- gem16 --><table id=\"grid\" class=\"excel\"')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-17",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "Trafik isiği renk kodlamasi (`yesil`, `sari`, `kirmizi`) için kullanilacak CSS siniflarini `tabx` tablo yapisina önceden tanimla.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\css\\ui.css', old_string='tr.row-green{ background:var(--green); } tr.row-yellow{ background:var(--yellow); } tr.row-red{ background:var(--red); }', new_string='/* gem17 */\ntr.row-green{ background:var(--green); } tr.row-yellow{ background:var(--yellow); } tr.row-red{ background:var(--red); }')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-18",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "`filx` filtreleme mantigi için gerekli olan arayüz elementlerini (örn: arama kutusu, dropdown menüler) `tabx` tablosunun üzerine yerlestir.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\ui.html', old_string='<input id=\"flt-text\" type=\"search\"', new_string='<!-- gem18 --><input id=\"flt-text\" type=\"search\"')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-19",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "`eFootball.js`, `normalizeMod.js` ve `parseMod.js` gibi çekirdek `filx` modüllerinin `anax` butonu tetiklendiginde erisilebilir olmasini sagla.",
+    "tool_call": "default_api.read_file(absolute_path='C:\\codes\\bahis\\futbol\\js\\ui.js')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-20",
+    "group": "GÖREV 2: UI Hazirlama",
+    "instruction": "Tüm UI hazirlik adimlari tamamlaniyor, arayüzün kullanicidan `anax` butonu ile komut beklemeye hazir oldugunu sisteme bildir.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='setStatus(\'Hazir\');', new_string='setStatus(\'Hazir\'); // gem20')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-21",
+    "group": "GÖREV 3: Analiz ve Veri Isleme",
+    "instruction": "`anax` butonuna yapilan `onclick` eylemini dinle ve tiklandiginda tüm analiz sürecini baslatan lambda fonksiyonunu tetikle.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='window.addEventListener(\'DOMContentLoaded\',()=>{', new_string='// gem21\nwindow.addEventListener(\'DOMContentLoaded\',()=>{\n      $(\'#analyze-btn\')?.addEventListener(\'click\', analyzeAndRender);}')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-22",
+    "group": "GÖREV 3: Analiz ve Veri Isleme",
+    "instruction": "Lambda fonksiyonu içinde, `inx` alanindaki ham veriyi `eFootball.js` kullanarak ön ayristirma isleminden geçir ve yapilandirilmis hale getir.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='const model = ef.parseAll(txt);', new_string='// gem22\nconst model = ef.parseAll(txt);')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-23",
+    "group": "GÖREV 3: Analiz ve Veri Isleme",
+    "instruction": "Sürecin merkez yöneticisi olan `orchestrator.js` modülünü, ayristirilmis veriyle birlikte çagirarak ana isleme akisini baslat.",
+    "tool_call": "default_api.replace(file_path='C:\\codes\\bahis\\futbol\\js\\ui.js', old_string='const run = orch.orchestrateMarkets(txt, null, {});', new_string='// gem23\nconst run = orch.orchestrateMarkets(txt, null, {});')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-24",
+    "group": "GÖREV 3: Analiz ve Veri Isleme",
+    "instruction": "`orchestrator.js` ilk olarak `parse` adimini uygulamali, gelen verinin temel yapisini ve geçerliligini kontrol etmelidir.",
+    "tool_call": "default_api.read_file(absolute_path='C:\\codes\\bahis\\futbol\\js\\orchestrator.js')",
+    "status": "pending"
+  },
+  {
+    "id": "TASK-25",
+    "group": "GÖREV 3: Analiz ve Veri Isleme",
+    "instruction":

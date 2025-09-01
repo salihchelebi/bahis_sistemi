@@ -1,0 +1,134 @@
+{
+  "time": "2025-08-31T13:04:09.851Z",
+  "moved": [
+    {
+      "from": "C:\\codes\\bahis\\ps1\\github_setup.ps1",
+      "to": "C:\\codes\\bahis\\other\\ps1\\github_setup.ps1",
+      "reason": "moved"
+    },
+    {
+      "from": "C:\\codes\\bahis\\ps1\\new_feature_branch.ps1",
+      "to": "C:\\codes\\bahis\\other\\ps1\\new_feature_branch.ps1",
+      "reason": "moved"
+    },
+    {
+      "from": "C:\\codes\\bahis\\ps1\\telifandyedek.ps1",
+      "to": "C:\\codes\\bahis\\other\\ps1\\telifandyedek.ps1",
+      "reason": "moved"
+    },
+    {
+      "from": "C:\\codes\\bahis\\scripts\\run-tests-2121.js",
+      "to": "C:\\codes\\bahis\\other\\scripts\\run-tests-2121.js",
+      "reason": "moved"
+    },
+    {
+      "from": "C:\\codes\\bahis\\scripts\\security_check.cjs",
+      "to": "C:\\codes\\bahis\\other\\scripts\\security_check.cjs",
+      "reason": "moved"
+    },
+    {
+      "from": "C:\\codes\\bahis\\scripts\\security_check.js",
+      "to": "C:\\codes\\bahis\\other\\scripts\\security_check.js",
+      "reason": "moved"
+    },
+    {
+      "from": "C:\\codes\\bahis\\tests\\README.md",
+      "to": "C:\\codes\\bahis\\other\\tests\\README.md",
+      "reason": "moved"
+    }
+  ],
+  "kept": [
+    {
+      "file": "C:\\codes\\bahis\\ps1\\collect_file_comments.ps1",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\ps1\\joker.ps1",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\ps1\\schedule_nightly.ps1",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\auto_agent.cjs",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\build_efutbol.cjs",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\build_efutbol.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\build_ui.cjs",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\build_ui.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\nisos_agent.cjs",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\remove_root_shims.ps1",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\run_bahx_sequence.ps1",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\run_tasks.cjs",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\smoke_imports.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\scripts\\trigger_anax.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\joker.ps1",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\package.json",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\test_ui.cjs",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\test_ui.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\TP1-InjectSampleData.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\TP2-RenderExcelTable.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\TP3-ButtonBindings.js",
+      "reason": "matches-keyword"
+    },
+    {
+      "file": "C:\\codes\\bahis\\test\\xx-bahis-oranlari.txt",
+      "reason": "important-file"
+    },
+    {
+      "file": "C:\\codes\\bahis\\tests\\smoke.test.mjs",
+      "reason": "matches-keyword"
+    }
+  ]
+}

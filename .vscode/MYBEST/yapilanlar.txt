@@ -1,0 +1,25 @@
+(empty file)
+
+YAPILAN 1 :
+amacını : Analiz butonunun yerel analiz akışına timeout ve güvenli hata yakalama eklemek; orchestrator varsa merkezi pipeline çağrısı yapmak.
+yöntemini : `js/analyze_local_bind.js` içindeki buton click handler'ına timeout/cancellation sarmalayıcı eklendi; analiz önce yerel `doAnalyze` ile çalıştırılıyor; daha sonra `window.orchestrator.runPipeline` varsa çağrılıyor. Hata durumları için `showFailures` ile UI'da en fazla 3 neden gösteriliyor.
+tekniğini : Zaman aşımları (setTimeout), try/catch ile güvenli sarma, global shim/fixups kullanımı (`window.__anax_fixups.safeAnalyze`), ve DOM fallbackleri (attachDocumentFallback).
+başka hangi mesleklere doğrudan yardımcı olacağı : Frontend geliştiricileri (UI reliability), QA mühendisleri (otomatik self-test), entegrasyon mühendisleri (orchestrator entegrasyonu).
+başka hangi mesleklere dolaylı  yardımcı olacağı : Backend geliştiricileri (temiz pipeline ve giriş doğrulama), DevOps (error telemetry ve timeouts nedeniyle daha az üretim müdahalesi).
+
+
+YAPILAN 2 :
+amacını : Orchestrator modülünü tarayıcıda kolay çağırmak için basit bir shim eklemek; `analyze_local_bind` tarafından merkezi orkestratöre güvenli çağrı yapılabilsin.
+yöntemini : Yeni `futbol/js/orchestrator_shim.js` dosyası eklendi; sayfa ortamında `window.orchestrator.runPipeline(text, opts)` fonksiyonunu sağlar. Var olan `OrchestratorUI.orchestrateFromUI` fonksiyonunu tercih eder, yoksa module-scoped `orchestrateMarkets` gibi fonksiyonlara düşer.
+tekniğini : Küçük adaptor/shim patterni; DOM'da geçici `#odds` alanına metin yazma ve mevcut UI kancalarını tekrar kullanma stratejisi; hata durumları için console uyarısı.
+başka hangi mesleklere doğrudan yardımcı olacağı : Frontend ve entegrasyon geliştiricileri (kolay dev entegrasyonu), test otomasyonu mühendisleri (programlı pipeline tetikleme).
+başka hangi mesleklere dolaylı  yardımcı olacağı : Ürün sahipleri / analistler (daha güvenilir analiz tetikleme), SRE (daha az manuel işlem).
+
+
+YAPILAN 3 :
+amacını : Diagnostic paneli iyileştirildi; kullanıcı dostu 'Detay' görünümü, Export düğmesi ve hata durumunda otomatik export seçeneği eklendi. Ayrıca kullanıcı tarafından veya timeout ile orkestrasyon iptali (cancel) desteklendi.
+yöntemini : `futbol/js/anax_fixups.js` içindeki diagnostic render fonksiyonu genişletildi; export ve detay toggle eklendi; `window.__ANAX_AUTO_EXPORT_ON_ERROR` flag'i ile otomatik export desteklendi. İptal için `window.__anax_last_controller` referansı kullanılarak `AbortController` ile iptal mekanizması sağlandı. `futbol/js/orchestrator_shim.js` orchestrator çağrısına `opts.abortSignal` desteği eklendi.
+tekniğini : UI DOM manipülasyonu (detay panel, düğmeler), Blob/URL tabanlı export, AbortController sinyali ile cancel token bağlama.
+başka hangi mesleklere doğrudan yardımcı olacağı : Frontend QA ve test mühendisleri (hatalı durum paketlemeyi otomatikleştirir), operasyon ekipleri (takılan görevleri iptal edebilir).
+başka hangi mesleklere dolaylı  yardımcı olacağı : Analistler (hata raporlarına hızlı erişim), SRE/DevOps (otomatik export ile hata paketleri CI/CD'ye taşınabilir).
+

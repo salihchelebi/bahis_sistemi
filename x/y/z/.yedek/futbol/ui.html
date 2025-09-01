@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Futbol UI — Görünüm + Oyna/Oynama</title>
+  <link rel="stylesheet" href="../ui.css" />
+  <style>
+    :root{
+      --ux-bg:#0b0f14; --ux-panel:#121823; --ux-soft:#1a2230; --ux-border:#263141; --ux-text:#e6eef7; --ux-dim:#9fb0c3;
+      --ux-green:#0e4429; --ux-green-fg:#e6ffed; --ux-blue:#1b4b91; --ux-blue-fg:#eaf2ff; --ux-gray:#3b3b3b; --ux-gray-fg:#ddd; --ux-red:#5d1a1a; --ux-red-fg:#ffecec;
+      --gold:#f6c90e; --gold-fg:#1b1400;
+    }
+    html,body{height:100%;background:var(--ux-bg);color:var(--ux-text);font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans"}
+    *{box-sizing:border-box}
+
+    .ux-toolbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:.75rem;padding:.75rem 1rem;background:linear-gradient(180deg,var(--ux-panel),rgba(18,24,35,.85));border-bottom:1px solid var(--ux-border);backdrop-filter:blur(6px)}
+    .ux-title{font-weight:700}
+    .ux-actions{display:flex;gap:.5rem;align-items:center}
+    .ux-btn{appearance:none;border:1px solid var(--ux-border);background:var(--ux-soft);color:var(--ux-text);padding:.5rem .8rem;border-radius:.6rem;font-weight:600;cursor:pointer}
+    .ux-btn.primary{background:linear-gradient(180deg,#2b8cff,#1d6fd4);border-color:#1b66c1}
+    .ux-badge{border:1px solid var(--ux-border);background:var(--ux-panel);padding:.25rem .5rem;border-radius:.5rem;color:var(--ux-dim);font-size:.82rem}
+    select.ux-select{background:var(--ux-soft);color:var(--ux-text);border:1px solid var(--ux-border);border-radius:.5rem;padding:.45rem .7rem}
+
+    .ux-wrap{max-width:1200px;margin:0 auto;padding:1rem}
+    .src-box{border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:1rem;overflow:hidden}
+    .src-head{display:flex;justify-content:space-between;align-items:center;padding:.75rem 1rem;background:linear-gradient(180deg,#141c29,#101722)}
+    .src-title{display:flex;align-items:center;gap:.6rem;font-weight:700}
+    .src-title small{color:var(--ux-dim)}
+    .src-actions{display:flex;align-items:center;gap:.5rem}
+  .src-input{width:100%;min-height:120px;max-height:60vh;line-height:1.4;border:0;resize:vertical;padding:1rem;background:#0f1520;color:var(--ux-text);font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+  .src-resize-handle{height:10px;cursor:ns-resize;background:linear-gradient(90deg,transparent,rgba(255,255,255,.02),transparent);margin-top:-2px}
+    .src-note{padding:.5rem 1rem;color:#a7bbd3;border-top:1px dashed var(--ux-border);font-size:.86rem;background:#0e1521}
+
+    .filters{display:grid;grid-template-columns:1fr 1fr auto;gap:.6rem;padding:1rem;margin-top:1rem;border:1px solid var(--ux-border);border-radius:.8rem;background:var(--ux-panel)}
+    .filters label{display:flex;flex-direction:column;gap:.35rem;color:var(--ux-dim);font-size:.86rem}
+    .filters input[type="number"], .filters select{background:var(--ux-soft);border:1px solid var(--ux-border);border-radius:.5rem;color:var(--ux-text);padding:.5rem .6rem}
+    .filters .inline{display:flex;align-items:center;gap:.5rem;margin-top:1.6rem}
+
+    .status-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;justify-content:space-between;padding:.6rem 1rem;margin-top:1rem;border:1px solid var(--ux-border);background:var(--ux-panel);border-radius:.8rem}
+    .status-group{display:flex;gap:.4rem;align-items:center;color:var(--ux-dim)}
+
+    .ux-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:.8rem;background:var(--ux-panel);border:1px solid var(--ux-border);border-radius:1rem;overflow:hidden}
+    .ux-table thead th{position:sticky;top:0;background:#0f1623;border-bottom:1px solid var(--ux-border);text-align:left;padding:.6rem .75rem;font-size:.88rem;color:#cfe0f4}
+    .ux-table tbody td{padding:.55rem .75rem;border-bottom:1px dashed #1f2a33;font-size:.9rem;color:#d8e6f6}
+    .ux-table tbody tr:hover{background:#111a29}
+
+    .chip{display:inline-flex;align-items:center;gap:.35rem;border-radius:.6rem;padding:.25rem .5rem;font-weight:700;letter-spacing:.2px;box-shadow:0 0 .45rem rgba(255,255,255,.08), inset 0 0 .25rem rgba(255,255,255,.06)}
+    .ev-hi{background:var(--ux-green);color:var(--ux-green-fg);box-shadow:0 0 .8rem rgba(14,68,41,.85), 0 0 .2rem rgba(230,255,237,.6) inset}
+    .ev-mid{background:var(--ux-blue);color:var(--ux-blue-fg);box-shadow:0 0 .8rem rgba(27,75,145,.8), 0 0 .2rem rgba(234,242,255,.55) inset}
+    .ev-low{background:var(--ux-gray);color:var(--ux-gray-fg);box-shadow:0 0 .6rem rgba(59,59,59,.7), 0 0 .2rem rgba(221,221,221,.4) inset}
+    .ev-neg{background:var(--ux-red);color:var(--ux-red-fg);box-shadow:0 0 .8rem rgba(93,26,26,.85), 0 0 .2rem rgba(255,236,236,.6) inset}
+
+    /* Oyna/Oynama sinyalleri (lazer metaforu) */
+    .play-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.28rem .55rem;border-radius:.6rem;font-weight:800;letter-spacing:.25px}
+    .play-stop{background:linear-gradient(135deg,#8c2222,#5d1a1a);color:#ffecec;box-shadow:0 0 .9rem rgba(220,40,40,.8), 0 0 .2rem rgba(255,236,236,.6) inset}
+    .play-avoid{background:linear-gradient(135deg,#9b3b24,#7a2b1a);color:#ffe6d9;box-shadow:0 0 .8rem rgba(240,120,60,.7), inset 0 0 .2rem rgba(255,210,180,.5)}
+    .play-neutral{background:linear-gradient(135deg,#3a3a3a,#2c2c2c);color:#e0e0e0;box-shadow:0 0 .6rem rgba(180,180,180,.35), inset 0 0 .2rem rgba(255,255,255,.15)}
+    .play-yes{background:linear-gradient(135deg,#1b4b91,#12356a);color:#eaf2ff;box-shadow:0 0 .9rem rgba(27,75,145,.85), inset 0 0 .25rem rgba(234,242,255,.5)}
+    .play-strong{background:linear-gradient(135deg,#136b3a,#0e4429);color:#e6ffed;box-shadow:0 0 1.0rem rgba(19,107,58,.85), inset 0 0 .25rem rgba(230,255,237,.55)}
+    .play-ultra{background:linear-gradient(135deg,#02c072,#00a85f);color:#062016;box-shadow:0 0 1.2rem rgba(2,192,114,.9), inset 0 0 .25rem rgba(255,255,255,.45)}
+    .play-perfect{background:linear-gradient(135deg,var(--gold),#ffdf4d);color:var(--gold-fg);box-shadow:0 0 1.3rem rgba(246,201,14,.9), inset 0 0 .25rem rgba(255,255,255,.5)}
+
+    .ux-table thead th[title]{cursor:help}
+    .sr{position:absolute!important;height:1px;width:1px;overflow:hidden;clip:rect(1px,1px,1px,1px);white-space:nowrap}
+  </style>
+</head>
+<body>
+  <!-- NISOS Proof: ✅1 ✅2 ✅3 ✅4 ✅5 ✅6 ✅7 ✅8 ✅9 ✅10 -->
+  <header class="ux-toolbar" role="toolbar" aria-label="Analiz Araç Çubuğu">
+    <div class="ux-title">Futbol Arayüz <span class="ux-badge">UI Only</span></div>
+    <div class="ux-actions">
+      <button id="anax" class="ux-btn primary" type="button" title="Analiz çalıştır">⚡ Analiz</button>
+      <button id="btnClear" class="ux-btn" type="button" title="Girdiyi temizle">🧹 Temizle</button>
+      <button id="btnExport" class="ux-btn" type="button" title="CSV indir">📤 Dışa Aktar</button>
+      <select id="lang-select" class="ux-select" aria-label="Dil seçimi">
+        <option value="tr" selected>TR</option>
+        <option value="en">EN</option>
+      </select>
+    </div>
+  </header>
+
+  <main class="ux-wrap" role="main">
+    <section id="src-box" class="src-box" aria-labelledby="src-h">
+      <div class="src-head">
+        <div class="src-title"><span id="src-h">Oran Metni (INX)</span> <small>bahx/sdx sadece burada</small></div>
+        <div class="src-actions"><span class="src-stats" id="src-stats">0 satır • 0 karakter</span>
+          <button id="src-max" class="ux-btn" type="button" title="Tam ekran/geri al">⤢ Tam Ekran</button>
+          <button id="src-expand" class="ux-btn" aria-expanded="true" type="button">⬆️ Daralt</button>
+        </div>
+      </div>
+      <textarea id="src-input" name="oranMetni" class="src-input" placeholder="Bahx/Sdx içeriği yalnızca bu alana enjekte edilir. INX dışına çıktı vermek yasaktır." aria-label="Oran Metni Girişi" rows="6">
+19:00
+Gençlerbirliği - Fenerbahçe
+7.20	4.59	1.19
+2.05	1.41a
+1:0	2.33	2.85	1.52
+1.91	-	-
+1.70	1.65
+245
+Genel
+Taraf
+Alt/Üst
+Goller
+Skor
+İstatistikler	Dakika Bahis	Yorumlar
+Maç Sonucu
+
+Maç Sonucu
+MS 1	MS X	MS 2
+7.20	4.59	1.19
+
+Çifte Şans
+ÇŞ 1-X	ÇŞ 1-2	ÇŞ X-2
+1.91	-	-
+
+Handikaplı Maç Sonucu (1:0)
+HMS 1	HMS X	HMS 2
+2.33	2.85	1.52
+
+Handikaplı Maç Sonucu (2:0)
+HMS 1	HMS X	HMS 2
+1.41	3.08	2.48
+
+Handikaplı Maç Sonucu (0:1)
+HMS 1	HMS X	HMS 2
+9.83	4.29	-
+
+İlk Yarı/Maç Sonucu
+1/1	1/X	1/2
+12.85	20.80	21.25
+X/1	X/X	X/2
+15.30	6.85	3.84
+2/1	2/X	2/2
+34.50	17.95	1.61
+
+Maç Sonucu ve 1,5 Alt/Üst
+MS1 & Alt	MSX & Alt	MS2 & Alt
+19.25	14.20	6.74
+MS1 & Üst	MSX & Üst	MS2 & Üst
+9.07	5.38	1.30
+
+Maç Sonucu ve 2,5 Alt/Üst
+MS1 & Alt	MSX & Alt	MS2 & Alt
+14.30	5.46	3.30
+MS1 & Üst	MSX & Üst	MS2 & Üst
+11.45	15.05	1.59
+
+Maç Sonucu ve 3,5 Alt/Üst
+MS1 & Alt	MSX & Alt	MS2 & Alt
+8.36	5.50	1.88
+MS1 & Üst	MSX & Üst	MS2 & Üst
+27.50	15.20	2.49
+
+Maç Sonucu ve 4,5 Alt/Üst
+MS1 & Alt	MSX & Alt	MS2 & Alt
+7.41	4.22	1.46
+MS1 & Üst	MSX & Üst	MS2 & Üst
+34.50	34.50	4.09
+
+Maç Sonucu ve Karşılıklı Gol
+MS1 & Var	MSX & Var	MS2 & Var
+12.45	5.56	2.47
+MS1 & Yok	MSX & Yok	MS2 & Yok
+13.15	14.70	1.89
+
+Ev Sahibi Gol Yemeden Kazanır
+Evet	Hayır
+5.54	-
+
+Deplasman Gol Yemeden Kazanır
+Evet	Hayır
+1.83	1.31
+
+Hangi Takım Kaç Farkla Kazanır?
+Ev. 3+	Ev. 2	Ev. 1
+34.50	23.65	7.56
+Dep. 1	Dep. 2	Dep. 3+
+2.79	3.03	2.44
+0
+3.53
+İlk Yarı / Maç Skoru
+
+İlk Yarı / Maç Skoru
+0:0 / 0:0	0:0 / 0:1	0:0 / 0:2
+12.90	12.05	18.05
+0:0 / 0:3	0:0 / 1:0	0:0 / 1:1
+43.00	30.00	26.00
+0:0 / 1:2	0:0 / 2:0	0:0 / 2:1
+43.00	86.00	86.00
+0:0 / 3:0	0:0 / 4+	1:0 / 1:0
+86.00	30.00	43.00
+1:0 / 1:1	1:0 / 1:2	1:0 / 2:0
+34.50	43.00	86.00
+1:0 / 2:1	1:0 / 3:0	1:0 / 4+
+77.00	86.00	26.00
+0:1 / 0:1	0:1 / 0:2	0:1 / 0:3
+12.90	10.30	17.20
+0:1 / 1:1	0:1 / 1:2	0:1 / 2:1
+26.00	24.10	86.00
+0:1 / 4+	2:0 / 2:0	2:0 / 2:1
+10.30	86.00	86.00
+2:0 / 3:0	2:0 / 4+	1:1 / 1:1
+86.00	77.00	38.50
+1:1 / 1:2	1:1 / 2:1	1:1 / 4+
+30.00	86.00	13.75
+0:2 / 0:2	0:2 / 0:3	0:2 / 1:2
+26.00	20.65	60.00
+0:2 / 4+	3:0 / 3:0	3:0 / 4+
+9.46	86.00	86.00
+2:1 / 2:1	2:1 / 4+	1:2 / 1:2
+86.00	52.00	69.00
+1:2 / 4+	0:3 / 0:3	0:3 / 4+
+16.35	77.00	16.35
+4+ / 4+
+12.05
+Yarı Alt/Üst
+
+1. Yarı 0,5 Gol Alt/Üst
+Alt	Üst
+3.30	1.12
+
+1. Yarı 1,5 Gol Alt/Üst
+Alt	Üst
+1.43	2.03
+
+1. Yarı 2,5 Gol Alt/Üst
+Alt	Üst
+-	4.65
+
+İki Yarı da 1,5 Alt
+Evet	Hayır
+2.74	1.20
+
+İki Yarı da 1,5 Üst
+Evet	Hayır
+3.78	1.07
+Gol
+
+Karşılıklı Gol
+Var	Yok
+1.70	1.65
+
+1. Yarı Karşılıklı Gol
+Var	Yok
+4.09	1.05
+
+2. Yarı Karşılıklı Gol
+Var	Yok
+3.25	1.13
+
+İlk Golü Hangi Takım Atar?
+1	Olmaz	2
+3.33	16.55	1.20
+
+Ev Sahibi Hangi Yarıda Daha Çok Gol Atar?
+1.	Eşit	2.
+4.03	1.61	3.08
+
+Deplasman Hangi Yarıda Daha Çok Gol Atar?
+1.	Eşit	2.
+2.65	2.94	2.09
+Yarı Sonucu
+
+1. Yarı Sonucu
+1.Y 1	1.Y X	1.Y 2
+6.68	2.43	1.57
+
+1. Yarı Çifte Şans
+1.Y 1-X	1.Y 1-2	1.Y X-2
+1.64	1.22	-
+
+1.Y Sonucu ve 1.Y 1,5 Alt/Üst
+1.Y 1 & Alt	1.Y X & Alt	1.Y 2 & Alt
+8.39	3.09	2.89
+1.Y 1 & Üst	1.Y X & Üst	1.Y 2 & Üst
+20.10	7.34	2.76
+
+1. Yarı Sonucu ve 1. Yarı Karşılıklı Gol
+1.Y 1 & Var	1.Y X & Var	1.Y 2 & Var
+34.50	7.21	9.68
+1.Y 1 & Yok	1.Y X & Yok	1.Y 2 & Yok
+6.91	3.04	1.68
+
+2. Yarı Sonucu
+2.Y 1	2.Y X	2.Y 2
+5.99	2.78	1.50
+
+Ev Sahibi Herhangi Bir Yarıyı Kazanır
+Evet	Hayır
+3.29	1.12
+
+Deplasman Herhangi Bir Yarıyı Kazanır
+Evet	Hayır
+1.06	3.93
+
+Ev Sahibi Her İki Yarıyı da Kazanır
+Evet	Hayır
+17.40	-
+
+Deplasman Her İki Yarıyı da Kazanır
+Evet	Hayır
+2.71	1.21
+Maç Sonucu Alt/Üst
+
+0,5 Gol Alt/Üst
+Alt	Üst
+12.05	-
+
+1,5 Gol Alt/Üst
+Alt	Üst
+4.18	-
+
+2,5 Gol Alt/Üst
+Alt	Üst
+2.05	1.41
+
+3,5 Gol Alt/Üst
+Alt	Üst
+1.35	2.21
+
+4,5 Gol Alt/Üst
+Alt	Üst
+1.06	3.92
+
+2,5 Alt/Üst ve Karşılıklı Gol
+Alt & Var	Üst & Var	Alt & Yok
+8.73	1.89	2.38
+Üst & Yok
+3.97
+Taraf Alt/Üst
+
+Ev Sahibi 0,5 Gol Alt/Üst
+Alt	Üst
+1.84	1.53
+
+Ev Sahibi 1,5 Gol Alt/Üst
+Alt	Üst
+-	4.15
+
+Ev Sahibi 2,5 Gol Alt/Üst
+Alt	Üst
+-	12.40
+
+Deplasman 1,5 Gol Alt/Üst
+Alt	Üst
+2.47	1.26
+
+Deplasman 2,5 Gol Alt/Üst
+Alt	Üst
+1.41	2.05
+
+Deplasman 3,5 Gol Alt/Üst
+Alt	Üst
+1.06	3.92
+
+Ev Sahibi 1.Y 0,5 Gol Alt/Üst
+Alt	Üst
+1.20	2.75
+
+Deplasman 1.Y 0,5 Gol Alt/Üst
+Alt	Üst
+2.37	1.30
+Toplam Gol
+
+Toplam Gol Aralığı
+0-1 Gol	2-3 Gol	4-5 Gol
+4.20	1.84	2.83
+6+ Gol
+8.25
+
+En Çok Gol Olacak Yarı
+1. Y	Eşit	2. Y
+2.64	3.43	1.91
+
+Tek/Çift
+Tek	Çift
+1.69	1.66
+
+1. Yarı Tek/Çift
+Tek	Çift
+1.77	1.59</textarea></textarea>
+  <div class="src-resize-handle" id="src-resize" title="Sürükleyerek yeniden boyutlandırın" aria-hidden="false"></div>
+  <div class="src-note">Kural: <strong>bahx/sdx</strong> ham verileri <em>sadece</em> bu giriş alanına enjekte edilir; DOM’un başka yerinde <em>gösterilmez</em>.</div>
+    </section>
+
+    <section id="filters" class="filters" aria-label="Filtreler">
+      <label>Market
+        <select id="fltMarket" title="Bir market seç; boş veya Tümü = tüm marketler analizde">
+          <option value="All" selected>Tümü</option>
+          <option value="MS" data-js="macsonucu.js">Maç Sonucu (1X2)</option>
+          <option value="DC" data-js="ciftesans.js">Çifte Şans</option>
+          <option value="IYMS" data-js="IlkYariMacSonucu.js">İlk Yarı / Maç Sonucu</option>
+          <option value="IY" data-js="birinciyarigol.js,IlkYari_Mac_Skoru.js">İlk Yarı Sonucu / Gol</option>
+          <option value="IYOU" data-js="birinciyarigol.js">İlk Yarı Üst/Alt</option>
+          <option value="IYCS" data-js="IlkYari_Mac_Skoru.js">İlk Yarı Skoru</option>
+          <option value="2Y" data-js="ikinciyarisonucu.js">İkinci Yarı Sonucu</option>
+          <option value="KG" data-js="karsilikligol.js">Karşılıklı Gol</option>
+          <option value="OU" data-js="ou.js">Üst/Alt (O/U)</option>
+          <option value="TT" data-js="tt.js">Takım Golü (Team Total)</option>
+          <option value="TG" data-js="toplamgol.js">Toplam Gol</option>
+          <option value="HND" data-js="handikap.js">Handikap (AH)</option>
+          <option value="CS" data-js="ilkYari_Mac_Skoru.js">Doğru Skor</option>
+          <option value="GA" data-js="encokgololacakyari.js">En Çok Gol Olacak Yarı</option>
+          <option value="MGK" data-js="Macingerikalaninikimkazanir.js">Maçın Geri Kalanını Kim Kazanır</option>
+          <option value="FG" data-js="OyuncuIlkGoluAtar.js">İlk Golü Atan</option>
+          <option value="PG" data-js="OyuncuGolAtar.js">Oyuncu Gol Atar</option>
+          <option value="EHG" data-js="EvDepGolYemedenKazanir.js">Gol Yemeden Kazanır (Ev/Dep)</option>
+          <option value="EHY" data-js="EvSahibiHerİkiYariyidaKazanir.js,DeplasmanHerikiYariyidaKazanir.js">Her İki Yarıyı da Kazanır</option>
+          <option value="EVG" data-js="evsahibigol.js">Ev Sahibi Gol</option>
+          <option value="DPG" data-js="deplasmangol.js">Deplasman Gol</option>
+          <option value="HKF" data-js="HangiTakimKacFarklaKazanir.js">Hangi Takım Kaç Farkla Kazanır</option>
+          <option value="CK" data-js="encokkorner.js,ToplamKornerAraligi.js,Ev_Sahibi_Korner_Alt_us.js,Deplasman_Korner_Alt_us.js">Korner Pazarları (Toplam/Aralık/Ev/Dep)</option>
+          <option value="KRA" data-js="birinciyarikorneraraligi.js">İlk Yarı Korner Aralığı</option>
+          <option value="KRT" data-js="">Toplam Kart</option>
+        </select>
+      </label>
+      <label>Minimum EV (%)
+        <input id="fltMinEV" type="number" step="0.1" min="0" placeholder="0" title="Analize dahil edilecek minimum beklenen değer (EV) eşiği. 0 veya boş = tüm pozitifler." />
+      </label>
+      <div class="inline"><label style="display:flex;align-items:center;gap:.5rem"><input id="fltPositive" type="checkbox" checked /> Sadece pozitif EV</label></div>
+    </section>
+    <script>
+      // UI: resizable / collapse behavior for src-input
+      (function(){
+        const ta = document.getElementById('src-input');
+        const handle = document.getElementById('src-resize');
+        const btnExpand = document.getElementById('src-expand');
+        const stats = document.getElementById('src-stats');
+        const storageKey = 'futbol.src.input.height';
+
+        // restore saved height
+        try{
+          const h = localStorage.getItem(storageKey);
+          if(h) ta.style.height = h;
+        }catch(e){/* ignore */}
+
+        // update stats
+        function updateStats(){
+          const lines = ta.value.split('\n').length;
+          const chars = ta.value.length;
+          stats.textContent = `${lines} satır • ${chars} karakter`;
+        }
+        ta.addEventListener('input', updateStats);
+        updateStats();
+
+        // collapse/expand toggle
+        btnExpand.addEventListener('click', ()=>{
+          const expanded = btnExpand.getAttribute('aria-expanded') === 'true';
+          if(expanded){
+            // collapse to small
+            ta.style.height = '6rem';
+            btnExpand.setAttribute('aria-expanded','false');
+            btnExpand.textContent = '⬇️ Genişlet';
+          } else {
+            // expand to saved or big
+            const h = localStorage.getItem(storageKey) || '36vh';
+            ta.style.height = h;
+            btnExpand.setAttribute('aria-expanded','true');
+            btnExpand.textContent = '⬆️ Daralt';
+          }
+        });
+
+        // draggable resize
+        let dragging = false;
+        let startY = 0;
+        let startH = 0;
+        handle.addEventListener('pointerdown', (e)=>{
+          dragging = true; startY = e.clientY; startH = ta.getBoundingClientRect().height; handle.setPointerCapture(e.pointerId);
+        });
+        window.addEventListener('pointermove', (e)=>{
+          if(!dragging) return;
+          const dy = e.clientY - startY;
+          let nh = Math.max(80, startH + dy); // min height 80px
+          ta.style.height = nh + 'px';
+        });
+        window.addEventListener('pointerup', (e)=>{
+          if(!dragging) return; dragging = false;
+          // persist
+          try{ localStorage.setItem(storageKey, ta.style.height);}catch(e){}
+        });
+
+        // keyboard: Ctrl+Enter to run analysis (if anax button exists)
+        window.addEventListener('keydown', (e)=>{
+          if(e.ctrlKey && e.key === 'Enter'){
+            const btn = document.getElementById('anax');
+            if(btn) btn.click();
+          }
+        });
+
+        // expose small helper globally for debugging
+        window.futbolUI = { updateStats };
+      })();
+    </script>
+
+    <section id="tabloStatus" class="status-bar" aria-label="Tablo Durumu">
+      <div class="status-group">🧮 Toplam: <strong id="statTotal">0</strong></div>
+      <div class="status-group">🔎 Filtreli: <strong id="statFiltered">0</strong></div>
+      <div class="status-group">📄 Sayfa: <strong id="statPage">1</strong></div>
+      <div class="status-group">⏱️ Güncellendi: <strong id="statTime">—</strong></div>
+    </section>
+
+    <section id="panel-analiz" aria-label="Analiz Paneli">
+      <table id="firsatlar" class="ux-table" role="table" aria-label="Fırsatlar Tablosu" data-role="opportunities">
+        <thead>
+          <tr>
+            <th scope="col" data-k="market" title="Bahis pazarı türü (örn. MS, OU, TT)">Market</th>
+            <th scope="col" data-k="pick" title="Seçtiğin taraf/opsiyon (örn. Ev Sahibi, 2.5 Üst)">Pick</th>
+            <th scope="col" data-k="odd" title="Kitapçı oranı (decimal)">Odd</th>
+            <th scope="col" data-k="p_raw" title="Ham model olasılığı (normalize edilmemiş)">P(raw)%</th>
+            <th scope="col" data-k="p_fair" title="Adil olasılık (vig/kum payı arındırılmış)">P(fair)%</th>
+            <th scope="col" data-k="ev" title="Beklenen değer (edge x stake). Lazer renkleri burada!">EV%</th>
+            <th scope="col" data-k="edge" title="Kitapçıya göre avantaj yüzdesi">Edge%</th>
+            <th scope="col" data-k="conf" title="Model güveni (düşük/orta/yüksek)">Conf</th>
+            <th scope="col" data-k="notes" title="Kısa notlar ve istisnalar">Notes</th>
+            <th scope="col" data-k="play" title="Lazer sinyali: EV/Edge/güven kombinasyonu — KESİNLİKLE OYNAMA → MÜKEMMEL FIRSAT">Oyna/Oynama</th>
+          </tr>
+        </thead>
+        <tbody id="resultsBody">
+          <tr><td>MS</td><td>Ev Sahibi</td><td>2.10</td><td>48.0%</td><td>45.5%</td><td><span class="chip ev-mid">+2.5%</span></td><td>+3.1%</td><td>Med</td><td>Form WDL</td><td><span class="play-chip play-yes" title="EV 2–5%: OYNA">✔ OYNA</span></td></tr>
+          <tr><td>OU</td><td>2.5 Üst</td><td>1.95</td><td>54.0%</td><td>52.0%</td><td><span class="chip ev-hi">+8.0%</span></td><td>+6.2%</td><td>High</td><td>Tempo ↑</td><td><span class="play-chip play-strong" title="EV 5–10%: GÜÇLÜ OYNA">✔✔ GÜÇLÜ OYNA</span></td></tr>
+          <tr><td>HND</td><td>Ev -0.25</td><td>1.82</td><td>56.5%</td><td>55.0%</td><td><span class="chip ev-low">+1.2%</span></td><td>+1.9%</td><td>Med</td><td>İnce edge</td><td><span class="play-chip play-neutral" title="EV 0–2%: NÖTR">😐 NÖTR</span></td></tr>
+          <tr><td>KG</td><td>Evet</td><td>1.88</td><td>54.5%</td><td>53.5%</td><td><span class="chip ev-mid">+2.0%</span></td><td>+2.5%</td><td>Med</td><td>Defans açık</td><td><span class="play-chip play-yes" title="EV 2–5%: OYNA">✔ OYNA</span></td></tr>
+          <tr><td>TT</td><td>Ev 1.5 Üst</td><td>2.35</td><td>44.0%</td><td>42.0%</td><td><span class="chip ev-neg">-1.5%</span></td><td>-2.0%</td><td>Low</td><td>Kaçın</td><td><span class="play-chip play-avoid" title="EV -1–0%: TAVSİYE ETMEM">✖✖ TAVSİYE ETMEM</span></td></tr>
+          <tr><td>MS</td><td>Deplasman</td><td>3.30</td><td>31.0%</td><td>30.0%</td><td><span class="chip ev-neg">-3.0%</span></td><td>-2.2%</td><td>Low</td><td>Eksikler</td><td><span class="play-chip play-stop" title="EV < 0, risk yüksek: KESİNLİKLE OYNAMA">✖✖✖ KESİNLİKLE OYNAMA</span></td></tr>
+          <tr><td>OU</td><td>3.5 Alt</td><td>1.55</td><td>68.0%</td><td>66.0%</td><td><span class="chip ev-mid">+3.0%</span></td><td>+2.1%</td><td>Med</td><td>Tempo ↓</td><td><span class="play-chip play-yes" title="EV 2–5%: OYNA">✔ OYNA</span></td></tr>
+          <tr><td>HND</td><td>Ev -1.0</td><td>2.90</td><td>37.0%</td><td>36.0%</td><td><span class="chip ev-mid">+4.0%</span></td><td>+3.4%</td><td>High</td><td>Handikap değeri</td><td><span class="play-chip play-yes" title="EV 2–5%: OYNA">✔ OYNA</span></td></tr>
+          <tr><td>KG</td><td>Hayır</td><td>2.25</td><td>43.0%</td><td>45.0%</td><td><span class="chip ev-hi">+7.5%</span></td><td>+5.0%</td><td>High</td><td>Kaleci formu</td><td><span class="play-chip play-strong" title="EV 5–10%: GÜÇLÜ OYNA">✔✔ GÜÇLÜ OYNA</span></td></tr>
+          <tr><td>TT</td><td>Dep 0.5 Üst</td><td>1.65</td><td>64.0%</td><td>63.0%</td><td><span class="chip ev-low">+1.0%</span></td><td>+0.8%</td><td>Med</td><td>XG düşük</td><td><span class="play-chip play-neutral" title="EV 0–2%: NÖTR">😐 NÖTR</span></td></tr>
+          <tr><td>CS</td><td>2-1</td><td>9.50</td><td>12.5%</td><td>11.5%</td><td><span class="chip ev-mid">+3.5%</span></td><td>+2.7%</td><td>Low</td><td>Nispeten riskli</td><td><span class="play-chip play-yes" title="EV 2–5%: OYNA">✔ OYNA</span></td></tr>
+          <tr><td>EVG</td><td>Ev Gol Yermez</td><td>2.80</td><td>38.0%</td><td>36.0%</td><td><span class="chip ev-hi">+10.0%</span></td><td>+8.0%</td><td>High</td><td>Defans sağlam</td><td><span class="play-chip play-ultra" title="EV 10–15%: ÇOK GÜÇLÜ OYNA">✔✔✔ ÇOK GÜÇLÜ OYNA</span></td></tr>
+          <tr><td>FG</td><td>9 Numaralı Oyuncu</td><td>5.00</td><td>22.0%</td><td>20.5%</td><td><span class="chip ev-mid">+4.5%</span></td><td>+3.0%</td><td>Med</td><td>Penaltıcı</td><td><span class="play-chip play-yes" title="EV 2–5%: OYNA">✔ OYNA</span></td></tr>
+          <tr><td>OU</td><td>1.5 Üst</td><td>1.30</td><td>78.0%</td><td>77.0%</td><td><span class="chip ev-low">+1.1%</span></td><td>+0.9%</td><td>High</td><td>Düşük getiri</td><td><span class="play-chip play-neutral" title="EV 0–2%: NÖTR">😐 NÖTR</span></td></tr>
+          <tr><td>OU</td><td>2.0 Üst</td><td>2.10</td><td>50.0%</td><td>47.5%</td><td><span class="chip ev-hi">+12.0%</span></td><td>+9.0%</td><td>High</td><td>Tempo & XG ↑</td><td><span class="play-chip play-perfect" title=">=15% EV: MÜKEMMEL FIRSAT">⭐ MÜKEMMEL FIRSAT ✔✔✔</span></td></tr>
+          <tr><td>HND</td><td>Dep +1.5</td><td>1.50</td><td>70.0%</td><td>68.0%</td><td><span class="chip ev-mid">+3.0%</span></td><td>+2.2%</td><td>Med</td><td>Form dalgalı</td><td><span class="play-chip play-yes" title="EV 2–5%: OYNA">✔ OYNA</span></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <textarea id="inx" class="sr" aria-hidden="true"></textarea>
+  <button id="analyze-btn" class="sr" type="button" aria-hidden="true"></button>
+  <div id="tabx" class="sr" aria-hidden="true"></div>
+  <div id="filx" class="sr" aria-hidden="true"></div>
+
+  <script>
+    (function(){
+      // Elements
+      const ta = document.getElementById('src-input');
+      const stats = document.getElementById('src-stats');
+      const expandBtn = document.getElementById('src-expand');
+      const maxBtn = document.getElementById('src-max');
+      const resizer = document.getElementById('src-resize');
+      const hiddenInx = document.getElementById('inx');
+      const analyzeVisible = document.getElementById('anax');
+      const analyzeAlias = document.getElementById('analyze-btn');
+
+      // Helpers
+      function setUpdated(){ const t=new Date(); const p=n=>String(n).padStart(2,'0'); const iso=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())} ${p(t.getHours())}:${p(t.getMinutes())}:${p(t.getSeconds())}`; const el=document.getElementById('statTime'); if(el) el.textContent=iso; }
+      function updateStats(){ if(!ta || !stats) return; const txt=ta.value||''; const lines=txt.length? txt.split(/\r?\n/).length:0; const chars=txt.length; stats.textContent=`${lines} satır • ${chars} karakter`; if(hiddenInx) hiddenInx.value=txt; }
+      function autogrow(maxFraction=0.85){ if(!ta) return; ta.style.height='auto'; const desired = Math.min(ta.scrollHeight, window.innerHeight * 0.6); ta.style.height = desired + 'px'; }
+
+      // Persist size in localStorage (keyed by path to follow CELEBI conventions)
+      const storageKey = 'celebı-inx-size';
+      function applySavedSize(){ try{ const s = localStorage.getItem(storageKey); if(!s) return; const obj = JSON.parse(s); if(obj.h) ta.style.height = obj.h; if(obj.w) ta.style.width = obj.w; }catch(e){}
+      }
+      function saveSize(){ try{ localStorage.setItem(storageKey, JSON.stringify({h: ta.style.height, w: ta.style.width})); }catch(e){}
+      }
+
+      // Expand / collapse
+      let expanded = true;
+      if(expandBtn){ expandBtn.addEventListener('click', ()=>{ expanded = !expanded; expandBtn.setAttribute('aria-expanded', String(expanded)); if(expanded){ ta.style.minHeight='120px'; autogrow(); expandBtn.textContent='⬆️ Daralt'; } else { ta.style.minHeight='48px'; ta.style.height='48px'; expandBtn.textContent='⬇️ Genişlet'; saveSize(); } }); }
+
+      // Fullscreen toggle
+      let maximized = false;
+      if(maxBtn){ maxBtn.addEventListener('click', ()=>{
+        maximized = !maximized;
+        if(maximized){ // enter pseudo-fullscreen for textarea
+          ta.dataset.prevHeight = ta.style.height || ''; ta.dataset.prevWidth = ta.style.width || ''; ta.style.position = 'fixed'; ta.style.left='8px'; ta.style.right='8px'; ta.style.top='64px'; ta.style.bottom='8px'; ta.style.width='calc(100% - 16px)'; ta.style.height='calc(100% - 96px)'; maxBtn.textContent='⤡ Geri Al'; maxBtn.classList.add('primary');
+        } else { ta.style.position=''; ta.style.left=''; ta.style.right=''; ta.style.top=''; ta.style.bottom=''; ta.style.width = ta.dataset.prevWidth || ''; ta.style.height = ta.dataset.prevHeight || ''; maxBtn.textContent='⤢ Tam Ekran'; maxBtn.classList.remove('primary'); saveSize(); }
+      }); }
+
+      // Resizer (pointer events) - vertical resizing
+      if(resizer && ta){
+        let pointerId = null;
+        let startY = 0;
+        let startH = 0;
+        resizer.addEventListener('pointerdown', (ev)=>{ resizer.setPointerCapture(ev.pointerId); pointerId = ev.pointerId; startY = ev.clientY; startH = ta.getBoundingClientRect().height; document.body.style.userSelect='none'; });
+        resizer.addEventListener('pointermove', (ev)=>{ if(pointerId !== ev.pointerId) return; const dy = ev.clientY - startY; const newH = Math.max(48, Math.min(window.innerHeight*0.9, startH + dy)); ta.style.height = newH + 'px'; });
+        const endDrag = (ev)=>{ if(pointerId===null) return; try{ resizer.releasePointerCapture(pointerId);}catch(e){} pointerId=null; document.body.style.userSelect=''; saveSize(); };
+        resizer.addEventListener('pointerup', endDrag); resizer.addEventListener('pointercancel', endDrag); window.addEventListener('resize', ()=>{ if(!maximized) autogrow(); });
+      }
+
+      // Events
+      if(ta){ ['input','change'].forEach(evt=> ta.addEventListener(evt, ()=>{ autogrow(); updateStats(); setUpdated(); saveSize(); })); }
+      if(document.getElementById('btnClear')){ document.getElementById('btnClear').addEventListener('click', ()=>{ if(!ta) return; ta.value=''; autogrow(); updateStats(); setUpdated(); saveSize(); }); }
+
+      // Keyboard shortcuts
+      document.addEventListener('keydown', (e)=>{ if(e.altKey && (e.key==='a'||e.key==='A')){ e.preventDefault(); analyzeVisible?.click(); } if(e.altKey && (e.key==='e'||e.key==='E')){ e.preventDefault(); document.getElementById('btnExport')?.click(); } });
+
+      // Analyze alias wiring
+      if(analyzeVisible && analyzeAlias){ analyzeVisible.addEventListener('click', ()=> analyzeAlias.click()); analyzeAlias.addEventListener('click', ()=> analyzeVisible.click()); }
+
+      // Init on load
+      window.addEventListener('load', ()=>{ applySavedSize(); autogrow(); updateStats(); setUpdated(); });
+
+    })();
+  </script>
+  <script src="js/bahis-loader.js"></script>
+</body>
+</html>

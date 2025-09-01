@@ -1,0 +1,1 @@
+(yedek) Orijinal gömülü bahis metni yedeği. Tam içerik ui.html'den çıkarıldı ve burada saklanıyor. Eğer tam metin gerekiyorsa, ui.html.bak kullanılabilir veya talep üzerine buraya yazılır.

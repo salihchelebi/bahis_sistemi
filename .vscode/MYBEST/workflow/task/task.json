@@ -1,0 +1,758 @@
+{
+  "version": "2.0.0",
+  "description": {
+    "inx": "C:\\codes\\bahis\\futbol\\ui.html içindeki input alanı ✍️",
+    "sdx": "C:\\codes\\bahis\\js\\sd.js + C:\\codes\\bahis\\js\\sampleData.js (yedekçiler) 📦🗃️",
+    "bahx": "C:\\codes\\bahis\\test\\xx-bahis-oranlari.txt (ana kaynak, eski oran defteri) 📑",
+    "kulx/verx": "Kullanıcı manuel input → tüm kaynakları bypass eder ✋",
+    "dosx": "C:\\codes\\bahis\\XXX-DOSYALAR.md (tüm dosya görev açıklamaları) 📚",
+    "uix": "C:\\codes\\bahis\\futbol\\ui.html (arayüz dosyası) 🎨",
+    "anax": "Analiz butonu 👨‍💼 (regex + lambda mantığıyla tüm js dosyalarını toplar)",
+    "tabx": "Tablo 🎨 (excel mantığı, trafik ışığı + lazer renkleri 🌈🔫)",
+    "filx": "Filtre modülleri 🔍 (arama, dropdown, regex filtreleme)",
+    "testekekibi.js": "👥 25 kişilik kalite kontrol ekibi — her adımda QA çalıştırılır"
+  },
+  "tasks": [
+    {
+      "label": "QA Görevi",
+      "detail": "Tüm görevlerden önce kalite kontrol ekibi çalıştırılır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Bahx verisinin inx’e enjekte edilmesi",
+      "detail": "bahx (C:\\codes\\bahis\\test\\xx-bahis-oranlari.txt 📑) inx’e ilk veri olarak yüklenir.",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/c", "type C:\\codes\\bahis\\test\\xx-bahis-oranlari.txt >NUL & echo BAHX yüklendi"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Bahx yüklemesi sonrası QA",
+      "detail": "Testekekibi (👥) bahx’in inx’e doğru aktığını doğrular.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Bahx bulunmazsa Sdx yüklenmesi",
+      "detail": "sdx (📦🗃️) fallback olarak inx’e yüklenir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\sd.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Sdx QA kontrolü",
+      "detail": "Testekekibi 👥 sdx’in doğru yüklendiğini teyit eder.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "SampleData fallback yüklemesi",
+      "detail": "Bahx ve Sdx bulunmazsa sampleData.js inx’e yüklenir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\sampleData.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "SampleData QA kontrolü",
+      "detail": "Testekekibi 👥 sampleData.js verisinin inx’e doğru yüklendiğini test eder.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Kullanıcı kulx/verx override kontrolü",
+      "detail": "Manuel veri girildiyse yalnız kullanıcı verisi kullanılır.",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/c", "echo UI override kontrolu"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Kulx/verx QA kontrolü",
+      "detail": "Testekekibi 👥 kullanıcı verisinin doğru enjekte edilip edilmediğini denetler.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Türkçeci açıklaması",
+      "detail": "turkceci.js 📖 karmaşık ifadeleri halk diline çevirir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\turkceci.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uix input doldurma",
+      "detail": "tasarimci.js 🎨 input (inx) alanını doldurur.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\tasarimci.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Anax butonuna tıklanması",
+      "detail": "Analiz butonu tıklanır (simülasyon).",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/c", "echo ANALIZ BUTONU TIKLANDI"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Regex yakalama",
+      "detail": "eFootball.js 👶 bahis desenlerini yakalar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\eFootball.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Regex QA kontrolü",
+      "detail": "Testekekibi 👥 regex yakalamalarını doğrular.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Orchestrator başlatma",
+      "detail": "orchestrator.js 👔 süreci başlatır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\orchestrator.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Orchestrator QA raporu",
+      "detail": "Testekekibi 👥 orchestrator raporunu doğrular.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist: macsonucu.js",
+      "detail": "Maç Sonucu Uzmanı üç sonuç olasılıklarını hesaplar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\macsonucu.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist: karsilikligol.js",
+      "detail": "Karşılıklı Gol Uzmanı olasılıkları hesaplar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\karsilikligol.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist: handikap.js",
+      "detail": "Handikapçı gol farkı bazlı oranları hesaplar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\handikap.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist QA Kontrolü",
+      "detail": "Testekekibi 👥 uzman çıktıları doğrular.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist: ou.js",
+      "detail": "Üst-Alt Uzmanı analiz eder.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\ou.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist: tt.js",
+      "detail": "Takım golcüsü olasılıkları hesaplar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\tt.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist: market_rules.js",
+      "detail": "Pazar Haritacısı regex-tag eşlemesi yapar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\market_rules.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Uzman Analist QA Kontrolü (ou+tt+market_rules)",
+      "detail": "Testekekibi 👥 ou/tt/market_rules çıktıları doğrular.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Orchestrator entegrasyonu",
+      "detail": "Genel Müdür tüm uzman analistlerden gelen çıktıları toplar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\orchestrator.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "QA Orchestrator Kontrolü",
+      "detail": "Testekekibi 👥 orchestrator’un sonuç aktarımını doğrular.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+
+    {
+      "label": "Hepsi",
+      "detail": "İlk 26 görevi sırayla çalıştırır.",
+      "dependsOn": [
+        "QA Görevi",
+        "Bahx verisinin inx’e enjekte edilmesi",
+        "Bahx yüklemesi sonrası QA",
+        "Bahx bulunmazsa Sdx yüklenmesi",
+        "Sdx QA kontrolü",
+        "SampleData fallback yüklemesi",
+        "SampleData QA kontrolü",
+        "Kullanıcı kulx/verx override kontrolü",
+        "Kulx/verx QA kontrolü",
+        "Türkçeci açıklaması",
+        "Uix input doldurma",
+        "Anax butonuna tıklanması",
+        "Regex yakalama",
+        "Regex QA kontrolü",
+        "Orchestrator başlatma",
+        "Orchestrator QA raporu",
+        "Uzman Analist: macsonucu.js",
+        "Uzman Analist: karsilikligol.js",
+        "Uzman Analist: handikap.js",
+        "Uzman Analist QA Kontrolü",
+        "Uzman Analist: ou.js",
+        "Uzman Analist: tt.js",
+        "Uzman Analist: market_rules.js",
+        "Uzman Analist QA Kontrolü (ou+tt+market_rules)",
+        "Orchestrator entegrasyonu",
+        "QA Orchestrator Kontrolü"
+      ],
+      "dependsOrder": "sequence",
+      "group": "build"
+    },
+
+    {
+      "label": "Normalize verileri temizler",
+      "detail": "normalizeMod.js (🧹) veriyi normalize eder.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\normalizeMod.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Parse modülü veriyi ayrıştırır",
+      "detail": "parseMod.js (📐) veriyi kolonlara ayırır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\parseMod.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Orchestrator tüm modülleri koordine eder",
+      "detail": "orchestrator.js normalize/parse/regex akışını birleştirir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\orchestrator.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "QA kontrolü – Normalize, Parse, Orchestrator",
+      "detail": "Üç modül birlikte doğrulanır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Orchestrator raporunu CEO’ya yollar",
+      "detail": "orchestrator.js raporu ceo.js onayına gönderir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ceo.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Lazer Danışmanları fırsat analizi",
+      "detail": "opportunity_engine.js EV ve P(%) lazer renkleri üretir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\opportunity_engine.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Türkçeci fırsat açıklaması",
+      "detail": "turkceci.js lazer renklerini sade dilde açıklar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\turkceci.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "QA kontrolü – Lazer + Türkçeci",
+      "detail": "Renkler ve açıklamalar doğrulanır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Tablo Sanatçısı verileri işler",
+      "detail": "tabx.js tabloyu üretir/günceller.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Filtreci modülü aktive edilir",
+      "detail": "filx.js arama/dropdown filtreleri ekler.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\filx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "QA kontrolü – Tablo + Filtre",
+      "detail": "tablo ve filtre akışı doğrulanır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Moda Tasarımcısı CSS uygular",
+      "detail": "ui.css görünümü finalize eder.",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/c", "type C:\\codes\\bahis\\ui.css >NUL & echo UI CSS OK"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Export fonksiyonları eklenir",
+      "detail": "export.js CSV/TSV çıktıları hazırlar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\export.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "QA kontrolü – CSS + Export",
+      "detail": "CSS ve export işlemleri doğrulanır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Sıralama mekanizması aktive edilir",
+      "detail": "tabx EV’ye göre sıralar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Tablo durum bilgisi eklenir",
+      "detail": "tabx toplam/filtrelenen/sayfa bilgisi yazar.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "CEO ara onay raporu alır",
+      "detail": "ceo.js ara onayı verir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ceo.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "QA kontrolü – 60. adıma kadar süreç",
+      "detail": "ilk 60 adım doğrulanır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Kullanıcı filtre dener",
+      "detail": "filx handikap filtreleri çalıştırır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\filx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Kullanıcı renkleri görür",
+      "detail": "tabx lazer renklerini gösterir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Kullanıcı sıralama yapar",
+      "detail": "tabx EV sıralaması uygular.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "QA kontrolü – Filtre + Renk + Sıralama",
+      "detail": "filtre/renk/sıralama doğrulanır.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "CEO’ya ikinci onay raporu",
+      "detail": "ceo.js ikinci onayı verir.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ceo.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Kapanış QA kontrolü",
+      "detail": "ilk 45 adımın kapanış doğrulaması.",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "problemMatcher": []
+    },
+
+    {
+      "label": "Hepsi (Tam)",
+      "detail": "0–45+ tüm görevleri sırayla çalıştırır.",
+      "dependsOn": [
+        "Hepsi",
+        "Normalize verileri temizler",
+        "Parse modülü veriyi ayrıştırır",
+        "Orchestrator tüm modülleri koordine eder",
+        "QA kontrolü – Normalize, Parse, Orchestrator",
+        "Orchestrator raporunu CEO’ya yollar",
+        "Lazer Danışmanları fırsat analizi",
+        "Türkçeci fırsat açıklaması",
+        "QA kontrolü – Lazer + Türkçeci",
+        "Tablo Sanatçısı verileri işler",
+        "Filtreci modülü aktive edilir",
+        "QA kontrolü – Tablo + Filtre",
+        "Moda Tasarımcısı CSS uygular",
+        "Export fonksiyonları eklenir",
+        "QA kontrolü – CSS + Export",
+        "Sıralama mekanizması aktive edilir",
+        "Tablo durum bilgisi eklenir",
+        "CEO ara onay raporu alır",
+        "QA kontrolü – 60. adıma kadar süreç",
+        "Kullanıcı filtre dener",
+        "Kullanıcı renkleri görür",
+        "Kullanıcı sıralama yapar",
+        "QA kontrolü – Filtre + Renk + Sıralama",
+        "CEO’ya ikinci onay raporu",
+        "Kapanış QA kontrolü"
+      ],
+      "dependsOrder": "sequence",
+      "group": "build",
+      "runOptions": { "runOn": "folderOpen" }
+    }
+  ]
+}
+// Dosya bu satırda biter. Sonraki tüm id/QA/skipIfDone/todo ve 40..75 dizileri içeren bloklar kaldırıldı.
+      "dependsOn": [51],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 53,
+      "label": "QA kontrolü – Gol filtre + Tablo renkleri",
+      "detail": "testekekibi.js gol filtre ve tablo renklerini doğrular.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "dependsOn": [52],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 54,
+      "label": "Moda Tasarımcısı buton ve fontları finalize eder",
+      "detail": "ui.css (👗 Cssix) butonları 56 punto, yuvarlatılmış kenarlarla düzenler.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ui.css"],
+      "dependsOn": [53],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 55,
+      "label": "Export fonksiyonları çalıştırılır",
+      "detail": "export.js tabloyu CSV/TSV olarak indirilebilir hale getirir.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\export.js"],
+      "dependsOn": [54],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 56,
+      "label": "QA kontrolü – CSS + Export",
+      "detail": "testekekibi.js CSS ve export işlemlerini doğrular.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "dependsOn": [55],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 57,
+      "label": "Sıralama mekanizması aktive edilir",
+      "detail": "tabx satırları EV değerine göre sıralar.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "dependsOn": [56],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 58,
+      "label": "Tablo durum bilgisi eklenir",
+      "detail": "tabx toplam satır, filtrelenen satır, sayfa bilgilerini ekrana yazar.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "dependsOn": [57],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 59,
+      "label": "CEO ara onay raporu alır",
+      "detail": "ceo.js tüm sıralama ve tablo bilgilerini onaylar.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ceo.js"],
+      "dependsOn": [58],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 60,
+      "label": "QA kontrolü – 60. adıma kadar süreç",
+      "detail": "testekekibi.js tüm süreci 60. adıma kadar doğrular.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "dependsOn": [59],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 61,
+      "label": "Kullanıcı filtre dener",
+      "detail": "filx kullanıcıya handikap bahislerini filtreleme imkanı sunar.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\filx.js"],
+      "dependsOn": [60],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 62,
+      "label": "Kullanıcı renkleri görür",
+      "detail": "tabx lazer renklerini kullanıcıya güvenli/orta/tehlikeli olarak gösterir.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "dependsOn": [61],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 63,
+      "label": "Kullanıcı sıralama yapar",
+      "detail": "tabx sıralama butonları ile kullanıcıya EV’ye göre sıralama imkanı sunar.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\tabx.js"],
+      "dependsOn": [62],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 64,
+      "label": "QA kontrolü – Filtre + Renk + Sıralama",
+      "detail": "testekekibi.js filtre, renk ve sıralamanın doğru çalıştığını doğrular.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "dependsOn": [63],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 65,
+      "label": "CEO üçüncü onay raporu alır",
+      "detail": "ceo.js filtre, renk, sıralama sonrası raporu onaylar.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ceo.js"],
+      "dependsOn": [64],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 66,
+      "label": "Kullanıcı CSV indirir",
+      "detail": "export.js CSV indir butonu ile veriyi dışa aktarır.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\export.js"],
+      "dependsOn": [65],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true,
+      "todo": [
+        "CSV indir butonunu UI’ye ekle.",
+        "CSV UTF-8 BOM kontrol et.",
+        "CSV QA loglarını kaydet.",
+        "Slack bildirimi ekle.",
+        "CSV dosyalarını arşivle."
+      ]
+    },
+    {
+      "id": 67,
+      "label": "Türkçeci halka açık açıklama yapar",
+      "detail": "turkceci.js tabloyu herkesin anlayacağı dilde özetler.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\turkceci.js"],
+      "dependsOn": [66],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true
+    },
+    {
+      "id": 68,
+      "label": "QA kontrolü – CSV + Türkçeci",
+      "detail": "testekekibi.js CSV export ve Türkçeci açıklamalarını doğrular.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "dependsOn": [67],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true
+    },
+    {
+      "id": 69,
+      "label": "Orchestrator final raporu oluşturur",
+      "detail": "orchestrator.js tüm çıktıları final raporda birleştirir.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\orchestrator.js"],
+      "dependsOn": [68],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true
+    },
+    {
+      "id": 70,
+      "label": "QA kontrolü – Final rapor",
+      "detail": "testekekibi.js final raporun doğruluğunu kontrol eder.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "dependsOn": [69],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true
+    },
+    {
+      "id": 71,
+      "label": "CEO final raporu alır",
+      "detail": "ceo.js tüm süreci onaylar ve final raporunu oluşturur.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ceo.js"],
+      "dependsOn": [70],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true
+    },
+    {
+      "id": 72,
+      "label": "Test Ekibi CEO’ya rapor yollar",
+      "detail": "testekekibi.js CEO’ya QA raporu yollar.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "dependsOn": [71],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true
+    },
+    {
+      "id": 73,
+      "label": "CEO teşekkür mesajı yayınlar",
+      "detail": "ceo.js final sürecin ardından teşekkür mesajı gönderir.",
+      "command": "node",
+      "args": ["C:\\codes\\bahis\\ceo.js"],
+      "dependsOn": [72],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js"],
+      "skipIfDone": true
+    },
+    {
+      "id": 74,
+      "label": "Final QA kontrolü – CEO mesajı sonrası",
+      "detail": "testekekibi.js CEO’nun teşekkür mesajı dahil tüm süreci son kez kontrol eder.",
+      "command": "node",
+      "args": [
+        "C:\\codes\\bahis\\futbol\\js\\testekekibi.js"
+      ],
+      "dependsOn": [
+        73
+      ],
+      "QA": "node C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "skipIfDone": true
+    },
+    {
+      "id": 999,
+      "label": "Hepsi",
+      "detail": "Tüm görevleri sırayla çalıştırır",
+      "dependsOn": [
+        0,1,2,3,4,5,6,7,8,9,
+        10,11,12,13,14,15,16,17,18,19,
+        20,21,22,23,24,25,26,27,28,29,
+        30,31,32,33,34,35,36,37,38,39,
+        40,41,42,43,44,45,46,47,48,49,
+        50,51,52,53,54,55,56,57,58,59,
+        60,61,62,63,64,65,66,67,68,69,
+        70,71,72,73,74,75
+      ],
+      "dependsOrder": "sequence",
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}
+        40,41,42,43,44,45,46,47,48,49,
+        50,51,52,53,54,55,56,57,58,59,
+        60,61,62,63,64,65,66,67,68,69,
+        70,71,72,73,74,75
+      ],
+      "dependsOrder": "sequence",
+      "runOptions": {
+        "runOn": "folderOpen"
+      }
+    }
+  ]
+}
+

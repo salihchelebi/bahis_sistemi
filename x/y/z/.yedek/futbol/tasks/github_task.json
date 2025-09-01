@@ -1,0 +1,36 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: github_task.json
+// Konum: C:\codes\bahis\futbol\tasks\github_task.json
+{
+  "id": "task7",
+  "name": "GitHub Proje Yönetimi — VS Code + Branch Planı",
+  "description": "Acemiler için GitHub repo, branch ve klasör yönetimi. Milyon satır kod desteği. 5 detaylı madde.",
+  "tasks": [
+    {
+      "id": "T1",
+      "name": "Ana Repo ve Master Branch Oluşturma",
+      "instructions": "Öncelikle GitHub üzerinde tek bir ana repo açılır (örnek isim: bahis-sistemi). VS Code içinden bu repo clonelanır ve ana çalışma alanı açılır. Repo açıldığında varsayılan branch genellikle main veya master olur. Bu branch ana hatlarıyla çalışan stabil kodların tutulduğu yerdir. Hiçbir zaman direkt master üzerine kod yazılmaz, çünkü bu kod her zaman test edilmiş ve sağlam olmalıdır. Kod eklemek istediğinde yeni bir branch açarak orada denemeler yaparsın. Ana repo klasörünün içinde src, docs, test gibi klasörler oluşturabilirsin."
+    },
+    {
+      "id": "T2",
+      "name": "Feature Branch Kullanımı",
+      "instructions": "Yeni bir özellik eklemek istediğinde veya hata düzeltmek gerektiğinde master’dan ayrılan bir feature branch açılır (örneğin: feature-parse-mod veya fix-ui-bug). Bu branch üzerinde rahatlıkla milyon satır kod yazabilirsin. VS Code bunu otomatik olarak gösterecektir. Feature branch kullanmanın avantajı, yaptığın değişiklikleri ayrı bir yerde izole etmen ve ana kodu bozmaman. İşin bitince bu branch GitHub’a push edilir. Kod gözden geçirildikten sonra master ile merge edilir."
+    },
+    {
+      "id": "T3",
+      "name": "Pull Request ve Merge Mantığı",
+      "instructions": "Feature branch tamamlandığında GitHub üzerinde pull request (PR) açılır. PR sayesinde yaptığın değişiklikler incelenebilir, yorum yapılabilir ve hata varsa uyarı gelir. Merge işlemi sadece onaylı PR’ler için yapılır. Merge sırasında master ile branch birleşir ve stabil kod korunur. Eğer birden fazla kişi çalışıyorsa PR olmazsa olmazdır, çünkü herkesin yaptığı değişiklikler kontrol altına alınır. VS Code içinde de PR’leri yönetebileceğin eklentiler bulunur ve bu iş oldukça kolaylaşır."
+    },
+    {
+      "id": "T4",
+      "name": "Klasör Yapısının Standartlaştırılması",
+      "instructions": "Repo içinde kodların karışmaması için düzenli klasör yapısı kurmak çok önemlidir. Örneğin: src klasöründe tüm JavaScript/HTML kodları, docs klasöründe belgeler, tests klasöründe test scriptleri tutulur. Eğer büyük sistemse backend, frontend diye ayrı klasörler olabilir. Milyon satır kod olduğunda dahi düzen korunur. VS Code içinden bu klasör yapısı kolayca gezilebilir. Ayrıca package.json gibi proje yönetim dosyaları en üst seviyede olmalı. Bu düzen branch yapısı ile birleştiğinde kaos engellenir."
+    },
+    {
+      "id": "T5",
+      "name": "Cross-Branch Çalışmalar ve Conflict Çözme",
+      "instructions": "Bazen iki farklı branch aynı satırda değişiklik yapar. Buna conflict denir. Conflict çözümü için VS Code sana satır satır gösterir: HEAD (senin kodun) ve incoming change (diğer branch kodu). Burada doğru olanı seçip kaydedersin. Merge tamamlanınca branch kapanır ve master güncellenir. Cross-branch çalışmalarda bu durum sıkça yaşanır ama korkma, tamamen doğal bir süreçtir. Önemli olan branchleri sık sık master ile senkronize etmek ve değişiklikleri düzenli PR ile birleştirmektir."
+    }
+  ]
+}

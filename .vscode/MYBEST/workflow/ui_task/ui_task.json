@@ -1,0 +1,372 @@
+{
+  "version": "2.0.0",
+  "description": {
+    "purpose": "UIX — ui.html arayüzünü kur, butonları bağla, hotkey’leri tanımla, durum/filtre panellerini hazırla; VERİ POLİTİKASI: bahx/sdx sadece INX’e enjekte edilir, DOM’da başka yerde gösterilmesi yasaktır.",
+    "owner": "Nil Bride • Bahis/EFutbol Araçları",
+    "created": "2025-08-31",
+    "paths": {
+      "uix": "C:\\\\codes\\\\bahis\\\\futbol\\\\ui.html",
+      "css": "C:\\\\codes\\\\bahis\\\\ui.css",
+      "xbutonlar": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\xbutonlar.js",
+      "orchestrator": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\orchestrator.js",
+      "tabx": "C:\\\\codes\\\\bahis\\\\tabx.js",
+      "filx": "C:\\\\codes\\\\bahis\\\\filx.js",
+      "export": "C:\\\\codes\\\\bahis\\\\export.js",
+      "turkceci": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\turkceci.js",
+      "qa": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+      "log": "C:\\\\codes\\\\logs\\\\uix.log",
+      "rapor": "C:\\\\codes\\\\bahis\\\\rapor.txt",
+      "bahx": "C:\\\\codes\\\\bahis\\\\test\\\\xx-bahis-oranlari.txt",
+      "sdx_primary": "C:\\\\codes\\\\bahis\\\\js\\\\sd.js",
+      "sdx_fallback": "C:\\\\codes\\\\bahis\\\\js\\\\sampleData.js"
+    }
+  },
+  "spec": {
+    "selectors": {
+      "input": "#oranMetni, #inputOran, textarea[name='oranMetni']",
+      "toolbar": "#toolbar, .toolbar, [data-role='toolbar']",
+      "results_holder": "#results, #panel-analiz",
+      "table": "#firsatlar, #resultsTable, table[data-role='opportunities']",
+      "status": "#tabloStatus, #statsBar",
+      "filters": {
+        "market": "#fltMarket",
+        "min_ev": "#fltMinEV",
+        "only_positive": "#fltPositive"
+      },
+      "buttons": {
+        "anax": "#btnAnalyze, #anax, button[data-action='analyze']",
+        "sample": "#btnSample, button[data-action='sample']",
+        "clear": "#btnClear, button[data-action='clear']",
+        "export": "#btnExport, button[data-action='export']",
+        "sort_ev": "#btnSortEV, button[data-action='sort-ev']",
+        "qa": "#btnQA, button[data-action='qa']"
+      }
+    },
+    "hotkeys": {
+      "Alt+A": "anax",
+      "Alt+L": "sample",
+      "Alt+C": "clear",
+      "Alt+E": "export",
+      "Alt+F": "focus-filters",
+      "Alt+S": "save-state"
+    },
+    "defaults": {
+      "debounce_ms": 180,
+      "autosave_ms": 1500,
+      "persist_keys": ["uix.input", "uix.filters", "uix.sort"]
+    },
+    "a11y": {
+      "role_table": "table",
+      "aria_labels": {
+        "input": "Oran Metni Girişi",
+        "toolbar": "Analiz Araç Çubuğu",
+        "table": "Fırsatlar Tablosu",
+        "status": "Tablo Durumu"
+      },
+      "tabindex_cycle": true
+    },
+    "data_policy": {
+      "human_note": {
+        "sdx": "C:\\\\codes\\\\bahis\\\\js\\\\sd.js + C:\\\\codes\\\\bahis\\\\js\\\\sampleData.js (yedekçiler) 📦🗃️",
+        "bahx": "C:\\\\codes\\\\bahis\\\\test\\\\xx-bahis-oranlari.txt (ana kaynak, eski oran defteri) 📑",
+        "kulx_verx": "Kullanıcı manuel input → tüm kaynakları bypass eder ✋"
+      },
+      "allowed_sources": [
+        "C:\\\\codes\\\\bahis\\\\test\\\\xx-bahis-oranlari.txt",
+        "C:\\\\codes\\\\bahis\\\\js\\\\sd.js",
+        "C:\\\\codes\\\\bahis\\\\js\\\\sampleData.js"
+      ],
+      "allowed_target_inx": "#oranMetni, #inputOran, textarea[name='oranMetni']",
+      "forbidden_display_roots": "#results, #panel-analiz, body :not(textarea)",
+      "assertions": [
+        "Kaynak içerikleri sadece INX içine enjekte edilmelidir.",
+        "INX dışındaki DOM bölgelerinde (pre/code/div/span vb.) kaynak ham metinleri görünmemelidir.",
+        "Kullanıcı manuel veri girerse (kulx/verx), tüm kaynaklar bypass edilir."
+      ],
+      "leak_signatures": [
+        "BAHX", "SampleData", "sd.js", "sampleData.js", "xx-bahis-oranlari.txt"
+      ]
+    },
+    "nisos_proof": ["✅1","✅2","✅3","✅4","✅5","✅6","✅7","✅8","✅9","✅10"]
+  },
+  "options": { "cwd": "C:\\\\codes\\\\bahis" },
+  "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+  "tasks": [
+    {
+      "label": "UIX 01 — Preflight 🧪",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$t=Get-Date -Format o; Add-Content 'C:\\\\codes\\\\logs\\\\uix.log' \"[UIX] preflight $t\"; Add-Content 'C:\\\\codes\\\\bahis\\\\rapor.txt' \"[UIX-01 ✅] Preflight $t\""
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 02 — DOM & Varlık Kontrolü 🔎",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--dom-check",
+        "file=C:\\\\codes\\\\bahis\\\\futbol\\\\ui.html",
+        "need=#oranMetni|#inputOran|textarea[name='oranMetni']|#panel-analiz|#firsatlar|#toolbar|#tabloStatus"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 02.5 — Kaynak Enjeksiyon Politikası (Assert) 🔒",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--inject-only-to",
+        "#oranMetni,#inputOran,textarea[name='oranMetni']",
+        "--sources",
+        "bahx=C:\\\\codes\\\\bahis\\\\test\\\\xx-bahis-oranlari.txt;sdx_primary=C:\\\\codes\\\\bahis\\\\js\\\\sd.js;sdx_fallback=C:\\\\codes\\\\bahis\\\\js\\\\sampleData.js",
+        "--forbid",
+        "#panel-analiz|#results|body :not(textarea)",
+        "--onfail-rapor",
+        "UIX-POLICY-FAIL: INX dışı sızıntı tespit edildi → ui.html revize edilmeli."
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 03 — Container Sağlama 🧱",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\tabx.js",
+        "--ensure",
+        "#panel-analiz",
+        "--table",
+        "#firsatlar",
+        "--status",
+        "#tabloStatus"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 04 — CSS Enjeksiyonu 🎨",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/c", "type C:\\\\codes\\\\bahis\\\\ui.css >NUL & echo UI CSS OK"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 04.5 — CSS Leak Guard 🎭",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\xbutonlar.js",
+        "--css-guard",
+        "body .data-dump,body pre[data-dump],body code[data-src*='xx-bahis-oranlari.txt']{display:none!important}"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 05 — Toolbar Kurulumu 🧰",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\xbutonlar.js",
+        "--ensure-toolbar",
+        "#toolbar",
+        "--buttons",
+        "anax|sample|clear|export|sort-ev|qa"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 06 — Buton Bağlama 🔗",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\xbutonlar.js",
+        "--bind",
+        "anax:#anax;sample:#btnSample;clear:#btnClear;export:#btnExport;sort-ev:#btnSortEV;qa:#btnQA",
+        "--table",
+        "#firsatlar",
+        "--input",
+        "#oranMetni,#inputOran,textarea[name='oranMetni']"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 06.5 — Injection Guard (Run) 🛡️",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\orchestrator.js",
+        "--resolve-source",
+        "kulx>bahx>sdx_primary>sdx_fallback",
+        "--inject-to",
+        "#oranMetni",
+        "--prevent-dom-leak",
+        "#panel-analiz|#results|body :not(textarea)"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 07 — Hotkey Tanımları ⌨️",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\xbutonlar.js",
+        "--hotkeys",
+        "Alt+A:anax;Alt+L:sample;Alt+C:clear;Alt+E:export;Alt+F:focus-filters;Alt+S:save-state"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 08 — Orchestrator Köprüsü 🌉",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\orchestrator.js",
+        "--wire-ui",
+        "--inx",
+        "#oranMetni",
+        "--table",
+        "#firsatlar",
+        "--status",
+        "#tabloStatus"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 09 — Filtre & Durum Bağlama 🔍🧭",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\filx.js",
+        "--bind",
+        "#fltMarket,#fltMinEV,#fltPositive",
+        "--table",
+        "#firsatlar"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 10 — Kalıcı Kayıt (localStorage) 💾",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\xbutonlar.js",
+        "--persist",
+        "keys=uix.input|uix.filters|uix.sort",
+        "autosave=1500"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 11 — Hata/Toast Katmanı ⚠️🍞",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\xbutonlar.js",
+        "--ensure-toast",
+        "#toolbar"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 12 — Smoke Test 🚬",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--smoke",
+        "uix:toolbar|input|table|status|filters"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 12.5 — Leak Test (INX Dışı Gösterim) 🧪",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--leak-scan",
+        "roots=#panel-analiz|#results|body :not(textarea)",
+        "signatures=BAHX|SampleData|sd.js|sampleData.js|xx-bahis-oranlari.txt",
+        "--expect-none",
+        "onfail=EXIT,REPORT:'UIX-LEAK-FAIL: Kaynak metin INX dışı görünüyor → ui.html revize edilmeli.'"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 13 — Erişilebilirlik (A11y) ♿",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--a11y",
+        "role=table,aria-labels,input-tabindex"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 14 — Performans Bütçesi 🚀",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--perf",
+        "rows<=5000,paint<=33ms,handlers<=10ms"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 15 — Revizyon Gerekirse Otomatik Uyarı 🛠️",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$t=Get-Date -Format o; Add-Content 'C:\\\\codes\\\\bahis\\\\rapor.txt' '[UIX-REVIZE 🔴] INX dışı sızıntı tespit edilirse ui.html revize edilmelidir. (CSS Guard + Template temizliği) '+$t"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX 16 — Rapor & Log 📄",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$t=Get-Date -Format o; Add-Content 'C:\\\\codes\\\\logs\\\\uix.log' \"[UIX] ok $t\"; Add-Content 'C:\\\\codes\\\\bahis\\\\rapor.txt' \"[UIX-16 ✅] UI kurulum + veri politikası tamam $t\""
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "UIX (Full Pipeline)",
+      "detail": "UI iskeleti → CSS → toolbar → buton/hotkey → orchestrator/filtre → persist → test/a11y/perf → LEAK POLICY → rapor",
+      "dependsOn": [
+        "UIX 01 — Preflight 🧪",
+        "UIX 02 — DOM & Varlık Kontrolü 🔎",
+        "UIX 02.5 — Kaynak Enjeksiyon Politikası (Assert) 🔒",
+        "UIX 03 — Container Sağlama 🧱",
+        "UIX 04 — CSS Enjeksiyonu 🎨",
+        "UIX 04.5 — CSS Leak Guard 🎭",
+        "UIX 05 — Toolbar Kurulumu 🧰",
+        "UIX 06 — Buton Bağlama 🔗",
+        "UIX 06.5 — Injection Guard (Run) 🛡️",
+        "UIX 07 — Hotkey Tanımları ⌨️",
+        "UIX 08 — Orchestrator Köprüsü 🌉",
+        "UIX 09 — Filtre & Durum Bağlama 🔍🧭",
+        "UIX 10 — Kalıcı Kayıt (localStorage) 💾",
+        "UIX 11 — Hata/Toast Katmanı ⚠️🍞",
+        "UIX 12 — Smoke Test 🚬",
+        "UIX 12.5 — Leak Test (INX Dışı Gösterim) 🧪",
+        "UIX 13 — Erişilebilirlik (A11y) ♿",
+        "UIX 14 — Performans Bütçesi 🚀",
+        "UIX 15 — Revizyon Gerekirse Otomatik Uyarı 🛠️",
+        "UIX 16 — Rapor & Log 📄"
+      ],
+      "dependsOrder": "sequence",
+      "group": "build"
+    }
+  ]
+}

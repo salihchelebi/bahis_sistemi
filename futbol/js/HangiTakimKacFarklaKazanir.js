@@ -1,3 +1,13 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, fark bazlı kazanma pazarını skor farkı dağılımları üzerinden çözümler, olasılık ve fair metrikleri üretir, tablo görünümü ve QA denetimleri sağlar; loglama, idempotent render ve güvenli UI bağlayıcılarıyla sorunsuz, tekrarlanabilir analiz akışı oluşturur.
+// [ID:WIN-MARGIN] [ROLE:MARKET] [INPUT:ODDS] [OUTPUT:BUCKET] [SAFE:BND]
+// [MODEL:DIFF-DIST] [PARSER:LINES] [RENDER:GRID] [QA:CHECK] [LOG:TRACE]
+// [STATE:MATCH] [CFG:BINS] [CACHE:NONE] [RETRY:ALT] [FALLBACK:SAFE]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EDGE] [EXPORT:CSV]
+// [DEP:UTIL] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Hangi Takım Kaç Farkla Kazanır? — Parser (ESM) + ROM füzyonu
 
 // Bilimsel etki puanları ve kaynak bahisler (pazara özgü varsayılan)
@@ -104,3 +114,6 @@ export function enrichDiffWinMarketWithROM(parsed, rom, options={}) {
 	const rp=rom?.posterior||rom||{};
 	return (parsed||[]).map(m=> m?.key==='DIFFWIN' ? fuseDiffWinWithROM({...m}, rp, options) : m);
 }
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; module.exports.__iter='iter-2025-08-31-7'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}

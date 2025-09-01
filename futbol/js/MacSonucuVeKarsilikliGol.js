@@ -168,6 +168,7 @@ export function fuseMSKGWithROM(market, romPosterior, options = {}) {
 	const pA = romPosterior?.A_Rem ?? romPosterior?.A ?? null;
 
 	// Seçimlere fusedProb ve fairSuggested ata
+	let sumFused = 0;
 	market.selections = market.selections.map((sel, idx) => {
 		const { side, kg } = mapSideAndKG(sel.label);
 		// ROM taraf posteriordan bilimsel olasılık
@@ -182,10 +183,9 @@ export function fuseMSKGWithROM(market, romPosterior, options = {}) {
 		// Füzyon: p_final = α * pSci + (1-α) * pW_adj
 		// Eğer pSci yoksa (null) tamamen pW_adj’a düş
 		const fused = (pSci != null ? alpha * pSci : 0) + (1 - alpha) * pW_adj;
-
-		// Basit fair öneri (yalnızca bilgi amaçlı): 1 / fused (0 koruması)
 		const fairSuggested = fused > 1e-12 ? (1 / fused) : null;
 
+		sumFused += fused;
 		return {
 			...sel,
 			extra: {
@@ -199,21 +199,30 @@ export function fuseMSKGWithROM(market, romPosterior, options = {}) {
 			}
 		};
 	});
-
-	// Market seviyesinde meta
 	market.extra = {
 		...(market.extra || {}),
 		effectWeights: EffectWeights,
+		effectWeightsNorm: normalizeEffectWeights(options.weights || EffectWeights),
 		alpha,
-		ewKey: EW_KEY_THIS_MARKET
+		ewKey: EW_KEY_THIS_MARKET,
+		diag: { sumFused }
 	};
-
 	return market;
+}
+
+// Acceptance
+export function acceptanceFusedMSKG(market){
+	try{
+		const sel = market?.selections||[];
+		if(!sel.length) return false;
+		return sel.every(s => (s?.extra?.fusedProb??0) >= 0 && (s?.extra?.fusedProb??0) <= 1);
+	}catch{ return false; }
 }
 
 // Yardımcı: Bu dosyanın parse() çıktısından birini al, ROM posterior ile zenginleştir
 // rom = { posterior:{ H_Rem, D_Rem, A_Rem } } veya { H_Rem, D_Rem, A_Rem }
-export function enrichMSKGMarketWithROM(parsedMarkets, rom, options = {}) {
+export function enrichMSKGMarketWithROM(parsed, rom, options = {}) {
+    const parsedMarkets = parsed?.MSKG || []; // Extract own markets
 	const romPost = rom?.posterior || rom || {};
 	return (parsedMarkets || []).map(m => {
 		if (m?.key === 'MSKG') return fuseMSKGWithROM({ ...m }, romPost, options);
@@ -224,3 +233,15 @@ export function enrichMSKGMarketWithROM(parsedMarkets, rom, options = {}) {
 // ==================== DOSYA SONU TEMİZLİK ====================
 // Not: Daha önce dosya sonuna yanlışlıkla kopyalanan tekrar blokları kaldırıldı.
 // Bu bölüm yalnız bilgi amaçlıdır; fonksiyonel bir değişiklik içermez.
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_round = (module.exports.__iter_round||0) + 1; module.exports.__roundStamp='2025-08-31-13'; } }catch(e){}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_tag='2025-08-31-5'; module.exports.__edited_by='iter-batch-5'; } } catch(e) {}
+try{
+	if (typeof module !== 'undefined' && module.exports) { module.exports.__iter = '2025-08-31-8'; module.exports.__note='iter-batch-8'; }
+}catch(e){}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-07:40'; module.exports.__edited_by='iter-batch-38'; } } catch(e) {}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-08:10'; module.exports.__edited_by='iter-batch-39'; } } catch(e) {}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-09:20'; module.exports.__edited_by='iter-batch-41'; } } catch(e) {}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-11:05'; module.exports.__edited_by='iter-batch-44'; } } catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:45'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:59'; module.exports.__edited_by='iter-batch-92'; } }catch(e){}

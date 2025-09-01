@@ -1,0 +1,218 @@
+{
+  "moves": [
+    {
+      "time": "2025-08-31T12:54:44.132Z",
+      "moves": [
+        {
+          "name": ".env",
+          "ok": true,
+          "from": ".env",
+          "to": "..\\.env"
+        },
+        {
+          "name": "basarili-basarisiz.md",
+          "ok": true,
+          "from": "basarili-basarisiz.md",
+          "to": "mds\\tasks\\basarili-basarisiz.1756644884083.md"
+        },
+        {
+          "name": "orchestrator_iymscore_todos.md",
+          "ok": true,
+          "from": "orchestrator_iymscore_todos.md",
+          "to": "mds\\todos\\orchestrator_iymscore_todos.1756644884086.md"
+        },
+        {
+          "name": "organizasyon_semasi.md",
+          "ok": true,
+          "from": "organizasyon_semasi.md",
+          "to": "mds\\notes\\organizasyon_semasi.md"
+        },
+        {
+          "name": "rules.md",
+          "ok": true,
+          "from": "rules.md",
+          "to": "mds\\rules\\rules.1756644884088.md"
+        },
+        {
+          "name": "yapilanlar-kalanlar.md",
+          "ok": false,
+          "reason": "missing"
+        },
+        {
+          "name": "extensions.json",
+          "ok": true,
+          "action": "kept-in-place",
+          "path": "extensions.json"
+        },
+        {
+          "name": "launch.json",
+          "ok": true,
+          "action": "kept-in-place",
+          "path": "launch.json"
+        },
+        {
+          "name": "settings.json",
+          "ok": true,
+          "action": "kept-in-place",
+          "path": "settings.json"
+        },
+        {
+          "name": "logs/live-server-20250828-210829.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-210829.log",
+          "to": "logs\\live-server-20250828-210829.log"
+        },
+        {
+          "name": "logs/live-server-20250828-220550.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-220550.log",
+          "to": "logs\\live-server-20250828-220550.log"
+        },
+        {
+          "name": "logs/live-server-20250828-221525.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-221525.log",
+          "to": "logs\\live-server-20250828-221525.log"
+        },
+        {
+          "name": "logs/live-server-20250828-222737.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-222737.log",
+          "to": "logs\\live-server-20250828-222737.log"
+        },
+        {
+          "name": "logs/live-server-20250828-225755.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-225755.log",
+          "to": "logs\\live-server-20250828-225755.log"
+        },
+        {
+          "name": "logs/live-server-20250828-230051.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-230051.log",
+          "to": "logs\\live-server-20250828-230051.log"
+        },
+        {
+          "name": "logs/live-server-20250828-230126.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-230126.log",
+          "to": "logs\\live-server-20250828-230126.log"
+        },
+        {
+          "name": "logs/live-server-20250828-230550.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-230550.log",
+          "to": "logs\\live-server-20250828-230550.log"
+        },
+        {
+          "name": "logs/live-server-20250828-231109.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250828-231109.log",
+          "to": "logs\\live-server-20250828-231109.log"
+        },
+        {
+          "name": "logs/live-server-20250829-065923.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250829-065923.log",
+          "to": "logs\\live-server-20250829-065923.log"
+        },
+        {
+          "name": "logs/live-server-20250829-070355.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250829-070355.log",
+          "to": "logs\\live-server-20250829-070355.log"
+        },
+        {
+          "name": "logs/live-server-20250829-074940.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250829-074940.log",
+          "to": "logs\\live-server-20250829-074940.log"
+        },
+        {
+          "name": "logs/live-server-20250829-125852.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250829-125852.log",
+          "to": "logs\\live-server-20250829-125852.log"
+        },
+        {
+          "name": "logs/live-server-20250829-232106.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250829-232106.log",
+          "to": "logs\\live-server-20250829-232106.log"
+        },
+        {
+          "name": "logs/live-server-20250829-232356.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250829-232356.log",
+          "to": "logs\\live-server-20250829-232356.log"
+        },
+        {
+          "name": "logs/live-server-20250830-001405.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-001405.log",
+          "to": "logs\\live-server-20250830-001405.log"
+        },
+        {
+          "name": "logs/live-server-20250830-001903.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-001903.log",
+          "to": "logs\\live-server-20250830-001903.log"
+        },
+        {
+          "name": "logs/live-server-20250830-010053.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-010053.log",
+          "to": "logs\\live-server-20250830-010053.log"
+        },
+        {
+          "name": "logs/live-server-20250830-094211.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-094211.log",
+          "to": "logs\\live-server-20250830-094211.log"
+        },
+        {
+          "name": "logs/live-server-20250830-104205.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-104205.log",
+          "to": "logs\\live-server-20250830-104205.log"
+        },
+        {
+          "name": "logs/live-server-20250830-132509.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-132509.log",
+          "to": "logs\\live-server-20250830-132509.log"
+        },
+        {
+          "name": "logs/live-server-20250830-144453.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-144453.log",
+          "to": "logs\\live-server-20250830-144453.log"
+        },
+        {
+          "name": "logs/live-server-20250830-191701.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250830-191701.log",
+          "to": "logs\\live-server-20250830-191701.log"
+        },
+        {
+          "name": "logs/live-server-20250831-091243.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250831-091243.log",
+          "to": "logs\\live-server-20250831-091243.log"
+        },
+        {
+          "name": "logs/live-server-20250831-102255.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250831-102255.log",
+          "to": "logs\\live-server-20250831-102255.log"
+        },
+        {
+          "name": "logs/live-server-20250831-131801.log",
+          "ok": true,
+          "from": ".vscode\\logs\\live-server-20250831-131801.log",
+          "to": "logs\\live-server-20250831-131801.log"
+        }
+      ]
+    }
+  ]
+}

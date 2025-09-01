@@ -1,3 +1,10 @@
+// Bu modül, Birinci Yarı Gol pazarında oranlardan λ tahmin eder, dağılımı kurar, P(>k) ve Yes/No türetir, devig/kalibrasyon uygular; tablo, QA kabul, log ve test kancalarıyla güvenilir bir yarı-odaklı analiz katmanı hızlı geribildirim idempotent render sağlar.
+// [ID:1Y-GOL] [ROLE:MARKET] [INPUT:OU-H1] [OUTPUT:PROB] [SAFE:EPS]
+// [MODEL:LAMBDA-H1] [PARSER:ODDS] [RENDER:ROW] [QA:LIMITS] [LOG:STEP]
+// [STATE:LIVE] [CFG:ALPHA] [CACHE:NONE] [RETRY:ALT] [FALLBACK:SAFE]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:MARJ] [EXPORT:CSV]
+// [DEP:UTIL] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: birinciyarigol.js
@@ -213,3 +220,15 @@ export function selfTestFirstHalfGoals() {
 	const res = estimateFirstHalfGoalsModel(sample);
 	return { ok: acceptanceFirstHalfGoals(res), diag: res.diag, logs: res.logs };
 }
+
+try {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports.__iter = '2025-08-31-4';
+    module.exports.__edited_by = 'iter-batch-4';
+  }
+} catch (e) {}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; module.exports.__lastTouchedBy = 'iteration-2025-08-31-3'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__processed_by = 'copilot-2025-08-31'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cycle='2025-08-31-12'; module.exports.__edited_by='iter-batch-12'; } }catch(e){}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-03:00'; module.exports.__edited_by='iter-batch-29'; } } catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-07:05'; module.exports.__edited_by='iter-batch-37'; } }catch(e){}

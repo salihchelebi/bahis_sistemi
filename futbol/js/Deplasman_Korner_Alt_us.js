@@ -1,3 +1,10 @@
+// Bu modül, Deplasman Korner Alt/Üst pazarında oranları devig ile olasılığa dönüştürür, dağılım/kova modelini kurar, fair/edge/kelly hesaplar, Excel-benzeri tabloda sunar, UI bağlayıcılarıyla güvenli etkileşim sağlar, test/QA ve loglama, idempotent güncelleme mekanizmaları uygular.
+// [ID:DEP-KOR-AU] [ROLE:MARKET] [INPUT:KORNER-ODDS] [OUTPUT:BUCKET] [SAFE:BND]
+// [MODEL:DIST] [PARSER:RANGE] [RENDER:GRID] [QA:VALID] [LOG:FLOW]
+// [STATE:AGG] [CFG:BINS] [CACHE:NONE] [RETRY:3X] [FALLBACK:ALT-MOD]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP2] [METRIC:COVER] [EXPORT:TSV]
+// [DEP:KORNER] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: Deplasman_Korner_Alt_us.js
@@ -215,3 +222,4 @@ export function selfTestAwayCornerUnderOver() {
 	const res = estimateAwayCornerUnderOverModel(sample);
 	return { ok: acceptanceAwayCornerUnderOver(res), diag: res.diag, logs: res.logs };
 }
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cycle='2025-08-31-12'; module.exports.__edited_by='iter-batch-12'; } }catch(e){}

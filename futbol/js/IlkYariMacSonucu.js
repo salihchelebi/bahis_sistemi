@@ -1,3 +1,13 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, ilk yarı maç sonucu pazarında 1/X/2 olasılıklarını Poisson’dan türetir, devig/kalibrasyon uygular, fair/edge/kelly hesaplar; tabloya yansıtır, QA/log ve idempotent render ile güvenli UI entegrasyonu sağlar, performans izler, test kancaları sunar.
+// [ID:IY-MS] [ROLE:MARKET] [INPUT:OU-H1] [OUTPUT:P(1/X/2)] [SAFE:EPS]
+// [MODEL:POIS-H1] [PARSER:LINES] [RENDER:ROW] [QA:ASSERT] [LOG:TRACE]
+// [STATE:LIVE] [CFG:ALPHA] [CACHE:NONE] [RETRY:PARAM] [FALLBACK:ALT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EV] [EXPORT:CSV]
+// [DEP:UTIL] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // İlk Yarı / Maç Sonucu — Parser (ESM) + ROM füzyonu
 
 // Bilimsel etki puanları ve kaynak bahisler (pazara özgü varsayılan)
@@ -108,6 +118,5 @@ export function enrichIYMSMarketWithROM(parsed, rom, options={}) {
 	const rp=rom?.posterior||rom||{};
 	return (parsed||[]).map(m=> m?.key==='IYMS' ? fuseIYMSWithROM({...m}, rp, options) : m);
 }
-  if (!out.length) log('no-iyms');
-  return out;
-}
+
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:59'; module.exports.__edited_by='iter-batch-93'; } }catch(e){}

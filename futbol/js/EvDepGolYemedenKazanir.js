@@ -1,3 +1,10 @@
+// Bu modül, ev veya deplasman gol yemeden kazanır pazarını MS+BTTS/OU sinyalleriyle birleştirir, olasılık ve fair metriklerini üretir, fırsat/edge/kelly belirler, tabloya işler, QA/kabul ve loglarla izlenebilirlik sağlar, idempotent render ve güvenli UI bağlayıcılarıyla entegrasyon sunar.
+// [ID:CLEAN-WIN] [ROLE:MARKET] [INPUT:MS+BTTS] [OUTPUT:YES/NO] [SAFE:CLAMP]
+// [MODEL:FUSION] [PARSER:LINES] [RENDER:TABLE] [QA:ASSERT] [LOG:TRACE]
+// [STATE:MATCH] [CFG:TILT] [CACHE:NONE] [RETRY:PARAM] [FALLBACK:ALT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EV%] [EXPORT:CSV]
+// [DEP:CORE] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Ev/Deplasman Gol Yemeden Kazanır — Parser (ESM) + ROM füzyonu
 
 // Bilimsel etki puanları ve kaynak bahisler (pazara özgü varsayılan)
@@ -98,3 +105,5 @@ export function enrichCleanSheetMarketWithROM(parsed, rom, options={}) {
 		return m;
 	});
 }
+
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}

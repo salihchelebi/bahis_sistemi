@@ -260,3 +260,5 @@ window.addEventListener('DOMContentLoaded', async () => {
     setStatus('Hata', false);
   }
 });
+
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-21:40'; module.exports.__edited_by='iter-batch-80'; } }catch(e){}

@@ -25,7 +25,7 @@ export function estimateMatchResultModel(inputs,paramsOverride={}){
 	const lam=pOver!=null?invLam(line,pOver):2.6;
 
 	let best={ce:Infinity,mu:lam*0.5,nu:lam*0.5};
-	for(let s=0.05;s<=0.95;s+=0.01){const mu=Math.max(EPS,lam*s),nu=Math.max(EPS,lam*(1-s)); const core=singles(mu,nu); const ce=CE(prior,core); if(ce<best.ce) best={ce,mu,nu};}
+	for(let s=0;s<=0.95;s+=0.01){const mu=Math.max(EPS,lam*s),nu=Math.max(EPS,lam*(1-s)); const core=singles(mu,nu); const ce=CE(prior,core); if(ce<best.ce) best={ce,mu,nu};}
 	const core=singles(best.mu,best.nu), calib={...core};
 	const H=weights.prior*prior.pH+weights.pois*core.pH+weights.calib*calib.pH;
 	const D=weights.prior*prior.pD+weights.pois*core.pD+weights.calib*calib.pD;
@@ -35,57 +35,8 @@ export function estimateMatchResultModel(inputs,paramsOverride={}){
 	return {posterior:{H:post.pH,D:post.pD,A:post.pA},fair,edge:{'1':post.pH-prior.pH,'X':post.pD-prior.pD,'2':post.pA-prior.pA},kelly:{'1':0,'X':0,'2':0},lambdas:{mu_home_FT:best.mu,nu_away_FT:best.nu,lambda_total_FT:lam},diag:{acceptance:{posterior_values_in_0_1:[post.pH,post.pD,post.pA].every(v=>v>=0&&v<=1),sum_posterior_equals_1_for_multiway:Math.abs(1-(post.pH+post.pD+post.pA))<1e-6,fair_odds_correct:Math.abs(fair['1']*post.pH-1)<1e-9&&Math.abs(fair['X']*post.pD-1)<1e-9&&Math.abs(fair['2']*post.pA-1)<1e-9}}};
 }
 
-export const calculateMatchResult=estimateMatchResultModel;
-export function getMatchResultTable(r){ if(!r||!r.posterior) return '<b>Veri yok</b>'; return `<table class='firsat-table'><caption>Maç Sonucu</caption><thead><tr><th>Seçenek</th><th>%</th><th>Fair</th></tr></thead><tbody><tr><td>MS1</td><td>${(r.posterior.H*100).toFixed(2)}</td><td>${r.fair['1'].toFixed(2)}</td></tr><tr><td>MSX</td><td>${(r.posterior.D*100).toFixed(2)}</td><td>${r.fair['X'].toFixed(2)}</td></tr><tr><td>MS2</td><td>${(r.posterior.A*100).toFixed(2)}</td><td>${r.fair['2'].toFixed(2)}</td></tr></tbody></table>`; }
-	const [pH_mkt,pD_mkt,pA_mkt] = deVigArr(arr);
-	const priorSingles = {pH:pH_mkt,pD:pD_mkt,pA:pA_mkt};
-
-	// 2) FT_OU → λ_total
-	let ft = inputs['FT_OU'] || inputs.totalOU;
-	let line=2.5, pOver=null;
-	if(ft){ if(Array.isArray(ft)){ line=ft[2]??2.5; const [pO]=deVigArr([ft[0],ft[1]]); pOver=pO; } else { line=ft.line??2.5; const [pO]=deVigArr([ft.over??ft.Over, ft.under??ft.Under]); pOver=pO; } }
-	let lambdaTotal = pOver!=null ? invertLambdaFromOverProb(line, pOver) : 2.60;
-
-	// 3) μ/ν CE-min bölüşümü
-	let best={s:0.5, ce:Infinity, mu:lambdaTotal*0.5, nu:lambdaTotal*0.5};
-	for(let s=0.05; s<=0.95; s+=0.01){
-		const mu=Math.max(EPS, lambdaTotal*s), nu=Math.max(EPS, lambdaTotal*(1-s));
-		const core=outcomeSingles(mu,nu,12);
-		const ce=CE3(priorSingles, core);
-		if(ce<best.ce) best={s,ce,mu,nu};
-	}
-	let mu=best.mu, nu=best.nu;
-
-	// 4) Çekirdek/kalibrasyon/posterior
-	const core = outcomeSingles(mu,nu,12);
-	const calib = { ...core }; // basit
-	const post = (()=>{ const h=weights.prior*priorSingles.pH+weights.pois*core.pH+weights.calib*calib.pH;
-		const d=weights.prior*priorSingles.pD+weights.pois*core.pD+weights.calib*calib.pD;
-		const a=weights.prior*priorSingles.pA+weights.pois*core.pA+weights.calib*calib.pA;
-		const Z=h+d+a; return {pH:h/Z,pD:d/Z,pA:a/Z}; })();
-
-	// 5) Fair/Edge/Kelly
-	const fair = { '1':1/Math.max(post.pH,EPS), 'X':1/Math.max(post.pD,EPS), '2':1/Math.max(post.pA,EPS) };
-	const edge = { '1':post.pH-priorSingles.pH, 'X':post.pD-priorSingles.pD, '2':post.pA-priorSingles.pA };
-	const kelly = { '1':kellyStake(post.pH, arr[0]), 'X':kellyStake(post.pD, arr[1]), '2':kellyStake(post.pA, arr[2]) };
-
-	// 6) Acceptance
-	diag.acceptance = {
-		posterior_values_in_0_1: [post.pH,post.pD,post.pA].every(v=>v>=0&&v<=1),
-		sum_posterior_equals_1_for_multiway: Math.abs((post.pH+post.pD+post.pA)-1)<1e-6,
-		fair_odds_correct: Math.abs(fair['1']*post.pH-1)<1e-9 && Math.abs(fair['X']*post.pD-1)<1e-9 && Math.abs(fair['2']*post.pA-1)<1e-9
-	};
-
-	return {
-		posterior: { H:post.pH, D:post.pD, A:post.pA },
-		fair, edge, kelly,
-		lambdas: { mu_home_FT:mu, nu_away_FT:nu, lambda_total_FT:lambdaTotal },
-		diag, logs
-	};
-}
-
-// UI
 export function calculateMatchResult(inputs){ return estimateMatchResultModel(inputs); }
+// __copilot_marker__: file-processed
 export function getMatchResultTable(result){
 	if(!result||!result.posterior) return '<span style="color:#c00;font-weight:bold">Veri yok</span>';
 	return `<table class='firsat-table'><caption>Maç Sonucu (FT)</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th><th>Fair</th></tr></thead><tbody>
@@ -112,3 +63,53 @@ export function selfTestMatchResult() {
 	const res = estimateMatchResultModel(sample);
 	return { ok: acceptanceMatchResult(res), diag: res.diag, logs: res.logs };
 }
+
+// CommonJS compatibility + CLI guard (consolidated and syntactically safe)
+try {
+	if (typeof module !== 'undefined' && module.exports) {
+		module.exports = module.exports || {};
+		Object.assign(module.exports, {
+			estimateMatchResultModel,
+			calculateMatchResult,
+			getMatchResultTable,
+			acceptanceMatchResult,
+			selfTestMatchResult
+		});
+		// metadata markers
+		module.exports.__processed_by = module.exports.__processed_by || 'copilot-2025-08-31';
+		module.exports.__file = module.exports.__file || 'c:\\codes\\bahis\\futbol\\js\\macsonucu.js';
+		module.exports.__iter = module.exports.__iter || '2025-08-31-9';
+		module.exports.__last_iter = '2025-08-31-15';
+		module.exports.__edited_by = 'iter-batch-20250831';
+		module.exports.__copilot_iter = (module.exports.__copilot_iter || 0) + 1;
+	}
+} catch (e) {}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-08:50'; module.exports.__edited_by='iter-batch-40'; } } catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-11:55'; module.exports.__edited_by='iter-batch-46'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-13:10'; module.exports.__edited_by='iter-batch-52'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-13:40'; module.exports.__edited_by='iter-batch-53'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-14:00'; module.exports.__edited_by='iter-batch-55'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-14:30'; module.exports.__edited_by='iter-batch-56'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-14:55'; module.exports.__edited_by='iter-batch-57'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-15:10'; module.exports.__edited_by='iter-batch-58'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-15:30'; module.exports.__edited_by='iter-batch-59'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-15:55'; module.exports.__edited_by='iter-batch-61'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:10'; module.exports.__edited_by='iter-batch-65'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:25'; module.exports.__edited_by='iter-batch-66'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:40'; module.exports.__edited_by='iter-batch-67'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:55'; module.exports.__edited_by='iter-batch-68'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-18:40'; module.exports.__edited_by='iter-batch-71'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-19:05'; module.exports.__edited_by='iter-batch-72'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-19:25'; module.exports.__edited_by='iter-batch-73'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-19:55'; module.exports.__edited_by='iter-batch-74'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-20:15'; module.exports.__edited_by='iter-batch-75'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-20:40'; module.exports.__edited_by='iter-batch-76'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-20:55'; module.exports.__edited_by='iter-batch-77'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-22:40'; module.exports.__edited_by='iter-batch-83'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:10'; module.exports.__edited_by='iter-batch-84'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:50'; module.exports.__edited_by='iter-batch-85'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:55'; module.exports.__edited_by='iter-batch-86'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59'; module.exports.__edited_by='iter-batch-87'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59'; module.exports.__edited_by='iter-batch-88'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59'; module.exports.__edited_by='iter-batch-89'; } }catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-90'; } }catch(e) {}

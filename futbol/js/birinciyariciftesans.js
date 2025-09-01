@@ -1,3 +1,10 @@
+// Bu modül, Birinci Yarı Çifte Şans pazarını parse eder, devig uygular, Poisson-tabanlı yarı dağılımları hesaplar, olasılık/fair/edge/kelly üretir, tablo görünümü sağlar; idempotent render, loglama, test kancaları ve güvenli bağlayıcılarla UI entegrasyonu kalite güvencesi performans izleme sunar.
+// [ID:1Y-CIFTE] [ROLE:MARKET] [INPUT:ODDS] [OUTPUT:PROB] [SAFE:CHECKS]
+// [MODEL:POISSON-H1] [PARSER:LINES] [RENDER:TABLE] [QA:ACCEPT] [LOG:TRACE]
+// [STATE:MATCH] [CFG:THRESH] [CACHE:NONE] [RETRY:PARAM] [FALLBACK:ALT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EV%] [EXPORT:CSV]
+// [DEP:CORE] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: birinciyariciftesans.js
@@ -337,3 +344,5 @@ export function selfTestFirstHalfDoubleChance() {
 	const res = estimateFirstHalfDoubleChanceModel(sample);
 	return { ok: acceptanceFirstHalfDoubleChance(res), diag: res.diag, logs: res.logs };
 }
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter = '2025-08-31-8'; module.exports.__note='iter-batch-8'; } }catch(e){}

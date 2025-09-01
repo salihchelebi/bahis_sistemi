@@ -1,0 +1,96 @@
+{
+  "moved": [
+    {
+      "file": "analiz-butonu.json",
+      "ok": true,
+      "dest": "TASKS\\analiz-butonu\\analiz-butonu.json"
+    },
+    {
+      "file": "arayuz.json",
+      "ok": true,
+      "dest": "TASKS\\arayuz\\arayuz.json"
+    },
+    {
+      "file": "extensions.json",
+      "ok": false,
+      "reason": "not-task"
+    },
+    {
+      "file": "launch.json",
+      "ok": false,
+      "reason": "not-task"
+    },
+    {
+      "file": "settings.json",
+      "ok": false,
+      "reason": "not-task"
+    },
+    {
+      "file": "tablo-olustur.json",
+      "ok": true,
+      "dest": "TASKS\\tablo-olustur\\tablo-olustur.json"
+    },
+    {
+      "file": "tasarim.json",
+      "ok": true,
+      "dest": "TASKS\\tasarim\\tasarim.json"
+    },
+    {
+      "file": "task.json",
+      "ok": true,
+      "dest": "TASKS\\task\\task.json"
+    },
+    {
+      "file": "ui_task.json",
+      "ok": true,
+      "dest": "TASKS\\ui_task\\ui_task.json"
+    },
+    {
+      "file": "XYZ-TASK.json",
+      "ok": true,
+      "dest": "TASKS\\XYZ-TASK\\XYZ-TASK.json"
+    }
+  ],
+  "reclass": [
+    {
+      "time": "2025-08-31T12:52:02.619Z",
+      "moves": [
+        {
+          "folder": "analiz-butonu",
+          "category": "workflow",
+          "dest": "workflow\\analiz-butonu"
+        },
+        {
+          "folder": "arayuz",
+          "category": "workflow",
+          "dest": "workflow\\arayuz"
+        },
+        {
+          "folder": "tablo-olustur",
+          "category": "workflow",
+          "dest": "workflow\\tablo-olustur"
+        },
+        {
+          "folder": "tasarim",
+          "category": "workflow",
+          "dest": "workflow\\tasarim"
+        },
+        {
+          "folder": "task",
+          "category": "workflow",
+          "dest": "workflow\\task"
+        },
+        {
+          "folder": "ui_task",
+          "category": "workflow",
+          "dest": "workflow\\ui_task"
+        },
+        {
+          "folder": "XYZ-TASK",
+          "category": "workflow",
+          "dest": "workflow\\XYZ-TASK"
+        }
+      ]
+    }
+  ]
+}

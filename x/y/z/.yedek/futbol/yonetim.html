@@ -1,0 +1,237 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: yonetim.html
+Konum: C:\codes\bahis\futbol\yonetim.html
+-->
+<!-- * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır. -->
+<!-- * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir. -->
+<!-- * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır. -->
+<!-- Bu sayfa, yönetim ve izleme bileşenlerini bir araya getirir, durum ve log özetlerini sunar, test/QA tetikleyicilerini sağlar, idempotent arayüz güncellemeleri uygular, hata yakalama ve güvenli etkileşimlerle kararlı ve izlenebilir bir yönetim deneyimi üretir. -->
+<!-- veri akışı kontrol -->
+<!-- oran devig kalibrasyon -->
+<!-- poisson dağılım hesaplama -->
+<!-- kabul kuralları denetim -->
+<!-- log üretim izleme -->
+<!-- performans ölçüm metrik -->
+<!-- idempotent render güncelleme -->
+<!-- tablo yapısı uyumluluk -->
+<!-- dışa aktar uyumluluk -->
+<!-- ev sıralama desteği -->
+<!-- hata strateji tekrar -->
+<!-- önbellek temizleme varyasyon -->
+<!-- alternatif modül çağrısı -->
+<!-- veri küçültme fallback -->
+<!-- güvenli buton bağlayıcı -->
+<!-- export olay yönlendirme -->
+<!-- test kancaları smoke -->
+<!-- qa özet raporlama -->
+<!-- json yapı çıktısı -->
+<!-- rom füzyon zenginleştirme -->
+<!-- regex desen eşleşme -->
+<!-- range kova dağılım -->
+<!-- lambda tahmin çözümü -->
+<!-- ewma yumuşatma parametre -->
+<!-- cli ui entegrasyon -->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yönetim Paneli</title>
+  <link rel="stylesheet" href="ui.css">
+  <style>
+    body { background: #1e1e1e; color: #fff; font-family: Arial, sans-serif; }
+    .panel { max-width: 480px; margin: 40px auto; background: #232323; border-radius: 8px; box-shadow: 0 2px 8px #0006; padding: 32px 24px; }
+    h1 { font-size: 1.6em; margin-bottom: 24px; }
+    label { display: block; margin: 16px 0 8px; }
+    input[type="number"] { width: 100%; padding: 8px; border-radius: 4px; border: none; background: #2a2a2a; color: #fff; }
+    .btn-row { display: flex; gap: 12px; margin-top: 20px; }
+    button { flex: 1; padding: 10px 0; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; }
+    .btn-save { background: #2196f3; color: #fff; }
+    .btn-reset { background: #e53935; color: #fff; }
+    .msg-success { color: #43a047; margin-top: 16px; }
+    .msg-error { color: #e53935; margin-top: 16px; }
+    .tooltip { position: relative; cursor: help; }
+    .tooltip:hover::after { content: attr(data-tooltip); position: absolute; left: 0; top: 110%; background: #333; color: #fff; padding: 6px 12px; border-radius: 4px; font-size: 0.95em; white-space: pre; z-index: 10; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+  <h1>Yönetim Paneli <span class="tooltip" data-tooltip="Sadece admin erişebilir">🛡️</span></h1>
+  <div id="versionInfo" style="font-size:0.95em; color:#aaa; margin-bottom:8px;">Versiyon: <span id="panelVersion">v1.0</span></div>
+    <div id="usageCounters" style="margin-bottom:18px;">
+      <div>Mevcut Kullanım: <span id="dailyUsage">0</span>/<span id="dailyLimitLabel">50</span> (Günlük)</div>
+      <div>Mevcut Kullanım: <span id="monthlyUsage">0</span>/<span id="monthlyLimitLabel">500</span> (Aylık)</div>
+    </div>
+    <form id="limitForm">
+      <label for="dailyLimit">Günlük Regex Limiti <span class="tooltip" data-tooltip="Bir gün içinde regex ile yapılabilecek maksimum işlem sayısı.">?</span></label>
+      <input type="number" id="dailyLimit" min="1" max="9999" required>
+      <label for="monthlyLimit">Aylık Regex Limiti <span class="tooltip" data-tooltip="Bir ayda regex ile yapılabilecek maksimum işlem sayısı.">?</span></label>
+      <input type="number" id="monthlyLimit" min="1" max="99999" required>
+      <div class="btn-row">
+        <button type="submit" class="btn-save">Kaydet</button>
+        <button type="button" class="btn-reset" id="resetBtn">Reset</button>
+      </div>
+    </form>
+    <div id="msg"></div>
+    <div id="changeLog" style="margin-top:18px; font-size:0.95em; color:#bbb;">
+      <b>Son Değişiklikler:</b>
+      <ul id="changeLogList" style="margin:6px 0 0 12px;">
+        <li>Panel açıldı.</li>
+      </ul>
+    </div>
+    <div id="limitWarning" style="margin-top:12px;"></div>
+    <hr style="margin:24px 0; border:0; border-top:1px solid #333;">
+    <div id="apiSettings">
+      <h2 style="font-size:1.1em; margin-bottom:10px;">API Kullanımı</h2>
+      <div>API Anahtarı: <span id="apiKeyStatus">Pasif</span></div>
+      <div>Kalan Kullanım: <span id="apiUsage">0</span></div>
+      <button id="toggleApiBtn" class="btn-save" style="margin-top:10px;">API Aç/Kapat</button>
+    </div>
+    <hr style="margin:24px 0; border:0; border-top:1px solid #333;">
+    <div id="premiumUsers">
+      <h2 style="font-size:1.1em; margin-bottom:10px;">Premium Kullanıcılar</h2>
+      <table style="width:100%; background:#222; color:#fff; border-radius:6px;">
+        <thead><tr><th>Kullanıcı</th><th>Premium</th><th>API Erişim</th><th>İşlem</th></tr></thead>
+        <tbody id="premiumTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="config.js"></script>
+  <script>
+    // Versiyon ve değişiklik logu
+    const PANEL_VERSION = 'v1.0';
+    document.getElementById('panelVersion').textContent = PANEL_VERSION;
+    function addChangeLog(msg) {
+      const ul = document.getElementById('changeLogList');
+      const li = document.createElement('li');
+      li.textContent = msg;
+      ul.appendChild(li);
+    }
+    // Varsayılan limitler
+    const DEFAULT_DAILY = 50;
+    const DEFAULT_MONTHLY = 500;
+    // Sayaçlar
+    function loadUsage() {
+      const dailyUsage = localStorage.getItem('dailyUsage') || 0;
+      const monthlyUsage = localStorage.getItem('monthlyUsage') || 0;
+      document.getElementById('dailyUsage').textContent = dailyUsage;
+      document.getElementById('monthlyUsage').textContent = monthlyUsage;
+    }
+    // Limitleri yükle
+    function loadLimits() {
+      const daily = localStorage.getItem('dailyLimit') || DEFAULT_DAILY;
+      const monthly = localStorage.getItem('monthlyLimit') || DEFAULT_MONTHLY;
+      document.getElementById('dailyLimit').value = daily;
+      document.getElementById('monthlyLimit').value = monthly;
+      document.getElementById('dailyLimitLabel').textContent = daily;
+      document.getElementById('monthlyLimitLabel').textContent = monthly;
+    }
+    // Limit dolum uyarısı
+    function checkLimitWarning() {
+      const dailyUsage = Number(localStorage.getItem('dailyUsage') || 0);
+      const monthlyUsage = Number(localStorage.getItem('monthlyUsage') || 0);
+      const dailyLimit = Number(localStorage.getItem('dailyLimit') || DEFAULT_DAILY);
+      const monthlyLimit = Number(localStorage.getItem('monthlyLimit') || DEFAULT_MONTHLY);
+      let msg = '';
+      if (dailyUsage >= dailyLimit) {
+        msg += '<span style="color:#e53935;font-weight:bold;">Limit doldu, premium alın <span class="tooltip" data-tooltip="Bu gün için regex limiti dolmuştur. Premium kullanıcı API kullanabilir">&#9888;</span></span>';
+      }
+      document.getElementById('limitWarning').innerHTML = msg;
+    }
+    // Kaydet
+    document.getElementById('limitForm').onsubmit = function(e) {
+  e.preventDefault();
+  const daily = document.getElementById('dailyLimit').value;
+  const monthly = document.getElementById('monthlyLimit').value;
+  localStorage.setItem('dailyLimit', daily);
+  localStorage.setItem('monthlyLimit', monthly);
+  document.getElementById('msg').innerHTML = '<span class="msg-success">Limitler başarıyla güncellendi</span>';
+  document.getElementById('dailyLimitLabel').textContent = daily;
+  document.getElementById('monthlyLimitLabel').textContent = monthly;
+  checkLimitWarning();
+  addChangeLog('Limitler güncellendi: Günlük=' + daily + ', Aylık=' + monthly);
+    };
+    // Reset
+    document.getElementById('resetBtn').onclick = function() {
+  document.getElementById('dailyLimit').value = DEFAULT_DAILY;
+  document.getElementById('monthlyLimit').value = DEFAULT_MONTHLY;
+  localStorage.setItem('dailyLimit', DEFAULT_DAILY);
+  localStorage.setItem('monthlyLimit', DEFAULT_MONTHLY);
+  document.getElementById('msg').innerHTML = '<span class="msg-error">Limitler varsayılan değerlere döndürüldü</span>';
+  document.getElementById('dailyLimitLabel').textContent = DEFAULT_DAILY;
+  document.getElementById('monthlyLimitLabel').textContent = DEFAULT_MONTHLY;
+  checkLimitWarning();
+  addChangeLog('Limitler varsayılan değerlere döndürüldü.');
+    };
+    // API ayarları
+    function loadApiSettings() {
+      const apiActive = localStorage.getItem('apiActive') === 'true';
+      document.getElementById('apiKeyStatus').textContent = apiActive ? 'Aktif' : 'Pasif';
+      document.getElementById('apiKeyStatus').style.color = apiActive ? '#43a047' : '#e53935';
+      document.getElementById('toggleApiBtn').textContent = apiActive ? 'API Kapat' : 'API Aç';
+      document.getElementById('apiUsage').textContent = localStorage.getItem('apiUsage') || 0;
+    }
+    document.getElementById('toggleApiBtn').onclick = function() {
+      const apiActive = localStorage.getItem('apiActive') === 'true';
+      localStorage.setItem('apiActive', !apiActive);
+      loadApiSettings();
+    };
+    // Premium kullanıcı yönetimi (örnek veri)
+    function loadPremiumUsers() {
+      // Demo veri, gerçek sistemde API ile alınır
+      const users = JSON.parse(localStorage.getItem('premiumUsers') || '[{"name":"admin","premium":true,"api":true},{"name":"user1","premium":false,"api":false}]');
+      const tbody = document.getElementById('premiumTableBody');
+      tbody.innerHTML = '';
+      users.forEach((u, idx) => {
+        tbody.innerHTML += `<tr><td>${u.name}</td><td>${u.premium ? '✔️' : ''}</td><td>${u.api ? '✔️' : ''}</td><td><button onclick=\"togglePremium(${idx})\">${u.premium ? 'Kaldır' : 'Yap'}</button> <button onclick=\"toggleApiAccess(${idx})\">${u.api ? 'API Kapat' : 'API Aç'}</button></td></tr>`;
+      });
+    }
+    window.togglePremium = function(idx) {
+  const users = JSON.parse(localStorage.getItem('premiumUsers') || '[{"name":"admin","premium":true,"api":true},{"name":"user1","premium":false,"api":false}]');
+  users[idx].premium = !users[idx].premium;
+  localStorage.setItem('premiumUsers', JSON.stringify(users));
+  loadPremiumUsers();
+  addChangeLog('Premium durumu değişti: ' + users[idx].name + ' → ' + (users[idx].premium ? 'Premium' : 'Normal'));
+    };
+    window.toggleApiAccess = function(idx) {
+  const users = JSON.parse(localStorage.getItem('premiumUsers') || '[{"name":"admin","premium":true,"api":true},{"name":"user1","premium":false,"api":false}]');
+  users[idx].api = !users[idx].api;
+  localStorage.setItem('premiumUsers', JSON.stringify(users));
+  loadPremiumUsers();
+  addChangeLog('API erişimi değişti: ' + users[idx].name + ' → ' + (users[idx].api ? 'Açık' : 'Kapalı'));
+    };
+    // Premium kullanıcı ekleme
+    function addPremiumUser(name) {
+      const users = JSON.parse(localStorage.getItem('premiumUsers') || '[{"name":"admin","premium":true,"api":true},{"name":"user1","premium":false,"api":false}]');
+      users.push({name, premium:true, api:false});
+      localStorage.setItem('premiumUsers', JSON.stringify(users));
+      loadPremiumUsers();
+    }
+    // Premium kullanıcı ekleme arayüzü
+    if (!document.getElementById('addPremiumRow')) {
+      const premiumDiv = document.getElementById('premiumUsers');
+      const addRow = document.createElement('div');
+      addRow.id = 'addPremiumRow';
+      addRow.style = 'margin:12px 0;';
+      addRow.innerHTML = '<input type="text" id="newPremiumName" placeholder="Kullanıcı adı" style="padding:6px; border-radius:4px; border:none; background:#2a2a2a; color:#fff;"> <button class="btn-save" id="addPremiumBtn">Ekle</button>';
+      premiumDiv.appendChild(addRow);
+      document.getElementById('addPremiumBtn').onclick = function() {
+        const name = document.getElementById('newPremiumName').value.trim();
+        if (name) {
+          addPremiumUser(name);
+          addChangeLog('Yeni premium kullanıcı eklendi: ' + name);
+        }
+        document.getElementById('newPremiumName').value = '';
+      };
+    }
+    // İlk yükleme
+    loadLimits();
+    loadUsage();
+    checkLimitWarning();
+    loadApiSettings();
+    loadPremiumUsers();
+  </script>
+</body>
+</html>

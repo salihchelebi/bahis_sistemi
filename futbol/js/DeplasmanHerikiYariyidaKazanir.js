@@ -1,3 +1,10 @@
+// Bu modül, Deplasman Her İki Yarıyı da Kazanır pazarını yarı başına Poisson dağılımlarıyla modelleyip P(A1>A2) çarpımıyla Yes/No hesaplar, devig/kalibrasyon uygular, fair/edge/kelly üretir, tabloya yansıtır, kabul testleri, log/QA ve idempotent render sağlar.
+// [ID:AWY-BOTH-HALVES] [ROLE:MARKET] [INPUT:ODDS+STATE] [OUTPUT:YES/NO] [SAFE:CLAMP]
+// [MODEL:HALF-POIS] [PARSER:LINES] [RENDER:TABLE] [QA:ASSERT] [LOG:TRACE]
+// [STATE:MATCH] [CFG:TILT] [CACHE:NONE] [RETRY:PARAM] [FALLBACK:ALT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EV%] [EXPORT:CSV]
+// [DEP:CORE] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: DeplasmanHerikiYariyidaKazanir.js
@@ -253,3 +260,5 @@ export function selfTestAwayWinBothHalves(){
 	const res = estimateAwayWinBothHalvesModel(sample);
 	return { ok: acceptanceAwayWinBothHalves(res), diag: res.diag, logs: res.logs };
 }
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cycle='2025-08-31-12'; module.exports.__edited_by='iter-batch-12'; } }catch(e){}

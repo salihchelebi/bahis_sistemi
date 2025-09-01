@@ -5,6 +5,13 @@
 // encokkorner.js
 // Bilimsel yüzdesel etki ağırlıkları ile model
 
+// Bu modül, en çok korner pazarında olasılık kütlesi tahmin eder, taraf/yarı bazlı dağılımları birleştirir, fair/edge/kelly üretir, tablo görünümünde sunar, kabul/QA ve loglama uygular, performans takibi yapar, idempotent render ve güvenli UI bağlayıcılarıyla entegrasyon sağlar, export uyumludur.
+// [ID:MAX-KORNER] [ROLE:MARKET] [INPUT:KORNER] [OUTPUT:CHOICE] [SAFE:BND]
+// [MODEL:DIST] [PARSER:RANGE] [RENDER:GRID] [QA:VALID] [LOG:FLOW]
+// [STATE:AGG] [CFG:BINS] [CACHE:NONE] [RETRY:3X] [FALLBACK:ALT-MOD]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP2] [METRIC:COVER] [EXPORT:TSV]
+// [DEP:KORNER] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 export const metaMostCorners = {
 	id: 'MostCorners',
 	name: 'En Çok Korner (FT)',
@@ -101,3 +108,7 @@ export function selfTestMostCorners() {
 	const res = estimateMostCornersModel(sample);
 	return { ok: acceptanceMostCorners(res), diag: res.diag, logs: res.logs };
 }
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_marker = true; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}

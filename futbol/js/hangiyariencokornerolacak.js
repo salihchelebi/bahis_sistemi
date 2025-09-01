@@ -1,3 +1,13 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, hangi yarıda en çok korner olacağını tahmin etmek için kova/PMF yaklaşımıyla olasılıkları hesaplar, fair/edge metrikleri üretir; tablo/QA/log ve idempotent render akışıyla UI uyumlu, açıklanabilir ve testlenebilir çıktı sağlar.
+// [ID:MAX-KORNER-YARI] [ROLE:MARKET] [INPUT:KORNER] [OUTPUT:CHOICE] [SAFE:BND]
+// [MODEL:DIST] [PARSER:RANGE] [RENDER:GRID] [QA:VALID] [LOG:FLOW]
+// [STATE:MATCH] [CFG:BINS] [CACHE:NONE] [RETRY:3X] [FALLBACK:ALT-MOD]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP2] [METRIC:COVER] [EXPORT:TSV]
+// [DEP:KORNER] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: hangiyariencokornerolacak.js
@@ -242,3 +252,6 @@ export function selfTestMostCornersHalf(){
 	const res = estimateMostCornersHalfModel(sample);
 	return { ok: acceptanceMostCornersHalf(res), diag: res.diag, logs: res.logs };
 }
+
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-00:30'; module.exports.__edited_by='iter-batch-26'; } } catch(e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}

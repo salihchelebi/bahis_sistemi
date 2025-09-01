@@ -23,3 +23,5 @@ Ekstralar:
 1) docs/github/repo-setup.md adımlarını izleyin.
 2) ps1/github_setup.ps1 betiğiyle yerel kurulum yapabilirsiniz (isteğe bağlı).
 3) VS Code "GitHub Pull Requests and Issues" eklentisi önerilir.
+
+<!-- __iter: 2025-08-31-11:30 | __edited_by: iter-batch-45 -->

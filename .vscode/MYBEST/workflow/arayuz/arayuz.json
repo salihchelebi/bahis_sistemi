@@ -1,0 +1,67 @@
+{
+  "version": "2.0.0",
+  "description": {
+    "purpose": "ARAYUZ — ui.html için tasarım, tablo ve task bütünleştirilmiş pipeline",
+    "owner": "Nil Bride • Bahis/EFutbol Arayüz",
+    "created": "2025-08-31",
+    "rules": "Her işlem sonrası basarili-basarisiz.md'ye kayıt girilmeli. Başarısızsa 5–15 düzeltme talimatı yazılmalı. Task bazlı ve bağımsız işlemler ayrı kaydedilmeli. Kanıtlar (rapor.txt, logs) mutlaka eklenmeli.",
+    "paths": {
+      "uix": "C:\\\\codes\\\\bahis\\\\futbol\\\\ui.html",
+      "css": "C:\\\\codes\\\\bahis\\\\ui.css",
+      "tabx": "C:\\\\codes\\\\bahis\\\\tabx.js",
+      "filx": "C:\\\\codes\\\\bahis\\\\filx.js",
+      "tasarimci": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\tasarimci.js",
+      "export": "C:\\\\codes\\\\bahis\\\\export.js",
+      "qa": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+      "rapor": "C:\\\\codes\\\\bahis\\\\rapor.txt",
+      "log": "C:\\\\codes\\\\logs\\\\arayuz.log"
+    }
+  },
+  "spec": {
+    "selectors": {
+      "input": "#oranMetni, #inputOran, textarea[name='oranMetni']",
+      "container": "#panel-analiz",
+      "table": "#firsatlar, #resultsTable, table[data-role='opportunities']",
+      "status": "#tabloStatus, #statsBar",
+      "filters": {
+        "market": "#fltMarket",
+        "min_ev": "#fltMinEV",
+        "only_positive": "#fltPositive"
+      }
+    },
+    "table_schema": [
+      { "key": "market", "title": "Market", "type": "string", "width": 140 },
+      { "key": "pick", "title": "Pick", "type": "string", "width": 120 },
+      { "key": "odd", "title": "Odd", "type": "number", "decimals": 2 },
+      { "key": "p_raw", "title": "P(raw)%", "type": "percent", "decimals": 1 },
+      { "key": "p_fair", "title": "P(fair)%", "type": "percent", "decimals": 1 },
+      { "key": "ev", "title": "EV%", "type": "percent", "decimals": 1 },
+      { "key": "edge", "title": "Edge%", "type": "percent", "decimals": 1 },
+      { "key": "conf", "title": "Conf", "type": "string", "width": 90 },
+      { "key": "notes", "title": "Notes", "type": "string", "width": 220 }
+    ],
+    "color_rules": [
+      { "when": "ev>=0.15", "bg": "#0e4429", "fg": "#e6ffed", "badge": "🟢 15%+" },
+      { "when": "ev>=0.05&&ev<0.15", "bg": "#1b4b91", "fg": "#eaf2ff", "badge": "🔵 5–15%" },
+      { "when": "ev>=0&&ev<0.05", "bg": "#3b3b3b", "fg": "#dddddd", "badge": "⚪ 0–5%" },
+      { "when": "ev<0", "bg": "#5d1a1a", "fg": "#ffecec", "badge": "🔴 risk" }
+    ],
+    "sort_default": "-ev",
+    "nisos_proof": ["✅1","✅2","✅3","✅4","✅5","✅6","✅7","✅8","✅9","✅10"]
+  },
+  "options": { "cwd": "C:\\\\codes\\\\bahis" },
+  "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+  "tasks": [
+    { "label": "ARAYUZ 01 — Input Doldurma 🎨", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\tasarimci.js"] },
+    { "label": "ARAYUZ 02 — CSS Uygulama 👗", "type": "shell", "command": "cmd", "args": ["/c", "type C:\\\\codes\\\\bahis\\\\ui.css >NUL & echo UI CSS OK"] },
+    { "label": "ARAYUZ 03 — Container Sağla 🧱", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\tabx.js","--ensure","#panel-analiz","--table","#firsatlar","--status","#tabloStatus"] },
+    { "label": "ARAYUZ 04 — Tablo İnşa 🧩", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\tabx.js","--build","#firsatlar","--schema","market,pick,odd,p_raw,p_fair,ev,edge,conf,notes"] },
+    { "label": "ARAYUZ 05 — Renk Kuralları 🌈", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\tabx.js","--colors","ev>=0.15:#0e4429/#e6ffed:🟢;ev>=0.05&&ev<0.15:#1b4b91/#eaf2ff:🔵;ev>=0&&ev<0.05:#3b3b3b/#dddddd:⚪;ev<0:#5d1a1a/#ffecec:🔴"] },
+    { "label": "ARAYUZ 06 — Filtre Modülü 🔍", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\filx.js","--bind","#fltMarket,#fltMinEV,#fltPositive","--table","#firsatlar"] },
+    { "label": "ARAYUZ 07 — Sıralama ⬇️", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\tabx.js","--sort","-ev"] },
+    { "label": "ARAYUZ 08 — Durum Paneli 🧭", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\tabx.js","--status","#tabloStatus","--fields","total,filtered,page,updatedAt"] },
+    { "label": "ARAYUZ 09 — Export Fonksiyonları 📤", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\export.js"] },
+    { "label": "ARAYUZ 10 — QA: Tablo & Filtre ✅", "type": "process", "command": "node", "args": ["C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js"] },
+    { "label": "ARAYUZ (Full Pipeline)", "detail": "Input → CSS → Container → Tablo → Renk → Filtre → Sıralama → Durum → Export → QA", "dependsOn": ["ARAYUZ 01 — Input Doldurma 🎨","ARAYUZ 02 — CSS Uygulama 👗","ARAYUZ 03 — Container Sağla 🧱","ARAYUZ 04 — Tablo İnşa 🧩","ARAYUZ 05 — Renk Kuralları 🌈","ARAYUZ 06 — Filtre Modülü 🔍","ARAYUZ 07 — Sıralama ⬇️","ARAYUZ 08 — Durum Paneli 🧭","ARAYUZ 09 — Export Fonksiyonları 📤","ARAYUZ 10 — QA: Tablo & Filtre ✅"], "dependsOrder": "sequence", "group": "build" }
+  ]
+}

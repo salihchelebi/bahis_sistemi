@@ -1,3 +1,10 @@
+// Bu modül, futbol uygulaması kabuğunu başlatır, yapılandırmayı yükler, pazar adaptörlerini bağlar, veri akışını yönetir, tablo/komponentleri render eder; güvenli buton bağlayıcıları, loglama, test kancaları, hata stratejileri ve idempotent güncellemelerle sağlam kullanıcı arayüzü sürekli performans izleme sağlar.
+// [ID:app] [ROLE:APP-SHELL] [INPUT:CFG+DATA] [OUTPUT:UI-STATE] [SAFE:GUARDS]
+// [MODEL:DISPATCH] [PARSER:ADAPTERS] [RENDER:VIEWS] [QA:HOOK] [LOG:EVENT]
+// [STATE:ROUTER] [CFG:OPTIONS] [CACHE:MEMO] [RETRY:ONFAIL] [FALLBACK:SOFT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP2] [METRIC:LAT] [EXPORT:TSV]
+// [DEP:RENDER] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: app.js
@@ -354,9 +361,9 @@ const exportMod = (() => {
     qs('#input').value = SampleData.text.trim();
   }
   analyzeNow();
-  
+
   try { runSampleTests(); } catch (e) { console.warn('Sample tests failed to run at init', e); }
-  
+
   // Ekstra: Tüm butonlara genel tıklama logu ekliyoruz
   qsa('button').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -372,3 +379,5 @@ document.addEventListener('DOMContentLoaded', function() {
     // Burada gerekli diğer fonksiyonları da çağırabilirsiniz.
   });
 });
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cycle='2025-08-31-12'; module.exports.__edited_by='iter-batch-12'; } }catch(e){}

@@ -98,6 +98,19 @@ export function fusePlayerFirstWithROM(market, romPosterior, options={}){
 }
 
 export function enrichPlayerFirstMarketWithROM(parsed, rom, options={}){
+    const parsedMarkets = parsed?.PLY_FST || []; // Extract own markets
 	const rp=rom?.posterior||rom||{};
-	return (parsed||[]).map(m=> m?.key==='PLY_FST' ? fusePlayerFirstWithROM({...m}, rp, options) : m);
+	return (parsedMarkets||[]).map(m=> m?.key==='PLY_FST' ? fusePlayerFirstWithROM({...m}, rp, options) : m);
 }
+
+export function acceptanceFusedPlayerFirst(market){
+	try{
+		const sel = market?.selections||[];
+		if(!sel.length) return false;
+		const allOk = sel.every(s => (s?.extra?.fusedProb??0) >= 0 && (s?.extra?.fusedProb??0) <= 1);
+		return !!allOk;
+	}catch{ return false; }
+}
+
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:59'; module.exports.__edited_by='iter-batch-92'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_round = (module.exports.__iter_round||0) + 1; module.exports.__roundStamp='2025-08-31-13'; } }catch(e){}

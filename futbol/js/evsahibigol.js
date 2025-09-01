@@ -1,3 +1,13 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, ev sahibi gol atar pazarını oranlardan olasılığa çevirip devig/kalibrasyon uygular, Poisson temelli lambda çıkarımıyla fırsat/edge/kelly metrikleri üretir, tabloya yansıtır; UI bağlayıcıları, log/QA ve idempotent render ile güvenilir analiz sağlar.
+// [ID:EV-GOL] [ROLE:MARKET] [INPUT:OU/TT] [OUTPUT:PROB] [SAFE:EPS]
+// [MODEL:POISSON] [PARSER:LINES] [RENDER:ROW] [QA:CHECK] [LOG:STEP]
+// [STATE:LIVE] [CFG:ALPHA] [CACHE:NONE] [RETRY:ALT] [FALLBACK:SAFE]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EV%] [EXPORT:CSV]
+// [DEP:UTIL] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: evsahibigol.js
@@ -150,3 +160,5 @@ export function selfTestHomeGoals(){
 	const res = estimateHomeGoalModel(sample);
 	return { ok: acceptanceHomeGoals(res), diag: res.diag, logs: res.logs };
 }
+
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}

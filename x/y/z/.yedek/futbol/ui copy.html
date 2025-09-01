@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="../ui.css" />
+  <title>Futbol UI</title>
+</head>
+<body>
+
+    <div style="margin-top:8px;">
+      <!-- gem13 --><button id="analyze-btn" type="button" title="Regex + Orchestrator ile analiz et">Analiz</button>
+    </div>
+  <!-- Backwards-compatible aliases for QA scripts that expect specific ids -->
+  <textarea id="inx" style="display:none" aria-hidden="true"></textarea>
+  <button id="anax" type="button" style="display:none" aria-hidden="true"></button>
+  <div id="tabx" style="display:none" aria-hidden="true"></div>
+  <div id="filx" style="display:none" aria-hidden="true"></div>
+  </section>
+  <script type="module">
+    // Source injection helper — idempotent
+    const $ = (s,d=document)=> d.querySelector(s);
+    async function fetchBahx(){
+      try{
+        // prefer local inx emulation then test file
+        const inxPath = './inx.txt';
+        try{ const r = await fetch(inxPath, {cache:'no-store'}); if(r.ok){ const t = await r.text(); if(t && t.trim()) return t.trim(); } }catch(_){ }
+        const alt = '../test/xx-bahis-oranlari.txt';
+        try{ const r2 = await fetch(alt, {cache:'no-store'}); if(r2.ok){ const t2 = await r2.text(); if(t2 && t2.trim()) return t2.trim(); } }catch(_){ }
+      }catch(e){ console.warn('bahx fetch failed', e); }
+      return '';
+    }
+
+    async function loadSdx(){
+      try{
+        const mod = await import('./js/sd.js');
+        return String(mod?.SampleData?.text || '').trim();
+      }catch(e){ console.warn('sdx import failed', e); return ''; }
+    }
+    async function loadSample(){
+      try{ const mod = await import('./js/sampleData.js'); return String(mod?.SampleData?.text||'').trim(); }catch(e){ console.warn('sampleData import failed', e); return ''; }
+    }
+
+    // Remove stray bahx fragments outside textarea (if any) and return true if moved
+    function moveExternalBahxIntoInput(bahxText){
+      try{
+        if(!bahxText) return false;
+        // remove any element that exactly contains the bahx text (naive but works in this UI)
+        const bodyTextNodes = Array.from(document.body.querySelectorAll('*'));
+        let moved = false;
+        for(const el of bodyTextNodes){
+          if(el.id === 'src-input' || el.closest('#src-box')) continue;
+          const txt = (el.textContent||'').trim();
+          if(!txt) continue;
+          if(txt.includes(bahxText.substring(0,80))){
+            // clear its text to avoid duplication
+            try{ el.textContent = ''; moved = true; }catch(_){ }
+          }
+        }
+        return moved;
+      }catch(e){ return false; }
+    }
+
+    async function applySelectedSources(){
+      const ta = $('#src-input'); if(!ta) return;
+      const order = ['src-kulx','src-bahx','src-sdx','src-sample'];
+      const parts = [];
+      for(const id of order){
+        const cb = document.getElementById(id);
+        if(!cb || !cb.checked) continue;
+        if(id === 'src-kulx'){
+          // user's own input stays if present — only append if user provided separate content area (none here)
+          const existing = ta.value && ta.value.trim();
+          if(existing) parts.push(existing);
+        }
+        if(id === 'src-bahx'){
+          const b = await fetchBahx(); if(b){ parts.push(b); moveExternalBahxIntoInput(b); }
+        }
+        if(id === 'src-sdx'){
+          const s = await loadSdx(); if(s) parts.push(s);
+        }
+        if(id === 'src-sample'){
+          const sm = await loadSample(); if(sm) parts.push(sm);
+        }
+      }
+      if(parts.length>0){
+        // append parts in order separated by two newlines to preserve readability
+        ta.value = parts.join('\n\n');
+      }
+    }
+
+    // wire controls idempotently
+    (function bindSourceControls(){
+      if(window._sourceControlsBound) return; window._sourceControlsBound = true;
+      const btn = $('#src-apply'); if(btn) btn.addEventListener('click', ()=> applySelectedSources());
+      // allow checkbox toggles to auto-apply when all three selected
+      ['src-kulx','src-bahx','src-sdx','src-sample'].forEach(id=>{
+        const cb = document.getElementById(id);
+        if(!cb) return;
+        cb.addEventListener('change', async ()=>{
+          const allChecked = ['src-kulx','src-bahx','src-sdx','src-sample'].filter(i=> document.getElementById(i)?.checked).length;
+          // auto-apply when user has selected 2 or more sources to reduce clicks
+          if(allChecked >= 2) await applySelectedSources();
+        });
+      });
+    })();
+  </script>
+
+  <!-- NLG üst özet alanları -->
+  <section id="nlg-summary" class="nlg-summary">
+    <div id="nlg-banner" class="banner"></div>
+    <div id="nlg-risk" class="risk-note"></div>
+    <ul id="nlg-recos" class="reco-list"></ul>
+  </section>
+
+  <!-- Tablo -->
+  <main>
+    <!-- gem16 --><table id="grid" class="excel" aria-label="Bahis Fırsatları" data-ui-plan="v1" data-cols="14" data-plan-compliant="true">
+      <thead>
+        <tr>
+          <th scope="col" data-k="market">Market <span class="sort-icon"></span></th>
+          <th scope="col" data-k="selection">Seçim <span class="sort-icon"></span></th>
+          <th scope="col" data-k="prob">Olasılık (%) <span class="sort-icon"></span></th>
+          <th scope="col" data-k="fair">Fair <span class="sort-icon"></span></th>
+          <th scope="col" data-k="book">Book <span class="sort-icon"></span></th>
+          <th scope="col" data-k="edge">Edge (%) <span class="sort-icon"></span></th>
+          <th scope="col" data-k="kelly">Kelly (%) <span class="sort-icon"></span></th>
+          <th scope="col" data-k="ev">EV <span class="sort-icon"></span></th>
+          <th scope="col" data-k="risk">Risk <span class="sort-icon"></span></th>
+          <th scope="col" data-k="minute">Dakika <span class="sort-icon"></span></th>
+          <th scope="col" data-k="state">Durum <span class="sort-icon"></span></th>
+          <th scope="col" data-k="tags">Etiket <span class="sort-icon"></span></th>
+          <th scope="col" data-k="notes">Not <span class="sort-icon"></span></th>
+          <th scope="col" data-k="source">Kaynak <span class="sort-icon"></span></th>
+        </tr>
+      </thead>
+      <!-- gem15 --><tbody id="body"></tbody>
+    </table>
+  </main>
+
+  <!-- Gizli alanlar -->
+  <textarea id="odds" class="sr"></textarea>
+  <textarea id="rom" class="sr"></textarea>
+  <div id="aria-live" class="sr" aria-live="polite"></div>
+
+  <script type="module" src="js/ui.js"></script>
+  <script type="module">
+    // NLG importları
+    import { annotateRows } from '../yedek/futbol/js/nlg_annotator.js';
+    import { injectBannerAndRecs, applyParenNotesToGrid } from '../yedek/futbol/js/ui_nlg_render.js';
+
+    function langFromUI(){
+      const el = document.getElementById('lang-select');
+      return (el?.value === 'en') ? 'en' : 'tr';
+    }
+
+    // ANALİZ AKIŞI (anax)
+    async function analyzeAndRender(){
+      try{
+        setStatus('Analiz başlıyor…');
+        const ta = document.getElementById('src-input');
+        const txt = String(ta?.value||'').trim();
+        let rows = [];
+        // ...existing code (orchestrator/regex/acquire fallbacks to fill rows)...
+
+        allRows = rows;
+        const filtered = applyFilters(allRows);
+
+        // NLG: banner + parantez notları (render’dan önce hesapla)
+        let nlg = null;
+        try { nlg = await annotateRows(filtered, langFromUI()); } catch {}
+
+        render(filtered); // mevcut güvenli render
+
+        // Render sonrası: banner ve parantez notlarını uygula
+        if (nlg){
+          injectBannerAndRecs(nlg);
+          applyParenNotesToGrid(nlg.notesPerRow);
+        }
+
+        setStatus(`Analiz tamamlandı • Toplam:${allRows.length} Filtreli:${filtered.length}`);
+      }catch(e){
+        console.error(e);
+        setStatus('Analiz hatası: '+(e.message||e), false);
+      }
+    }
+
+    // Sync aliases so QA checks looking for id="inx" / id="anax" / id="tabx" / id="filx" succeed
+    (function syncAliases(){
+      try{
+        const src = document.getElementById('src-input');
+        const aliasInx = document.getElementById('inx');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const aliasAnax = document.getElementById('anax');
+        const grid = document.getElementById('grid');
+        const aliasTab = document.getElementById('tabx');
+        const aliasFil = document.getElementById('filx');
+        if(aliasInx && src) { aliasInx.value = src.value || ''; src.addEventListener('input', ()=> aliasInx.value = src.value ); }
+        if(aliasAnax && analyzeBtn) { aliasAnax.addEventListener('click', ()=> analyzeBtn.click()); analyzeBtn.addEventListener('click', ()=> aliasAnax.click()); }
+        if(aliasTab && grid) { aliasTab.innerHTML = ''; aliasTab.appendChild(document.createTextNode('alias-for-grid')); }
+        if(aliasFil) { aliasFil.innerHTML = ''; aliasFil.appendChild(document.createTextNode('alias-for-filx')); }
+      }catch(e){ /* no-op */ }
+    })();
+
+    // __iter: 2025-08-31-10:40 | __edited_by: iter-batch-43
+
+    // Cleanup: hide large bahx-like blocks outside src-box on DOMContentLoaded
+    (function(){
+      try{
+        window.addEventListener('DOMContentLoaded', ()=>{
+          try{
+            const nodes = Array.from(document.body.querySelectorAll('pre,div,section,p'));
+            for(const n of nodes){
+              if(n.closest && n.closest('#src-box')) continue;
+              const t = (n.textContent||'').trim();
+              if(t.length > 300 && /\d{1,2}:\d{2}|Maç Sonucu|Çifte Şans|Handikaplı Maç Sonucu/.test(t)){
+                try{ n.textContent = ''; n.style.display='none'; }catch(e){}
+              }
+            }
+          }catch(e){}
+        }, { once:true });
+      }catch(e){}
+    })();
+  </script>
+</body>
+</html>

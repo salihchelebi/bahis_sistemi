@@ -1,0 +1,360 @@
+[
+  {
+    "id": "NLG-01",
+    "group": "NLG Entegrasyon",
+    "instruction": "Bunu oku bu dosya tüm sistemin nasıl çalıştığını en ince detayına kadar metaforik anlatım ile gösterir oku ve hafızaya kaydet: C:\\codes\\bahis\\.vscode\\CELEBI-BAHIS-FIRMASI.md",
+    "read": {
+      "path": "C:\\codes\\bahis\\.vscode\\CELEBI-BAHIS-FIRMASI.md",
+      "memo_label": "MEMO:CELEBI-BAHIS-FIRMASI",
+      "cache": true
+    },
+    "rd_todos": ["Edge-etiketleri", "Risk bandı kalibr.", "Lig-özelleştirme", "Playoff kuralı", "Haftalık A/B"]
+  },
+  {
+    "id": "NLG-02",
+    "group": "NLG Entegrasyon",
+    "instruction": "nlg_annotator.js ekle; banner+öneriler+sütun notları üret.",
+    "create": {
+      "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\nlg_annotator.js",
+      "signature": "export async function annotateRows",
+      "content_from_doc": "above"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\nlg_annotator.js", "pattern": "annotateRows" } },
+    "rd_todos": ["PB kuralları ↑", "Lig/kupa farkı", "Kadro haberleri girişi", "Odds distro analizi", "NLG kalite metrik"]
+  },
+  {
+    "id": "NLG-03",
+    "group": "UI",
+    "instruction": "ui_nlg_render.js ekle; banner ve parantez notlarını bas.",
+    "create": {
+      "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\ui_nlg_render.js",
+      "signature": "injectBannerAndRecs",
+      "content_from_doc": "above"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\ui_nlg_render.js", "pattern": "withParenNote" } },
+    "rd_todos": ["ARIA labels", "Karanlık/aydınlık tema", "Satır hover-help", "Mobil optimizasyon", "Print-styles"]
+  },
+  {
+    "id": "SEC-04",
+    "group": "Güvenlik",
+    "instruction": "server.js ekle; IP beyaz liste + session + login.",
+    "create": {
+      "path": "C:\\codes\\bahis\\server.js",
+      "signature": "express-session + /auth/login",
+      "content_from_doc": "previous_login_server"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\server.js", "pattern": "/auth/login" } },
+    "rd_todos": ["HTTPS zorunlu", "Redis session", "CSRF token", "Helmet başlıkları", "Audit log"]
+  },
+  {
+    "id": "SEC-05",
+    "group": "Güvenlik",
+    "instruction": "gen-hash.js ekle; argon2 hash üret.",
+    "create": {
+      "path": "C:\\codes\\bahis\\gen-hash.js",
+      "signature": "argon2.hash",
+      "content_from_doc": "previous_login_hash"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\gen-hash.js", "pattern": "argon2.hash" } },
+    "rd_todos": ["Pepper ekle", "Şifre politikası", "Çift faktör (ops.)", "Deneme limit strateji", "IP lockout"]
+  },
+  {
+    "id": "SEC-06",
+    "group": "Güvenlik",
+    "instruction": ".env güncelle; IP_WHITELIST ve LOGIN_* alanları.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\.vscode\\.env",
+      "ensure_lines": [
+        "IP_WHITELIST=176.88.101.249",
+        "LOGIN_USER=salihcelebi",
+        "LOGIN_PASS_HASH="
+      ]
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\.vscode\\.env", "pattern": "IP_WHITELIST=.*176\\.88\\.101\\.249" } },
+    "rd_todos": ["Whitelist çoklu", "CIDR desteği", "IPv6 ekle", "Proxy güven listesi", "Env şifreleme"]
+  },
+  {
+    "id": "UI-07",
+    "group": "UI",
+    "instruction": "login.html ekle; whitelisted IP’de bypass mesajı.",
+    "create": {
+      "path": "C:\\codes\\bahis\\futbol\\login.html",
+      "signature": "id=\"nlg-banner\" (yok) ama login kartı var",
+      "content_from_doc": "previous_login_html"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\login.html", "pattern": "Giriş" } },
+    "rd_todos": ["reCAPTCHA (ops.)", "Klavye enter", "Şifre görünürlük", "Hata animasyonu", "i18n metinleri"]
+  },
+  {
+    "id": "UI-08",
+    "group": "UI",
+    "instruction": "login.js ekle; 3 hatada güvenlik soruları listele.",
+    "create": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\login.js",
+      "signature": "fetch('/auth/login')",
+      "content_from_doc": "previous_login_js"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\login.js", "pattern": "/auth/login" } },
+    "rd_todos": ["Enter submit", "CapsLock uyarısı", "Deneme sayacı UI", "Güvenli yönlendirme", "Toast mesajları"]
+  },
+  {
+    "id": "ANA-09",
+    "group": "Analiz",
+    "instruction": "ou.js ekle; OU pazarını normalize et.",
+    "create": {
+      "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\ou.js",
+      "signature": "export function isOU",
+      "content_from_doc": "above"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\ou.js", "pattern": "export function isOU" } },
+    "rd_todos": ["Liga göre eşik", "Top çizgileri 2.25/2.75", "Vig düzeltmesi", "Model uyumu", "Unit test"]
+  },
+  {
+    "id": "ANA-10",
+    "group": "Analiz",
+    "instruction": "tt.js ekle; takım toplamları modülü.",
+    "create": {
+      "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\tt.js",
+      "signature": "export function isTT",
+      "content_from_doc": "above"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\tt.js", "pattern": "export function isTT" } },
+      "rd_todos": ["Ev/dep form kats.", "xG dağılımı", "Tempo ayarı", "Sakatlık ağırlığı", "Unit test"]
+  },
+  {
+    "id": "GOV-11",
+    "group": "Yayın Onayı",
+    "instruction": "ceo.js ekle; publish kontrolü.",
+    "create": {
+      "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\ceo.js",
+      "signature": "export function approvePublish",
+      "content_from_doc": "above"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\ceo.js", "pattern": "approvePublish" } },
+    "rd_todos": ["Eşikler YAML", "Acil fren butonu", "Metin onayı i18n", "Log’a imza", "Webhook (onay)"]
+  },
+  {
+    "id": "QA-12",
+    "group": "Kalite",
+    "instruction": "testekekibi.js ekle; 25 kişilik özet.",
+    "create": {
+      "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\testekekibi.js",
+      "signature": "export async function runQA",
+      "content_from_doc": "above"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\yedek\\futbol\\js\\testekekibi.js", "pattern": "runQA" } },
+    "rd_todos": ["Kişi bazlı rol", "Hata sınıfları", "Trend raporu", "Stres testi", "CI entegrasyonu"]
+  },
+  {
+    "id": "NLG-13",
+    "group": "NLG",
+    "instruction": "ui.html içine nlg-summary bölümü ekle.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\ui.html",
+      "ensure_block": "<section id=\"nlg-summary\""
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\ui.html", "pattern": "id=\\\"nlg-summary\\\"" } },
+    "rd_todos": ["Kapanır panel", "Renk teması", "PDF’e yazdır", "Kısa/uzun mod", "Yerel saklama"]
+  },
+  {
+    "id": "NLG-14",
+    "group": "NLG",
+    "instruction": "ui.js render’ına parantez içi notları ekle.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\ui.js",
+      "hint": "withParenNote kullan; cellText fonksiyonu ile",
+      "marker": "withParenNote("
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\ui.js", "pattern": "withParenNote" } },
+    "rd_todos": ["Hücre kısaltma", "Uzun metin tooltip", "Sayı formatı", "Negatif renklendirme", "Copy-to-clipboard"]
+  },
+  {
+    "id": "I18N-15",
+    "group": "Dil",
+    "instruction": "Lang seçici (tr/en) yoksa ekle.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\ui.html",
+      "ensure_block": "<select id=\"lang-select\">"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\ui.html", "pattern": "id=\\\"lang-select\\\"" } },
+    "rd_todos": ["Dil kalıcılık", "3. dil (de)", "Sayısal format", "Tarih format", "Yerel para gösterimi"]
+  },
+  {
+    "id": "DOC-16",
+    "group": "Belgeleme",
+    "instruction": "XX-meslekler.md yoksa oluştur; rolleri ve yolları yaz.",
+    "create": {
+      "path": "C:\\codes\\bahis\\XX-meslekler.md",
+      "signature": "Kim Kimdir?",
+      "content": "# Kim Kimdir? (Dosya–Karakter–Görev)\n\n- OU: yedek/futbol/js/ou.js → Üst-Alt Uzmanı\n- TT: yedek/futbol/js/tt.js → Takım Golcüsü\n- CEO: yedek/futbol/js/ceo.js → Nihai Onay\n- QA: yedek/futbol/js/testekekibi.js → 25 kişilik ekip\n- NLG: yedek/futbol/js/nlg_*.js → Doğal dil katmanı\n"
+    },
+    "skip_if": { "file_exists": "C:\\codes\\bahis\\XX-meslekler.md" },
+    "rd_todos": ["Şema diyagramı", "Sorumluluk matrisi", "Çağrı grafiği", "Log örnekleri", "Sık hatalar"]
+  },
+  {
+    "id": "ENV-17",
+    "group": "ENV",
+    "instruction": "CHATGPT_API_KEY boşsa uyarı bırak.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\.vscode\\.env",
+      "ensure_lines": ["CHATGPT_API_KEY="]
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\.vscode\\.env", "pattern": "^CHATGPT_API_KEY=.+$" } },
+    "rd_todos": ["Anahtar rotasyonu", "Kota uyarısı", "Ortam bazlı anahtar", "Hata fallback", "Maliyet metriği"]
+  },
+  {
+    "id": "NLG-18",
+    "group": "NLG",
+    "instruction": "xterimler.js’ye LEXICON/PHRASEBOOK başlatıcı ekle.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\xterimler.js",
+      "ensure_lines": ["globalThis.LEXICON", "globalThis.PHRASEBOOK"]
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\xterimler.js", "pattern": "globalThis\\.LEXICON" } },
+    "rd_todos": ["Sürümleme", "Yedek alma", "Diff aracı", "Girdi doğrulama", "JSON export"]
+  },
+  {
+    "id": "ANA-19",
+    "group": "Analiz",
+    "instruction": "orchestrator → OU/TT modüllerini çağırma noktası ekle.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\orchestrator.js",
+      "hint": "flattenMarkets öncesi, ou/tt normalize çağrıları",
+      "marker": "flattenMarkets("
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\orchestrator.js", "pattern": "ou\\.js|tt\\.js" } },
+    "rd_todos": ["Sıra/öncelik kuralı", "Hata toleransı", "Performans ölçümü", "Pazar kapsama oranı", "A/B pazar testi"]
+  },
+  {
+    "id": "QA-20",
+    "group": "Kalite",
+    "instruction": "Her 4 adımda testekekibi.runQA tetiklenmeli (ui.js).",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\ui.js",
+      "hint": "analyze flow içinde her bloktan sonra runQA(snapshot)",
+      "marker": "runQA("
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\ui.js", "pattern": "runQA\\(" } },
+    "rd_todos": ["Snapshot şeması", "Hata sınıfları", "Rapor CSV", "UI test panel", "Webhook bildirim"]
+  },
+  {
+    "id": "PUB-21",
+    "group": "Yayın",
+    "instruction": "ceo.approvePublish sonucu onaysızsa render iptal uyarısı.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\ui.js",
+      "hint": "render öncesi approvePublish(...) kontrolü",
+      "marker": "approvePublish("
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\ui.js", "pattern": "approvePublish\\(" } },
+    "rd_todos": ["Onay detay modal", "Gerekçe linkleri", "Tekrar dene akışı", "Çıktı PDF", "Log imzası"]
+  },
+  {
+    "id": "EXP-22",
+    "group": "Dışa Aktarım",
+    "instruction": "CSV/TSV butonlarının i18n metinlerini sözlüğe al.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\ui.html",
+      "hint": "btn-export-* title/text → sözlük anahtarları",
+      "marker": "btn-export"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\ui.html", "pattern": "btn-export" } },
+    "rd_todos": ["XLSX desteği", "Sütun seçici", "Sayfa/delil modu", "İmzalı rapor", "Paylaş linki"]
+  },
+  {
+    "id": "PERF-23",
+    "group": "Performans",
+    "instruction": "UI render’da pageSlice ve virtualization eşiğini ayarla.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\ui.js",
+      "hint": "büyük veri için virtualization",
+      "marker": "pageSlice("
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\ui.js", "pattern": "virtual" } },
+    "rd_todos": ["İzleme FPS", "Chunk boyutu", "Idle prefetch", "WebWorker parse", "Memoize filtre"]
+  },
+  {
+    "id": "UX-24",
+    "group": "Kullanılabilirlik",
+    "instruction": "Sütun başlıklarına sıralama ikonları ekle.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\ui.html",
+      "hint": "thead th içine ▲/▼",
+      "marker": "<thead"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\ui.html", "pattern": "▲|▼" } },
+    "rd_todos": ["Klavye kısayol", "Varsayılan sıralama", "Çoklu sıralama", "Sıralama reset", "Görsel vurgu"]
+  },
+  {
+    "id": "UX-25",
+    "group": "Kullanılabilirlik",
+    "instruction": "Hücre üzerine gelince tooltip (3 metafor) göster.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\ui.js",
+      "hint": "title=metaphors(term).join(' • ')",
+      "marker": "title="
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\ui.js", "pattern": "metaphors\\(" } },
+    "rd_todos": ["HTML tooltip", "Mobil long-press", "Kısa/uzun mod", "Tema uyumu", "Görsel ikonlar"]
+  },
+  {
+    "id": "I18N-26",
+    "group": "Dil",
+    "instruction": "turkceci/tasarimci/tooltip helper’da 1000 limit kuralını doğrula.",
+    "verify": {
+      "paths": [
+        "C:\\codes\\bahis\\yedek\\futbol\\js\\turkceci.js",
+        "C:\\codes\\bahis\\yedek\\futbol\\js\\tasarimci.js",
+        "C:\\codes\\bahis\\yedek\\futbol\\js\\turkceci_tooltip_helper.js"
+      ],
+      "pattern": "TERMS_LIMIT = 1000"
+    },
+    "skip_if": { "all_files_contain": true },
+    "rd_todos": ["Sayaç UI", "Sınır uyarı banner", "Limit artırma ops.", "Sözlük temizliği", "Arşivleme"]
+  },
+  {
+    "id": "SEC-27",
+    "group": "Güvenlik",
+    "instruction": "TRUST_PROXY=true ise X-Forwarded-For kabul et.",
+    "verify": {
+      "path": "C:\\codes\\bahis\\server.js",
+      "pattern": "app.set('trust proxy', true)"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\server.js", "pattern": "trust proxy" } },
+    "rd_todos": ["Proxy beyaz liste", "CF aralığı", "IP doğrulama", "Log IP kaydı", "Şüpheli uyarı"]
+  },
+  {
+    "id": "QA-28",
+    "group": "Kalite",
+    "instruction": "runQA sonuçlarını raporcu.js ile kısa özetle (log).",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\js\\ui.js",
+      "hint": "summarizeQA(testResult)",
+      "marker": "summarizeQA("
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\js\\ui.js", "pattern": "summarizeQA\\(" } },
+    "rd_todos": ["UI rapor paneli", "İndirilebilir rapor", "Haftalık özet", "Slack webhook", "İmza/versiyon"]
+  },
+  {
+    "id": "NLG-29",
+    "group": "NLG",
+    "instruction": "PHRASEBOOK’a en az 5 yeni senaryo ekle.",
+    "patch": {
+      "path": "C:\\codes\\bahis\\xterimler.js",
+      "ensure_lines": ["PHRASEBOOK['", "posEV", "negEV", "BTTS:"]
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\xterimler.js", "pattern": "PHRASEBOOK\\['.*posEV" } },
+    "rd_todos": ["Lig özel cümleler", "Derbi modu", "Form penceresi", "Şut kalitesi etkisi", "Tempo/saha durumu"]
+  },
+  {
+    "id": "UX-30",
+    "group": "Kullanılabilirlik",
+    "instruction": "nlg-summary için basit CSS bloğu ekle (ui.css).",
+    "patch": {
+      "path": "C:\\codes\\bahis\\futbol\\css\\ui.css",
+      "ensure_block": ".nlg-summary{"
+    },
+    "skip_if": { "file_contains": { "path": "C:\\codes\\bahis\\futbol\\css\\ui.css", "pattern": "\\.nlg-summary\\{" } },
+    "rd_todos": ["Tema varyantları", "Animasyon", "Dar ekran yerleşimi", "Yazdırma düzeni", "Kontrast testi"]
+  }
+]

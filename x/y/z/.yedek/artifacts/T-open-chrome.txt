@@ -1,0 +1,9 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: T-open-chrome.txt
+# Konum: C:\codes\bahis\artifacts\T-open-chrome.txt
+Kullanım:
+Çift tıklayın: run_chrome.bat (veya PowerShell ile: pwsh open_in_chrome.ps1)
+Bu, yerel `bahis.html` dosyasını yüklü Chrome örneğinde yeni bir sekmede açacaktır.
+
+Not: Eğer Chrome farklı bir klasöre kurulmuşsa, `open_in_chrome.ps1` içindeki $chromePath değişkenini güncelleyin.

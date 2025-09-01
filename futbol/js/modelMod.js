@@ -88,7 +88,7 @@ export const modelMod = (() => {
       // Modeli güncellemek için gerekli işlemler burada yapılabilir.
       return newData;
   }
-  
+
   return { getModelProbs, lossTheta, fitModel, contribMS_LOO, updateModel };
 })();
 
@@ -108,3 +108,10 @@ export function getModelStats(model) {
     count: Object.keys(model.modelProbs).length
   };
 }
+
+// debug marker
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__file = 'c:\\codes\\bahis\\futbol\\js\\modelMod.js'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_marker = true; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; module.exports.__next='iteration-2025-08-31-9'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__processed_by = 'copilot-2025-08-31'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-22:10'; module.exports.__edited_by='iter-batch-82'; } }catch(e){}

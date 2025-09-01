@@ -1,0 +1,92 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: ciftesans.html
+Konum: C:\codes\bahis\futbol\htmls\ciftesans.html
+-->
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>Çifte Şans Analizi</title>
+  <link rel="stylesheet" href="../ui.css" />
+  <style>
+:root{ --accent: hsl(275 75% 50%); }
+.doc-hide input, .doc-hide textarea, .doc-hide button { display:none !important; }
+.doc-hide h1, .doc-hide h2, .doc-hide .legacy, .doc-hide #analyzeBtn, .doc-hide #odds { display:none !important; }
+#docMount{margin:8px 0} .doc-head{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;color:#cfe7ff}
+.doc-head .h{background:#0e1b2d;border:1px solid #1e3355;padding:8px 10px;border-radius:10px;font-weight:600}
+.doc-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px}
+.doc-card{border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,.25);background:#12161c}
+.doc-title{padding:10px 12px;color:#fff;font-weight:700;font-size:15px;background:var(--accent)}
+.doc-body{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-top:1px solid #1e3355}
+.doc-pill{background:#0e1b2d;border-right:1px solid #1e3355;color:#e9f4ff;padding:10px;font-size:12px;display:flex;align-items:center;min-height:48px}
+@media (max-width:900px){.doc-head{grid-template-columns:1fr 1fr}.doc-body{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.doc-head,.doc-body{grid-template-columns:1fr}}
+</style>
+<div id="docMount" class="doc-hide">
+	<div class="doc-head">
+		<div class="h" title="• Bahis firmalarının kullandığı yaygın ana pazar türüdür.">ANABAHİS ADI</div>
+		<div class="h" title="• Seçilmesi önerilen oyun/sonuçtur.">ALT BAHİS ADI</div>
+		<div class="h" title="• Model Olasılığı (P). • Fair=1/P. • EV%=(Oran×P−1)×100.">BİLİMSEL GÖSTERGELER</div>
+		<div class="h" title="• |Book − Fair| / Fair × 100.">STANDART SAPMA</div>
+	</div>
+	<div class="doc-grid" id="docGrid"></div>
+	<p id="docInfo" style="color:#cfe7ff;margin-top:8px">Doküman modu: UI’dan veri bekleniyor.</p>
+</div>
+<script>
+/* filepath: c:\codes\bahis\futbol\htmls\ciftesans.html (doc-mode) */
+(function(){
+	const MARKET_ID='CS', ACCENT='hsl(275 75% 50%)';
+	function ensureStyles(){ if(document.getElementById('docStyles')) return; const st=document.createElement('style'); st.id='docStyles'; st.textContent=`:root{--accent:${ACCENT}}.doc-hide input,.doc-hide textarea,.doc-hide button,.doc-hide #odds,.doc-hide #analyzeBtn,.doc-hide h1,.doc-hide h2{display:none!important}#docMount{margin:8px 0}.doc-head{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;color:#cfe7ff}.doc-head .h{background:#0e1b2d;border:1px solid #1e3355;padding:8px 10px;border-radius:10px;font-weight:600}.doc-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:8px}.doc-card{border-radius:12px;overflow:hidden;border:1px solid rgba(0,0,0,.25);background:#12161c}.doc-title{padding:10px 12px;color:#fff;font-weight:700;font-size:15px;background:var(--accent)}.doc-body{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;border-top:1px solid #1e3355}.doc-pill{background:#0e1b2d;border-right:1px solid #1e3355;color:#e9f4ff;padding:10px;font-size:12px;display:flex;align-items:center;min-height:48px}@media (max-width:900px){.doc-head{grid-template-columns:1fr 1fr}.doc-body{grid-template-columns:1fr 1fr}}@media (max-width:520px){.doc-head,.doc-body{grid-template-columns:1fr}}`; document.head.appendChild(st); }
+	function ensureMount(){ let m=document.getElementById('docMount'); if(!m){ m=document.createElement('div'); m.id='docMount'; m.innerHTML=`<div class="doc-head"><div class="h" title="• Bahis firmalarının kullandığı yaygın ana pazar türüdür.">ANABAHİS ADI</div><div class="h" title="• Seçilmesi önerilen oyun/sonuçtur.">ALT BAHİS ADI</div><div class="h" title="• Model Olasılığı (P). • Fair=1/P. • EV%=(Oran×P−1)×100.">BİLİMSEL GÖSTERGELER</div><div class="h" title="• |Book − Fair| / Fair × 100.">STANDART SAPMA</div></div><div class="doc-grid" id="docGrid"></div><p id="docInfo" style="color:#cfe7ff;margin-top:8px">UI’dan veri bekleniyor.</p>`; document.body.appendChild(m);} return m; }
+	function color(ev){ if(!(typeof ev==='number')) return 'linear-gradient(90deg,#3a3f4b,#2a2f3b)'; if(ev>=10) return 'linear-gradient(90deg,hsl(100 70% 35%),hsl(100 70% 30%))'; if(ev>0) return 'linear-gradient(90deg,hsl(95 60% 35%),hsl(95 60% 28%))'; if(ev>-10) return 'linear-gradient(90deg,hsl(40 60% 30%),hsl(40 60% 25%))'; return 'linear-gradient(90deg,hsl(0 70% 30%),hsl(0 70% 25%))'; }
+	function sci(r){ const p=(r.p!=null)?(r.p*100).toFixed(2)+'%':'-'; const f=(r.fair!=null&&isFinite(r.fair))?r.fair.toFixed(2):'-'; const ev=(typeof r.ev==='number')?r.ev.toFixed(2)+'%':'-'; return `• P=${p} • Fair=${f} • EV=${ev}`; }
+	function render(rows){ const g=document.getElementById('docGrid'), i=document.getElementById('docInfo'); if(!g) return; g.innerHTML=''; if(!rows?.length){ if(i) i.textContent='Henüz analiz yok veya bu pazar için uygun fırsat bulunamadı.'; return; } if(i) i.textContent=''; const f=document.createDocumentFragment(); for(const r of rows){ const sd=(r.sdPct!=null&&isFinite(r.sdPct))?((r.dir||'')+r.sdPct.toFixed(2)+'%'):'-'; const c=document.createElement('div'); c.className='doc-card'; c.innerHTML=`<div class="doc-title" style="background:${color(r.ev)}">Fırsat — ${r.betLong||r.sub||'-'}</div><div class="doc-body"><div class="doc-pill">${r.main||'-'}</div><div class="doc-pill">${r.betLong||r.sub||'-'}</div><div class="doc-pill">${sci(r)}</div><div class="doc-pill">${sd}</div></div>`; f.appendChild(c);} g.appendChild(f); }
+	function init(){ document.body.classList.add('doc-hide'); ensureStyles(); ensureMount(); }
+	window.addEventListener('message', ev=>{ const d=ev.data||{}; if(d.type==='market:rows'&&d.id===MARKET_ID){ init(); render(d.rows||[]); }});
+	if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', init, {once:true}); else init();
+})();
+</script>
+</body>
+</html>
+			card.innerHTML=`<div class="doc-title" style="background:${color(r.ev)}">Fırsat — ${r.betLong||r.sub||'-'}</div>
+			<div class="doc-body"><div class="doc-pill">${r.main||'-'}</div><div class="doc-pill">${r.betLong||r.sub||'-'}</div><div class="doc-pill">${sci(r)}</div><div class="doc-pill">${sdTxt}</div></div>`;
+			frag.appendChild(card);
+		}
+		grid.appendChild(frag);
+	}
+	window.addEventListener('message',(ev)=>{ const d=ev.data||{}; if(d.type!=='market:rows'||d.id!==MARKET_ID) return; render(d.rows||[]); });
+})();
+</script>
+          tableHtml += `<tr><td>${row.bahis}</td><td>${(row.olasilik*100).toFixed(2)}</td></tr>`;
+        });
+        tableHtml += `</tbody></table>`;
+        document.getElementById('cifteSansFirsatlar').innerHTML = tableHtml;
+      } catch(e) {
+        document.getElementById('cifteSansFirsatlar').innerHTML = `<span style='color:#c00;font-weight:bold'>Hata: ${e.message}</span>`;
+      }
+    };
+    /* filepath: c:\codes\bahis\futbol\htmls\ciftesans.html */
+(function(){
+	const MARKET_ID='CS';
+	function titleColor(ev){ if(!(typeof ev==='number')) return 'linear-gradient(90deg,#3a3f4b,#2a2f3b)'; if(ev>=10) return 'linear-gradient(90deg,hsl(100 70% 35%),hsl(100 70% 30%))'; if(ev>0) return 'linear-gradient(90deg,hsl(95 60% 35%),hsl(95 60% 28%))'; if(ev>-10) return 'linear-gradient(90deg,hsl(40 60% 30%),hsl(40 60% 25%))'; return 'linear-gradient(90deg,hsl(0 70% 30%),hsl(0 70% 25%))'; }
+	function sci(r){ const p=(r.p!=null)?(r.p*100).toFixed(2)+'%':'-'; const fair=(r.fair!=null&&isFinite(r.fair))?r.fair.toFixed(2):'-'; const ev=(typeof r.ev==='number')?r.ev.toFixed(2)+'%':'-'; return `• P=${p} • Fair=${fair} • EV=${ev}`; }
+	function render(rows){
+		const grid=document.getElementById('docGrid'), info=document.getElementById('docInfo'); if(!grid) return;
+		grid.innerHTML=''; if(!rows||!rows.length){ info.textContent='Henüz analiz yok veya bu pazar için uygun fırsat bulunamadı.'; return; } info.textContent='';
+		const frag=document.createDocumentFragment();
+		for(const r of rows){
+			const sdTxt=(r.sdPct!=null&&isFinite(r.sdPct)) ? (r.dir||'')+r.sdPct.toFixed(2)+'%' : '-';
+			const card=document.createElement('div'); card.className='doc-card';
+			card.innerHTML=`<div class="doc-title" style="background:${titleColor(r.ev)}">Fırsat — ${r.betLong||r.sub||'-'}</div>
+			<div class="doc-body"><div class="doc-pill">${r.main||'-'}</div><div class="doc-pill">${r.betLong||r.sub||'-'}</div><div class="doc-pill">${sci(r)}</div><div class="doc-pill">${sdTxt}</div></div>`;
+			frag.appendChild(card);
+		}
+		grid.appendChild(frag);
+	}
+	window.addEventListener('message',(ev)=>{ const d=ev.data||{}; if(d.type!=='market:rows'||d.id!=='CS') return; render(d.rows||[]); });
+})();
+  </script>
+</body>
+</html>

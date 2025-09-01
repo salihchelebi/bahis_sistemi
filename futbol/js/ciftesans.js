@@ -1,3 +1,10 @@
+// Bu modül, Çifte Şans pazarını oranlardan olasılığa çevirir, devig ve kalibrasyon uygular, Poisson/bileşik yöntemlerle tahminler üretir, tablo görünümüne yansıtır, güvenli bağlayıcılarla UI’ye entegre eder, test/QA kancalarıyla izlenebilirlik ve idempotent güncellemeler, performans metrikleri, loglama raporlama.
+// [ID:CIFTE] [ROLE:MARKET] [INPUT:ODDS] [OUTPUT:PROB] [SAFE:GUARDS]
+// [MODEL:FUSION] [PARSER:LINES] [RENDER:TABLE] [QA:ACCEPT] [LOG:TRACE]
+// [STATE:MATCH] [CFG:THRESH] [CACHE:NONE] [RETRY:PARAM] [FALLBACK:ALT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:EV%] [EXPORT:CSV]
+// [DEP:CORE] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: ciftesans.js
@@ -296,3 +303,4 @@ export function selfTestDoubleChance() {
 	const res = estimateDoubleChanceModel(sample);
 	return { ok: acceptanceDoubleChance(res), diag: res.diag, logs: res.logs };
 }
+

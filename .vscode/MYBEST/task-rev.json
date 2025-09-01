@@ -1,0 +1,26 @@
+{
+  "title": "ANALIZ Butonu - 20 Maddelik Task Revizyonu",
+  "created": "2025-09-01T00:00:00+03:00",
+  "tasks": [
+    {"id": 1, "title": "INX boşluğu kontrolü ve sampleData injeksiyonu", "ref": "anax_fixups.js#ensureInxHasData"},
+    {"id": 2, "title": "Tolerant selector listesi ile buton bağlama", "ref": "anax_fixups.js#bindAnalyzeTolerant"},
+    {"id": 3, "title": "DOM yükleme sırası güvenliği (DOMContentLoaded/Observer)", "ref": "anax_fixups.js#safeBindOnLoad"},
+    {"id": 4, "title": "Parse/regex hatalarını try/catch ile sarmala", "ref": "anax_fixups.js#safeAnalyze"},
+    {"id": 5, "title": "Eksik modül tespiti ve emülasyonu (fallback)", "ref": "anax_fixups.js#ensureModuleFallbacks"},
+    {"id": 6, "title": "ESM/CJS uyumluluk uyarıları ve küçük shim’ler", "ref": "tools/anax_repair_runner.js#fixModuleExt"},
+    {"id": 7, "title": "Dosya/path normalization ve canonicalize işlemi", "ref": "tools/anax_repair_runner.js#checkPaths"},
+    {"id": 8, "title": "Büyük girdiler için incremental parse stratejisi", "ref": "anax_fixups.js#incrementalParse"},
+    {"id": 9, "title": "Encoding ve CRLF normalizasyonu", "ref": "anax_fixups.js#normalizeInputText"},
+    {"id":10, "title": "Buton görünürlüğü / overlap kontrolü", "ref": "anax_fixups.js#ensureButtonVisible"},
+    {"id":11, "title": "CSP / extension hatalarını diagnostic panelde göster", "ref": "anax_fixups.js#collectCSPDiagnostics"},
+    {"id":12, "title": "Promise rejection + global error handler ekle", "ref": "anax_fixups.js#installGlobalHandlers"},
+    {"id":13, "title": "Tbody/duplicate tablo mount noktası sabitleme", "ref": "anax_fixups.js#ensureTableMount"},
+    {"id":14, "title": "INX dışı sızıntı testini (Leak Test) otomatik uygula", "ref": "tools/anax_repair_runner.js#runLeakTest"},
+    {"id":15, "title": "Sütun schema versiyon kontrolü ve tolerant mapping", "ref": "anax_fixups.js#schemaVersionMap"},
+    {"id":16, "title": "Write-permission kontrolü ve fallback logging", "ref": "tools/anax_repair_runner.js#checkWritePerms"},
+    {"id":17, "title": "Filtre uygulamalarında minimum gösterim koruması", "ref": "anax_fixups.js#protectEmptyView"},
+    {"id":18, "title": "Tooltip hover'ı için programatik destek ve e2e uyum", "ref": "anax_fixups.js#programmaticTooltip"},
+    {"id":19, "title": "Heartbeat/teardown TTL ayarları ve self-test hook'ları", "ref": "anax_fixups.js#heartbeatAndSelfTest"},
+    {"id":20, "title": "Diagnostic panel: en fazla 3 madde + detaylı log export", "ref": "anax_fixups.js#addDiagnosticPanel"}
+  ]
+}

@@ -1,8 +1,8 @@
+#!/usr/bin/env node
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: nisos_agent.js
 // Konum: C:\codes\bahis\nisos_agent.js
-#!/usr/bin/env node
 // Basit ajan stub: Plan dosyasını okur gibi yapar ve başarılı çıkar (CommonJS sürüm).
 const fs = require('fs');
 
@@ -17,4 +17,5 @@ if (plan && fs.existsSync(plan)) {
   console.log('⚠️ Plan yolu bulunamadı, devam ediliyor.');
 }
 console.log('✅ Ajan görevleri başarıyla tamamladı (stub).');
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-06:05'; module.exports.__edited_by='iter-batch-35'; } } catch(e) {}
 process.exit(0);

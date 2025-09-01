@@ -1,9 +1,0 @@
-# Telif Hakkı © 2025 Salih Çelebi
-# Ticari kullanım yasaktır.
-# Dosya: config.yml
-# Konum: C:\codes\bahis\yedek\.github\ISSUE_TEMPLATE\config.yml
-blank_issues_enabled: false
-contact_links:
-  - name: Dokümantasyon
-    url: ../docs/github
-    about: Repo, branch ve PR akışı hakkında bilgiler

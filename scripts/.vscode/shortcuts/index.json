@@ -1,0 +1,13 @@
+{
+  "shortcuts": [
+    { "name": "CELEBI Rehberi", "script": "CELEBI-BAHIS-FIRMASI.PS1" },
+    { "name": "Organizasyon Şeması", "script": "ORGANIZASYON-SEMASI.PS1" },
+    { "name": "XXX111", "script": "XXX111.PS1" },
+    { "name": "Bahis Oranları", "script": "XX-BAHIS-ORANLARI.TXT.PS1" },
+    { "name": "Yapılanlar-Kalanlar", "script": "YAPILANLAR-KALANLAR.PS1" },
+    { "name": "Başarılı-Başarısız", "script": "BASARILI-BASARISIZ.PS1" },
+    { "name": "Analiz Butonu Task", "script": "ANALIZ-BUTONU.PS1" },
+    { "name": "Tasarım Task", "script": "TASARIM.PS1" },
+    { "name": "Futbol JS Klasörü", "script": "FUTBOL-JS-FOLDER.PS1" }
+  ]
+}

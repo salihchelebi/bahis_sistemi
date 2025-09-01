@@ -1,0 +1,9 @@
+* **inx** = `C:\codes\bahis\futbol\ui.html` dosyasındaki **input alanı**
+* **sdx** = `C:\codes\bahis\futbol\js\sd.js` + `C:\codes\bahis\futbol\js\sampleData.js` (birlikte)
+* **bahx** = `C:\codes\bahis\test\xx-bahis-oranlari.txt`
+* **kulx / verx** = Kullanıcı manuel veri girdiğinde öncelik **kullanıcı verisidir** → bahx/sdx devre dışı kalır.
+* **dosx** = Yüklediğin `dos.txt` (lokalde: `C:\codes\bahis\XXX-DOSYALAR.md`). Projedeki tüm dosyaların görevlerini içerir, hangi pazar hangi dosyada çözülüyor, regex hangi dosyada uygulanıyor vb.
+* **uix** = `C:\codes\bahis\futbol\ui.html` arayüz dosyası
+* **anax** = uix içinde bulunan **Analiz butonu**; regex + lambda mantığıyla tüm js dosyalarını işleyip tek tabloya toplar.
+* **tabx** = uix’te oluşturulacak tablo → excel mantığıyla çalışır, fırsatları **trafik ışığı renkleri** ile sıralar, filtrelenebilir, uzman tasarımlı.
+* **filx** = dosx’e göre seçilen, regex + filtreleme yapan js dosyaları; veriler anax tetiklendiğinde doğru şekilde süzülür.

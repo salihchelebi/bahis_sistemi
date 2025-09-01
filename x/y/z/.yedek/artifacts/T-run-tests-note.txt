@@ -1,0 +1,11 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: T-run-tests-note.txt
+# Konum: C:\codes\bahis\artifacts\T-run-tests-note.txt
+App.js değişiklikleri uygulandı. Otomatik sample testleri `runSampleTests` fonksiyonu ile init sırasında çağrılacak.
+
+Şu an yapılacaklar:
+- Tarayıcıyı yenileyip Analyze butonunu test edin.
+- Eğer hata alırsanız, konsol çıktısını paylaşın.
+
+Not: Lint mesajları stil uyarılarıdır; çalışmayı engellemiyorlar.

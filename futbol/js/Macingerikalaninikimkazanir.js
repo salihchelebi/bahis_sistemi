@@ -244,52 +244,27 @@ export function estimateRemainingWinnerModel(inputs, paramsOverride = {}) {
 
 	const minute=Math.max(0,Math.min(90,inputs?.state?.minute??0)), remainFrac=Math.max(0,(90-minute)/90);
 	let lamFT=2.6, ft=inputs.FT_OU||inputs.totalOU, line=2.5,pOver=null;
-	if(ft){ if(Array.isArray(ft)){line=ft[2]??2.5; pOver=deVig3([ft[0],ft[1],1])[0];} else {line=ft.line??2.5; pOver=deVig3([ft.over??ft.
-	if(!result||!result.posterior) return '<span style="color:#c00;font-weight:bold">Veri yok</span>';
-	return `<table class='firsat-table'><caption>Maçın Geri Kalanını Kim Kazanır</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th><th>Fair</th></tr></thead><tbody>
-	<tr><td>1</td><td>${(result.posterior.H*100).toFixed(2)}</td><td>${(result.fair['1']||0).toFixed(2)}</td></tr>
-	<tr><td>X</td><td>${(result.posterior.D*100).toFixed(2)}</td><td>${(result.fair['X']||0).toFixed(2)}</td></tr>
-	<tr><td>2</td><td>${(result.posterior.A*100).toFixed(2)}</td><td>${(result.fair['2']||0).toFixed(2)}</td></tr>
-	</tbody></table>`;
-}
+	if(ft){ if(Array.isArray(ft)){line=ft[2]??2.5; pOver=deVig3([ft[0],ft[1],1])[0];} else {line=ft.line??2.5; pOver=deVig3([ft.over??ft.Over, ft.under??ft.Under, 1])[0];}
+		lamFT=invLam(line,pOver); if(isNaN(lamFT)) lamFT=2.6;
+		if(inputs.prev&&inputs.prev.lambdas&&typeof inputs.prev.lambdas.lambda_total_FT==='number'){
+			const prev=Math.max(0,inputs.prev.lambdas.lambda_total_FT);
+			lamFT=ewmaRho*prev+(1-ewmaRho)*lamFT;
+			logs.push(`EWMA(λ_total_FT) ρ=${ewmaRho}: prev=${prev.toFixed(3)} → ewma=${lamFT.toFixed(3)}`);
+		}
+		logs.push(`λ_total_FT=${lamFT.toFixed(3)} (line=${line}, P_over=${(pOver??NaN).toFixed(3)}).`);
+	}
+	const share=remainFrac, mu=lamFT*share, nu=lamFT*(1-share);
+	const core=singles(mu,nu,10), calib=geometricBlend(core,{pH:1/3,pD:1/3,pA:1/3},0.5);
+	const fair={ H:1/Math.max(calib.pH,EPS), D:1/Math.max(calib.pD,EPS), A:1/Math.max(calib.pA,EPS) };
+	const edge={ H:calib.pH-1/3, D:calib.pD-1/3, A:calib.pA-1/3 };
+	const kelly={ H:kellyStake(calib.pH,inputs.FT_OU?.[0]), D:kellyStake(calib.pD,inputs.FT_OU?.[1]), A:kellyStake(calib.pA,inputs.FT_OU?.[2]) };
 
-// Acceptance
-export function acceptanceROM(result){
-	if(!result || !result.diag || !result.diag.acceptance) return false;
-	const a=result.diag.acceptance;
-	return !!(a.posterior_values_in_0_1 && a.sum_posterior_equals_1_for_multiway && a.fair_odds_correct && a.tilt_within_clamp);
-}
-
-// Self-test
-export function selfTestROM(){
-	const sample = {
-		MS: [2.40, 3.10, 2.90],
-		FT_OU: { over: 1.95, under: 1.85, line: 2.5 },
-		ROM_WDW: [2.40, 2.80, 2.90],
-		state: { minute: 60, score:{home:0, away:0}, reds:{home:0, away:0}, stoppage_expected_min: 5 }
+	return {
+		posterior: { H_Rem: calib.pH, D_Rem: calib.pD, A_Rem: calib.pA, share },
+		fair, edge, kelly,
+		lambdas: { mu_home_FT: lamFT, nu_away_FT: lamFT, mu_home_rem: mu, nu_away_rem: nu, ewma_rho: ewmaRho },
+		logs
 	};
-	const res = estimateROMModel(sample);
-	return { ok: acceptanceROM(res), diag: res.diag, logs: res.logs };
-}
-	<tr><td>2</td><td>${(result.posterior.A*100).toFixed(2)}</td><td>${(result.fair['2']||0).toFixed(2)}</td></tr>
-	</tbody></table>`;
 }
 
-// Acceptance
-export function acceptanceROM(result){
-	if(!result || !result.diag || !result.diag.acceptance) return false;
-	const a=result.diag.acceptance;
-	return !!(a.posterior_values_in_0_1 && a.sum_posterior_equals_1_for_multiway && a.fair_odds_correct && a.tilt_within_clamp);
-}
-
-// Self-test
-export function selfTestROM(){
-	const sample = {
-		MS: [2.40, 3.10, 2.90],
-		FT_OU: { over: 1.95, under: 1.85, line: 2.5 },
-		ROM_WDW: [2.40, 2.80, 2.90],
-		state: { minute: 60, score:{home:0, away:0}, reds:{home:0, away:0}, stoppage_expected_min: 5 }
-	};
-	const res = estimateROMModel(sample);
-	return { ok: acceptanceROM(res), diag: res.diag, logs: res.logs };
-}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:59'; module.exports.__edited_by='iter-batch-92'; } }catch(e) {}

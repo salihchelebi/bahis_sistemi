@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="tr">
+<head>
+	<meta charset="utf-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1" />
+	<title>Yönetim • Debug</title>
+	<style>
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; margin:16px; }
+		.controls { display:flex; gap:8px; align-items:center; margin-bottom:10px; }
+		pre { background:#0b1020; color:#d8e0ff; padding:12px; border-radius:8px; max-height:70vh; overflow:auto; }
+		small { color:#666; }
+	</style>
+</head>
+<body>
+	<h2>Yönetim / Management</h2>
+	<div class="controls">
+		<button id="btnRefresh" title="Güncelle / Refresh">🔄 Yenile / Refresh</button>
+		<button id="btnClear" title="Temizle / Clear">🗑️ Temizle / Clear</button>
+		<label>Oto-yenile / Auto-refresh
+			<input type="checkbox" id="auto" />
+		</label>
+		<small>Kaynak: localStorage('yonetimLogs')</small>
+	</div>
+	<pre id="logBox" aria-live="polite">Yükleniyor / Loading…</pre>
+
+	<script>
+	(function(){
+		const key = 'yonetimLogs';
+		const box = document.getElementById('logBox');
+		const btnR = document.getElementById('btnRefresh');
+		const btnC = document.getElementById('btnClear');
+		const auto = document.getElementById('auto');
+		let timer = null;
+
+		function load(){
+			try{
+				const arr = JSON.parse(localStorage.getItem(key) || '[]');
+				box.textContent = arr.join('\n') || 'Kayıt yok / No logs';
+			}catch(e){
+				box.textContent = 'Hata / Error: ' + (e && e.message);
+			}
+		}
+		btnR.addEventListener('click', load);
+		btnC.addEventListener('click', ()=> { try{ localStorage.removeItem(key); }catch{} load(); });
+		auto.addEventListener('change', ()=>{
+			if(auto.checked){
+				timer = setInterval(load, 1000);
+			}else{
+				if(timer){ clearInterval(timer); timer=null; }
+			}
+		});
+		load();
+	})();
+	</script>
+</body>
+</html>

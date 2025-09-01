@@ -1,0 +1,60 @@
+# Telif Hakkı © 2025 Salih Çelebi
+# Ticari kullanım yasaktır.
+# Dosya: vscode_dump.txt
+# Konum: C:\codes\bahis\vscode_dump.txt
+==============================
+📂 DOSYA: C:\codes\bahis\.vscode\1-ui-task.json
+==============================
+⚠️ BU DOSYA BOŞ GÖRÜNÜYOR!
+
+==============================
+📂 DOSYA: C:\codes\bahis\.vscode\3_harikalalastirma_plani.json
+==============================
+⚠️ BU DOSYA BOŞ GÖRÜNÜYOR!
+
+==============================
+📂 DOSYA: C:\codes\bahis\.vscode\extensions.json
+==============================
+{
+  "recommendations": [
+    "github.vscode-pull-request-github",
+    "eamodio.gitlens"
+  ]
+}
+
+
+==============================
+📂 DOSYA: C:\codes\bahis\.vscode\launch.json
+==============================
+{
+    // Olası öznitelikler hakkında bilgi edinmek için IntelliSense kullanın.
+    // Mevcut özniteliklerin açıklamalarını görüntülemek için üzerine gelin.
+    // Daha fazla bilgi için şu adresi ziyaret edin: https://go.microsoft.com/fwlink/?linkid=830387
+    "version": "0.2.0",
+    "configurations": [
+        
+        {
+            "name": "PowerShell: Launch Current File",
+            "type": "PowerShell",
+            "request": "launch",
+            "script": "${file}",
+            "args": []
+        }
+    ]
+}
+
+==============================
+📂 DOSYA: C:\codes\bahis\.vscode\settings.json
+==============================
+{
+  "files.eol": "\n",
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true
+}
+
+
+==============================
+📂 DOSYA: C:\codes\bahis\.vscode\task.json
+==============================
+⚠️ BU DOSYA BOŞ GÖRÜNÜYOR!
+

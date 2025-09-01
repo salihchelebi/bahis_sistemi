@@ -1,0 +1,1061 @@
+<!--
+Telif Hakkı © 2025 Salih Çelebi
+Ticari kullanım yasaktır.
+Dosya: ui.html
+Konum: C:\codes\bahis\ui.html
+-->
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bahis Pazarları</title>
+  <link rel="stylesheet" href="./css/excel.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+</head>
+<body>
+  <header>
+    <h1>Bahis Pazarları</h1>
+    <div id="status">Status: Hazır</div>
+    <div id="qa-summary">
+      <span id="qa-passed">0</span> geçti |
+      <span id="qa-failed">0</span> kaldı
+    </div>
+    <div id="actions">
+      <button id="btn-export-csv" data-action="export-csv">CSV Dışa Aktar</button>
+      <button id="btn-export-tsv" data-action="export-tsv">TSV Dışa Aktar</button>
+    </div>
+  </header>
+
+  <main>
+    <table id="pazarTablo" class="excel-like">
+      <thead>
+        <tr id="pazarTheadRow">
+          <th>PazarID</th>
+          <th>Pazar Adı</th>
+          <th>Maç</th>
+          <th>Lig</th>
+          <th>Tarih</th>
+          <th>Saat</th>
+          <th>Oran1</th>
+          <th>OranX</th>
+          <th>Oran2</th>
+          <th>Marj %</th>
+          <th>EV %</th>
+          <th>Limit</th>
+          <th>Durum</th>
+          <th>QA Sayaç</th>
+        </tr>
+      </thead>
+      <tbody id="pazarTbody"></tbody>
+    </table>
+  </main>
+
+  <script src="./js/xbutonlar.js"></script>
+  <script src="./js/render.js"></script>
+  <script>
+    // Güvenli bağlayıcıları başlat
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.XB) {
+        window.XB.initBindings();
+      }
+      // Örnek: render fonksiyonunu globalde hazırla
+      window.BETUI = window.BETUI || {};
+      window.BETUI.renderMarkets = (data, opts={}) => {
+        if (window.Render) {
+          window.Render.renderTable(document, data, opts);
+        }
+      };
+    });
+  </script>
+</body>
+</html>
+		.opp-table .col-bet{width:16%}
+		.opp-table .col-p{width:7.5%}
+		.opp-table .col-fair{width:7.5%}
+		.opp-table .col-ev{width:7%}
+		.opp-table .col-our{width:7.5%}
+		.opp-table .col-sd{width:7.5%}
+		.opp-table .col-vigfree{width:7%}
+		.opp-table .col-implied{width:7%}
+		.opp-table .col-norm{width:7%}
+		.opp-table .col-fallback{width:5%}
+		.opp-table .col-match{width:6%}
+		.opp-table .col-time{width:7%}
+		.opp-table .col-engine{width:6%}
+
+		/* Sticky başlık ve sıralama görselliği */
+		.opp-table thead th { position:sticky; top:0; z-index:2; background:#102037; }
+		.opp-table thead th.sortable { cursor:pointer; user-select:none }
+		.opp-table thead th.sortable .hdr { display:flex; align-items:center; gap:6px }
+		.opp-table thead th.sortable .dir { font-size:11px; opacity:.85 }
+
+		/* Trafik ışığı satır vurguları (skora göre) */
+		tbody tr.row-big { background:linear-gradient(90deg, rgba(0,80,0,.35), rgba(0,60,0,.25)) !important }
+		tbody tr.row-pos { background:linear-gradient(90deg, rgba(60,60,0,.30), rgba(40,40,0,.22)) !important }
+		tbody tr.row-neg { background:linear-gradient(90deg, rgba(80,0,0,.30), rgba(60,0,0,.22)) !important }
+
+		/* EV rozeti */
+		.badge-ev { display:inline-block; min-width:58px; padding:2px 6px; border-radius:6px; font-weight:700; text-align:center; margin-left:8px; background:linear-gradient(90deg,hsl(95 60% 30%),hsl(95 60% 25%)); color:#fff }
+		.badge-ev.neg { background:linear-gradient(90deg,hsl(0 70% 30%),hsl(0 70% 25%)) }
+		.badge-ev.big { background:linear-gradient(90deg,hsl(100 70% 35%),hsl(100 70% 30%)) }
+
+		/* Ticker (en popüler 5 bahis) */
+		#oppTicker{ margin:10px 0 6px; color:#e9f4ff; background:#0e1b2d; border:1px solid #1e3355; border-radius:10px; overflow:hidden; white-space:nowrap }
+		#oppTicker .marq{ display:inline-block; padding:8px 12px; animation:marq 18s linear infinite }
+		@keyframes marq { from { transform:translateX(0) } to { transform:translateX(-100%) } }
+	</style>
+</head>
+<body>
+	<a href="#main" class="skip-link">İçeriğe geç</a>
+
+	<noscript>
+		<div role="alert" style="padding:8px;background:#fee2e2;color:#7f1d1d">
+			JavaScript devre dışı. Analiz ve sekmeler çalışmaz.
+		</div>
+	</noscript>
+
+	<header id="header" role="banner">
+		<!-- eFootball.browser.js renderHeader doldurur -->
+	</header>
+
+	<nav id="mainTabs" role="tablist" aria-label="Bölümler">
+		<button id="tab-analiz" role="tab" aria-selected="true" aria-controls="panel-analiz" class="is-active" title="Analiz (Alt+Shift+A)" accesskey="a">ANALİZ</button>
+		<button id="tab-espor" role="tab" aria-selected="false" aria-controls="panel-espor" title="ESPOR (Alt+Shift+E)" accesskey="e">ESPOR</button>
+		<button id="tab-yonetim" role="tab" aria-selected="false" aria-controls="panel-yonetim" title="YÖNETİM/DEBUG (Alt+Shift+Y)" accesskey="y">YÖNETİM</button>
+	</nav>
+
+	<main>
+		<section id="panel-analiz" role="tabpanel" aria-labelledby="tab-analiz">
+			<form aria-label="Analiz Formu">
+				<fieldset>
+					<legend>Karşılıklar</legend>
+					<label for="odds">Oran metni</label>
+					<textarea id="odds" rows="8" placeholder="Pazar metnini yapıştırın"></textarea>
+				</fieldset>
+
+				<!-- Butonlar -->
+				<div class="controls" style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+					<button id="analyzeBtn" type="button" title="Analiz et (Alt+Shift+A)" accesskey="a">Analiz</button>
+					<button id="loadSampleBtn" type="button" title="Örnek veriyi yükle (Alt+Shift+O)" accesskey="o">Örnek Yükle</button>
+					<button id="copyBtn" type="button" title="Sonuçları panoya kopyala (Alt+Shift+C)" accesskey="c">Sonuçları Kopyala</button>
+					<button id="lsBtn" type="button" title="Sunucuyu durdur, cache'leri temizle, 8080'de başlat">LS</button>
+				</div>
+
+				<!-- Risk & Debug -->
+				<fieldset>
+					<legend>Risk & Debug</legend>
+					<label for="riskFilter">Risk filtresi</label>
+					<select id="riskFilter">
+						<option value="balanced">Dengeli</option>
+						<option value="smart" selected>Akıllı</option>
+						<option value="risky">Riskli</option>
+					</select>
+					<label for="debugToggle" style="margin-left:12px"><input type="checkbox" id="debugToggle"> Debug logları</label>
+				</fieldset>
+			</form>
+
+			<!-- Pazar Yardımı — Tek kolon (buton ızgarası) + Tam genişlik tablo -->
+			<section id="marketWorkbench" class="market-workbench" aria-label="Pazar Yardımı">
+		<div class="market-left">
+			<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+				<strong>Pazarlar</strong>
+			</div>
+			<div id="marketList" class="market-list" role="group" aria-label="Pazar Seçimi (Buton)">
+				<!-- JS doldurur -->
+			</div>
+		</div>
+	</section>
+
+			<!-- TABLO BLOĞU: Market Workbench (resimler) hemen altında -->
+			<section id="oppAggBlock" role="region" aria-label="Seçili pazarlara ait birleşik fırsat tablosu" style="margin-top:8px">
+				<div id="oppTools" style="display:flex;gap:10px;align-items:center;margin:6px 0;flex-wrap:wrap">
+					<label style="display:flex;gap:6px;align-items:center;color:#cfe7ff">Hızlı Süz <input id="fltQuery" type="search" placeholder="pazar veya bahis" style="padding:4px 6px;border-radius:6px;border:1px solid #2a3a5a;background:#101826;color:#cfe7ff"></label>
+					<label style="display:flex;gap:6px;align-items:center;color:#cfe7ff">Min EV % <input id="fltMinEv" type="range" min="0" max="30" value="0"><span id="fltMinEvVal">0</span></label>
+					<label style="display:flex;gap:6px;align-items:center;color:#cfe7ff"><input id="fltShowFallback" type="checkbox" checked> Yedekleri göster</label>
+					<label style="display:flex;gap:6px;align-items:center;color:#cfe7ff">Renk <select id="colorMode" style="padding:4px 6px;border-radius:6px;border:1px solid #2a3a5a;background:#101826;color:#cfe7ff"><option value="ev">EV Isı</option><option value="p">P% Isı</option><option value="none">Kapalı</option></select></label>
+					<details style="color:#cfe7ff"><summary>Sütunlar</summary>
+						<label style="margin-right:8px"><input class="colTgl" data-col="fallback" type="checkbox"> Yedek</label>
+						<label style="margin-right:8px"><input class="colTgl" data-col="match" type="checkbox"> Pazar</label>
+						<label style="margin-right:8px"><input class="colTgl" data-col="t_ms" type="checkbox"> Süre</label>
+						<label style="margin-right:8px"><input class="colTgl" data-col="engine" type="checkbox"> Motor</label>
+					</details>
+					<button id="copyCsvBtn" type="button" title="Tabloyu CSV olarak kopyala">CSV Kopyala</button>
+					<button id="copyHtmlBtn" type="button" title="Tabloyu HTML olarak kopyala">HTML Kopyala</button>
+					<small id="oppMeta" style="color:#cfe7ff;opacity:.9"></small>
+				</div>
+				<div id="oppTicker" aria-live="polite">
+					<div class="marq" id="oppTickerText">En popüler 5 fırsat yükleniyor…</div>
+				</div>
+				<div class="opp-table-wrap" aria-label="Fırsat Tablosu">
+					<table class="opp-table" aria-describedby="oppTableCaption">
+						<caption id="oppTableCaption" style="position:absolute;left:-9999px">Seçili pazarlara ait birleşik fırsat tablosu</caption>
+						<thead>
+							<tr>
+								<th class="col-main sortable" data-key="main" title="• Ana pazar türü (MS, OU, BTTS…)&#10;• Satırın ait olduğu pazar&#10;• Tüm pazarlar tek tabloda birleşir&#10;• Başlığa tıklayın: A→Z/Z→A sırala">
+									<span class="hdr">ANABAHİS ADI <span class="dir" id="dir-main"></span></span>
+								</th>
+								<th class="col-bet sortable" data-key="bet" title="• Önerilen seçim/alt bahis&#10;• Örn: MS1, 2.5 Üst, Var&#10;• Net ve kısa isim&#10;• Başlığa tıklayın: A→Z/Z→A">
+									<span class="hdr">BAHİS ADI <span class="dir" id="dir-bet"></span></span>
+								</th>
+								<th class="col-p sortable" data-key="p" title="• Bilimsel olasılık&#10;• De‑vig ve füzyon sonrası&#10;• 0–100 aralığı&#10;• Artan/Azalan sırala">
+									<span class="hdr">P(%) <span class="dir" id="dir-p"></span></span>
+								</th>
+								<th class="col-fair sortable" data-key="fair" title="• Adil Oran (1/P)&#10;• P’ye tutarlı olmalı&#10;• Düşük Fair→yüksek P&#10;• Artan/Azalan sırala">
+									<span class="hdr">FAIR <span class="dir" id="dir-fair"></span></span>
+								</th>
+								<th class="col-ev sortable" data-key="ev" title="• Beklenen Değer (EV%)&#10;• Formül: (Book×P−1)×100&#10;• Pozitif EV fırsattır&#10;• Artan/Azalan sırala">
+									<span class="hdr">EV(%) <span class="dir" id="dir-ev"></span></span>
+								</th>
+								<th class="col-our sortable" data-key="our" title="• Fırsat Oranlar (bizim)&#10;• Tipik: 1/P_adj&#10;• Pazarlar arası kıyas ölçüsü&#10;• Artan/Azalan sırala">
+									<span class="hdr">FIRSAT ORANLAR <span class="dir" id="dir-our"></span></span>
+								</th>
+								<th class="col-sd sortable" data-key="sd" title="• |Book−Fair|/Fair×100&#10;• Yön: +/− (book>fair/book<fair)&#10;• Büyük sapma ipucu olabilir&#10;• Artan/Azalan sırala">
+									<span class="hdr">STANDART SAPMA <span class="dir" id="dir-sd"></span></span>
+								</th>
+								<th class="col-vigfree sortable" data-key="vigfree" title="• Komisyon sonrası olasılık&#10;• De‑vig edilmiş P(%)&#10;• Daha gerçekçi tahmin&#10;• Artan/Azalan sırala">
+									<span class="hdr">KOMİSYON SONRASI (%) <span class="dir" id="dir-vigfree"></span></span>
+								</th>
+								<th class="col-implied sortable" data-key="implied" title="• Orandan hesaplanan olasılık&#10;• p=1/odd&#10;• Doğrudan dönüşüm&#10;• Artan/Azalan sırala">
+									<span class="hdr">ORANDAN HESAPLANAN (%) <span class="dir" id="dir-implied"></span></span>
+								</th>
+								<th class="col-norm sortable" data-key="normOdd" title="• Normalize edilmiş oran&#10;• Aralık: 1.01–20&#10;• Aykırı değerleri törpüler&#10;• Artan/Azalan sırala">
+									<span class="hdr">NORMALIZE ORAN <span class="dir" id="dir-norm"></span></span>
+								</th>
+								<th class="col-fallback sortable" data-key="fallback" title="• Yedek kart göstergesi&#10;• Veri eşleşmeyince işaretlenir">
+									<span class="hdr">YEDEK KART <span class="dir" id="dir-fallback"></span></span>
+								</th>
+								<th class="col-match sortable" data-key="match" title="• Pazar eşleşme durumu&#10;• Regex/metot yakaladı mı?">
+									<span class="hdr">PAZAR DURUMU <span class="dir" id="dir-match"></span></span>
+								</th>
+								<th class="col-time sortable" data-key="t_ms" title="• Analiz süresi (ms)&#10;• Performans takibi için">
+									<span class="hdr">ANALİZ SÜRESİ (ms) <span class="dir" id="dir-time"></span></span>
+								</th>
+								<th class="col-engine sortable" data-key="engine" title="• Motor durumu&#10;• Yüklü/Hazır/Kısıtlı">
+									<span class="hdr">MOTOR DURUMU <span class="dir" id="dir-engine"></span></span>
+								</th>
+							</tr>
+						</thead>
+						<tbody id="oppAggTbody"></tbody>
+					</table>
+				</div>
+			</section>
+
+			<!-- Özet/Tablo/Kart alanı -->
+			<section id="oppSummary" role="region" aria-label="Fırsat Özeti"></section>
+
+			<!-- QA raporu ve ham sonuçlar -->
+			<div id="qaReport" aria-label="QA Raporu"></div>
+			<section id="results" role="region" aria-label="Ham Sonuçlar/Log"></section>
+
+
+			<div class="statusbar" aria-live="polite"><span id="status" role="status">Hazır</span></div>
+			<pre id="log" role="log" aria-live="polite" aria-label="Loglar"></pre>
+		</section>
+
+		<section id="panel-espor" role="tabpanel" aria-labelledby="tab-espor" hidden>
+			<iframe
+				src="./futbol/esporfutbol.html"
+				title="ESPOR"
+				loading="lazy"
+				style="width:100%;min-height:60vh;border:0;border-radius:8px;overflow:hidden"
+			></iframe>
+		</section>
+
+		<!-- Yeni: YÖNETİM/DEBUG sekmesi -->
+		<section id="panel-yonetim" role="tabpanel" aria-labelledby="tab-yonetim" hidden>
+			<iframe
+				src="./yonetim.html"
+				title="YÖNETİM / DEBUG"
+				loading="lazy"
+				style="width:100%;min-height:60vh;border:0;border-radius:8px;overflow:hidden"
+			></iframe>
+		</section>
+	</main>
+
+	<!-- Legacy “Fırsat Kartları” başlığını varsa gizle -->
+	<script>
+	// filepath: c:\codes\bahis\ui.html (legacy hide)
+	(function(){
+		function hideLegacy(){
+			document.querySelectorAll('h1,h2,h3').forEach(h=>{
+				if(/^\s*fırsat kartları\s*$/i.test(h.textContent||'')){
+					h.style.display='none';
+					if(h.nextElementSibling) h.nextElementSibling.style.display='none';
+				}
+			});
+		}
+		if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', hideLegacy, {once:true}); } else { hideLegacy(); }
+	})();
+	</script>
+
+	<!-- SampleData enjeksiyonu: URL parametresiyle odds alanını doldur + pazar butonlarına tıklamada yeniden doldur -->
+	<script>
+	// filepath: c:\codes\bahis\ui.html (sample injector)
+	(function(){
+		function qs(k){ try{ return new URLSearchParams(location.search).get(k); }catch{ return null } }
+		async function loadSample(force){
+			try{
+				const ta=document.getElementById('odds'); if(!ta) return;
+				if(!force && (ta.value||'').trim()) return;
+				let mod=null;
+				try{ mod = await import('./futbol/js/sampleData.js?v='+Date.now()); }catch{}
+				if(!mod){ try{ mod = await import('./futbol/js/sd.js?v='+Date.now()); }catch{} }
+				const txt = mod?.SampleData?.text || mod?.sampleText || (window.SampleData && window.SampleData.text) || '';
+				if(!txt) return;
+				ta.value = txt;
+				ta.dispatchEvent(new Event('input',{bubbles:true}));
+				try{ const st=document.getElementById('status'); if(st) st.textContent='Örnek veri (sampleData.js) yüklendi'; }catch{}
+			}catch(e){ console.warn('[injectSample] hata:', e); }
+		}
+		function clickAllMarkets(){
+			try{
+				const host=document.getElementById('marketList'); if(!host) return;
+				host.querySelectorAll('.market-btn').forEach(btn=>{ if(!btn.classList.contains('is-on')) btn.click(); });
+			}catch{}
+		}
+		function whenMarketReady(fn){
+			const host=document.getElementById('marketList');
+			if(host && host.children.length){ try{ fn(); }catch{} return; }
+			const mo=new MutationObserver(()=>{
+				const h=document.getElementById('marketList');
+				if(h && h.children.length){ try{ fn(); }catch{} mo.disconnect(); }
+			});
+			mo.observe(document.body,{childList:true,subtree:true});
+			setTimeout(()=>{ try{ mo.disconnect(); }catch{} },4000);
+		}
+		function bindClickInject(){
+			try{
+				const host=document.getElementById('marketList'); if(!host || host.__clickInject) return;
+				host.addEventListener('click', (ev)=>{ const btn=ev.target.closest('.market-btn'); if(btn){ loadSample(true); } }, true);
+				host.__clickInject=true;
+			}catch{}
+		}
+		function sendReport(ok, msg){
+			try{
+				const name = qs('name'); const report = qs('report'); if(report!=='1' || !name) return;
+				const q = new URLSearchParams({ name, ok: ok? '1':'0', msg: msg||'' });
+				fetch(`http://localhost:8099/_report?${q.toString()}`, { mode:'no-cors' }).catch(()=>{});
+			}catch{}
+		}
+		try{ window.__sendReport = sendReport; }catch{}
+		function run(){
+			try{ const st=document.getElementById('status'); if(st) st.textContent='booting'; }catch{}
+			const inj = qs('injectSample')==='1' || qs('auto')==='1';
+			const force = qs('forceSample')==='1' || qs('auto')==='1';
+			const selAll = (qs('selectMarkets')||'').toLowerCase()==='all' || qs('auto')==='1';
+			const clickInj = qs('clickInject')==='1' || qs('auto')==='1';
+			if(inj){ loadSample(force||true); }
+			if(clickInj){ whenMarketReady(bindClickInject); }
+			if(selAll){ whenMarketReady(clickAllMarkets); }
+			// opp:summary sonrası raporla
+			try{
+				const once = (ev)=>{ window.removeEventListener('opp:summary', once); sendReport(true,'opp:summary received'); };
+				window.addEventListener('opp:summary', once);
+			}catch{}
+		}
+		if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', run, {once:true}); } else { run(); }
+	})();
+	</script>
+
+	<!-- Kod sızıntısı temizleyici + EN→TR kırıntı süpürgesi -->
+	<script>
+	// filepath: c:\codes\bahis\ui.html (sanitizer)
+	(function(){
+		const map = { 'Opportunity Summary':'Fırsat Özeti','Opportunity':'Fırsat','Summary':'Özet' };
+		const leakRxs = [
+			/async function\s+tryimport/i,
+			/async function\s+autofillodds/i,
+			/\btryImport\(/i,
+			/import\(['"][^'"]*sd\.js/i,
+			/import\(['"][^'"]*sampleData\.js/i
+		];
+		function looksLeaky(txt){ if(!txt) return false; const low=String(txt).toLowerCase(); return leakRxs.some(rx=>rx.test(low)); }
+		function sweep(root){
+			try{
+				const walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT);
+				let n; while(n=walker.nextNode()){ let t=n.nodeValue||''; for(const k in map){ if(t.includes(k)) t=t.replaceAll(k,map[k]); } n.nodeValue=t; }
+			}catch{}
+		}
+		function sanitize(){
+			try{
+				const ids=['#results','#log','#oppSummary'];
+				let cleaned=0;
+				for(const sel of ids){
+					const el=document.querySelector(sel); if(!el) continue;
+					const txt=el.textContent||''; if(looksLeaky(txt)){ el.textContent=''; cleaned++; }
+				}
+				// Tablo-only: kart kapsayıcılarını tamamen kaldır
+				try{
+					if(window.__TABLE_UI_ONLY===true){
+						const cardSel=['[data-widget="cards"]','.opportunity-cards','#cards','[id^="cards-"]','.opp-card','.card.level3'];
+						document.querySelectorAll(cardSel.join(',')).forEach(n=>n.remove());
+					}
+				}catch{}
+				if(cleaned) console.warn('[sanitizer] temizlenen alan:', cleaned);
+			}catch(e){ console.warn('[sanitizer] hata:',e); }
+		}
+		let raf=0;
+		const mo=new MutationObserver(()=>{ if(raf) cancelAnimationFrame(raf); raf=requestAnimationFrame(()=>{ sanitize(); sweep(document.body); }); });
+		function run(){ sanitize(); sweep(document.body); mo.observe(document.body,{childList:true,subtree:true,characterData:true}); }
+		if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', run, {once:true}); } else { run(); }
+	})();
+	</script>
+
+	<!-- LS butonu: 8080–8099 cache temizle, 8080'i başlat ve yönlendir -->
+	<script>
+	// filepath: c:\codes\bahis\ui.html (LS)
+	(function(){
+		const PORTS = Array.from({length:20}, (_,i)=>8080+i);
+		function delay(ms){ return new Promise(r=>setTimeout(r,ms)); }
+		function qs(k){ return new URLSearchParams(location.search).get(k); }
+		async function clearCurrentOrigin(){
+			try{
+				if('caches' in window){ for(const n of await caches.keys()) try{ await caches.delete(n); }catch{} }
+				if('serviceWorker' in navigator){ for(const r of await navigator.serviceWorker.getRegistrations()) try{ await r.unregister(); }catch{} }
+				if(indexedDB && typeof indexedDB.databases==='function'){ const dbs=await indexedDB.databases(); for(const d of (dbs||[])) try{ await new Promise(res=>{ const del=indexedDB.deleteDatabase(d.name); del.onsuccess=del.onerror=del.onblocked=()=>res(); }); }catch{} }
+				try{ localStorage.clear(); }catch{} try{ sessionStorage.clear(); }catch{}
+			}catch(e){ console.warn('[LS] clearCurrentOrigin hata:', e); }
+		}
+		async function clearAllPorts(){
+			return new Promise(resolve=>{
+				const done=new Set(); const ifs=[];
+				function cleanup(){ for(const f of ifs) try{ f.remove(); }catch{} }
+				function onMsg(ev){ const d=ev.data||{}; if(d&&d.type==='cleared'&&d.port){ done.add(String(d.port)); if(done.size>=PORTS.length){ window.removeEventListener('message',onMsg); cleanup(); resolve(); } } }
+				window.addEventListener('message', onMsg);
+				for(const p of PORTS){ const f=document.createElement('iframe'); f.style.display='none'; f.src=`http://localhost:${p}/ui.html?__clear=1&ts=${Date.now()}`; ifs.push(f); document.body.appendChild(f); }
+				setTimeout(()=>{ window.removeEventListener('message',onMsg); cleanup(); resolve(); },3000);
+			});
+		}
+		async function control(cmd, port=8080){ try{ await fetch(`http://localhost:8099/_control?cmd=${encodeURIComponent(cmd)}&port=${port}`, {mode:'no-cors'}); }catch{} }
+		async function runLS(){
+			const st=document.getElementById('status');
+			try{ st&&(st.textContent='LS: Sunucu durduruluyor…'); }catch{}
+			await control('stop',8080);
+			try{ st&&(st.textContent='LS: Cache temizleniyor (8080–8099)…'); }catch{}
+			await clearAllPorts();
+			try{ st&&(st.textContent='LS: Sunucu 8080’de başlatılıyor…'); }catch{}
+			await control('start',8080);
+			try{ st&&(st.textContent='LS: Yönlendiriliyor…'); }catch{}
+			await delay(600); location.href='http://localhost:8080/ui.html';
+		}
+		if(qs('__clear')==='1'){ clearCurrentOrigin().then(()=>{ try{ window.parent&&window.parent.postMessage({type:'cleared',port:location.port},'*'); }catch{} }); }
+		function bind(){ const b=document.getElementById('lsBtn'); if(b && !b.__lsBound){ b.addEventListener('click', runLS); b.__lsBound=true; } }
+		if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', bind, {once:true}); } else { bind(); }
+	})();
+	</script>
+
+	<!-- Modüller: sıra sabit -->
+	<!--
+		BU SAYFADA SADECE AŞAĞIDAKİLER İMPORT EDİLİR:
+		1) ./futbol/js/eFootball.browser.js     → UI yardımcıları, TR/sanitizer, xtablolala’yı dinamik yükler.
+		2) ./futbol/js/xbutonlar.js?v=TIMESTAMP → Orchestrator UI, auto-fill, otomatik süzme ve kart/özet render.
+
+		AŞAĞIDAKİLERİ ui.html’E EKLEMEYİN (İÇ İMPORT ZİNCİRİYLE GELİR):
+		- orchestrator.js, parseMod.js, smart_filter.js, opportunity_engine.js
+		- tüm pazar modülleri (macsonucu.js, ciftesans.js, …)
+		- sd.js, sampleData.js (xbutonlar gerekirse dinamik import eder)
+		- app.js, eFootball.js, test_* dosyaları
+	-->
+	<script type="module" src="./futbol/js/eFootball.browser.js"></script>
+	<script>
+	// filepath: c:\codes\bahis\ui.html (xbutonlar cache-bust + fallback)
+	(function(){
+		// xbutonlar.js’yi cache-bust ile yükle
+		try{
+			const s=document.createElement('script');
+			s.type='module';
+			s.src='./futbol/js/xbutonlar.js?v='+Date.now();
+			document.body.appendChild(s);
+		}catch(e){ console.warn('[ui] xbutonlar yüklenemedi:', e); }
+
+		// 1.5 sn sonra hâlâ #odds boş ise son-çare fallback yaz
+		function fallback(){
+			try{
+				const ta=document.getElementById('odds'); if(!ta) return;
+				if((ta.value||'').trim()) return;
+				ta.value=['Maç Sonucu ve Karşılıklı Gol','MS1 Var MSX Var MS2 Var','1.95 3.60 3.90','MS1 Yok MSX Yok MS2 Yok','2.80 4.10 2.35'].join('\n');
+				ta.dispatchEvent(new Event('input',{bubbles:true}));
+				const st=document.getElementById('status'); if(st) st.textContent='Örnek veri (fallback) yüklendi';
+				console.log('[ui] fallback odds yazıldı.');
+			}catch(e){ console.warn('[ui] fallback odds hata:',e); }
+		}
+		if(document.readyState==='loading'){
+			document.addEventListener('DOMContentLoaded', ()=>setTimeout(fallback,1500), {once:true});
+		} else {
+			setTimeout(fallback,1500);
+		}
+	})();
+	</script>
+
+	<!-- Hafif self-test -->
+	<script>
+	// filepath: c:\codes\bahis\ui.html (self-test)
+	(function(){
+		function ok(c,m){ (c?console.info:console.error)('[UI]',c?'OK':'FAIL','-',m); }
+		function run(){
+			ok(!!document.querySelector('#oppSummary'),'oppSummary mevcut');
+			ok(!!document.querySelector('#oppControls #oppMode'),'oppMode mevcut');
+			ok(!!document.querySelector('#riskFilter'),'riskFilter mevcut');
+		}
+		if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', run, {once:true}); } else { run(); }
+	})();
+	</script>
+
+	<!-- Pazar Workbench (buton ızgarası + tek tablo render, iframe yok) -->
+	<script>
+/* filepath: c:\codes\bahis\ui.html (market workbench) */
+const TT = {
+	main:'• Bahis firmalarının kullandığı yaygın ana pazar türüdür.\n• Amaç: Maç Sonucu, Toplam Gol gibi ana konuları sınıflamak.',
+	bet:'• Seçilmesi önerilen oyun/sonuçtur.\n• Örn: MS1 → Ev Sahibi Kazanır.\n• Basit ve anlaşılır isimlendirme.',
+	sci:'• Model Olasılığı (P).\n• Adil Oran (Fair)=1/P.\n• EV%=(Oran×P−1)×100.',
+	sd:'• |Book − Fair| / Fair × 100.\n• +: book>fair, −: book<fair.'
+};
+
+// Global durum (yalın tablo görünümü için yeterli)
+let STATE = { sortKey: 'ev', sortDir: 'desc' };
+const SELECTED = new Set();                // Seçili pazar id’leri (MS, OU, ...)
+const JSTATES = new Map();                 // Yüklenen pazar JS durumu: mid → { tried:boolean, ok:boolean }
+let LAST_ROWS = [];                        // Son opp:summary satırları
+let LAST_TIMING = null;                    // Son zamanlama bilgisi
+
+// Net eşleşmeler (doğru js dosyaları)
+const MARKET_MAP = [
+	{ id:'MS',  title:'Maç Sonucu',               js:['macsonucu.js'] },
+	{ id:'CS',  title:'Çifte Şans',               js:['ciftesans.js'] },
+	{ id:'OU',  title:'Toplam Gol',               js:['toplamgol.js'] },
+	{ id:'HMS', title:'Handikap',                 js:['handikap.js'] },
+	{ id:'HOME_TT', title:'Ev Sahibi Gol',        js:['evsahibigol.js'] },
+	{ id:'AWAY_TT', title:'Deplasman Gol',        js:['deplasmangol.js'] },
+	{ id:'IY_G', title:'İlk Yarı Gol',           js:['birinciyarigol.js'] },
+	{ id:'IYCS', title:'1. Yarı Çifte Şans',      js:['birinciyariciftesans.js'] },
+	{ id:'IY_CORNER_RANGE', title:'1. Yarı Korner Aralığı', js:['birinciyarikorneraraligi.js'] },
+	{ id:'MOST_CORNERS', title:'En Çok Korner',   js:['encokkorner.js'] },
+	{ id:'FT_CORNER_RANGE', title:'Toplam Korner Aralığı', js:['ToplamKornerAraligi.js'] },
+	{ id:'HOME_CORNER_OU', title:'Ev Sahibi Korner Alt/Üst', js:['Ev_Sahibi_Korner_Alt_us.js'] },
+	{ id:'AWAY_CORNER_OU', title:'Deplasman Korner Alt/Üst', js:['Deplasman_Korner_Alt_us.js'] },
+	{ id:'MOST_GOALS_HALF', title:'En Çok Gol Olacak Yarı', js:['encokgololacakyari.js'] }, // düzeltildi
+	{ id:'HY',  title:'İkinci Yarı Sonucu',       js:['ikinciyarisonucu.js'] },
+	{ id:'REMAINING_WINNER', title:'Maçın Geri Kalanını Kim Kazanır', js:['Macingerikalaninikimkazanir.js'] },
+	{ id:'BTTS', title:'Karşılıklı Gol',          js:['karsilikligol.js'] }
+];
+
+// Çekirdek motor/parçalar için ön‑yükleyici (engine/parsing/regex)
+const CORE_JS = [
+	'opportunity_engine.js',
+	'orchestrator.js',
+	'parseMod.js',
+	'smart_filter.js',
+	'normalizeMod.js',
+	'modelMod.js',
+	'regex_test.js'
+];
+function preloadCoreJS(){
+	try{
+		for(const file of CORE_JS){
+			if(document.querySelector(`script[data-corejs="${file}"]`)) continue;
+			const s=document.createElement('script');
+			s.src=`./futbol/js/${file}`;
+			s.async=true; s.dataset.corejs=file;
+			s.onload=()=>{ if(file==='opportunity_engine.js'){ window.__engineReady=true; console.info('[core] engine hazır'); } };
+			s.onerror=()=>console.warn('[core] yüklenemedi:', file);
+			document.head.appendChild(s);
+		}
+	}catch(e){ console.warn('[core] preload hata:', e); }
+}
+
+// Gürültü (yakın fırsat, fallback, ########) gibi satırları gizlemek için basit test
+function isNoiseRow(r){
+	try{
+		const t = (r?.betLong || r?.sub || r?.main || '').toString().toLowerCase();
+		if(!t.trim()) return true;
+		if(r?.isFallback || r?.fallback === true) return true;
+		if(/(yakın|yakin)\s*fırsat|fallback|########/i.test(t)) return true;
+		return false;
+	}catch{ return false; }
+}
+
+// Pazar listesi butonlarını kur
+function buildList(){
+	try{
+		const host = document.getElementById('marketList'); if(!host) return;
+		host.innerHTML = '';
+		const frag = document.createDocumentFragment();
+		for(const m of MARKET_MAP){
+			const b = document.createElement('button');
+			b.type='button'; b.className='market-btn'; b.dataset.mid = m.id; b.title = m.title; b.textContent = m.title;
+			if(SELECTED.has(m.id)) b.classList.add('is-on');
+			frag.appendChild(b);
+		}
+		host.appendChild(frag);
+	}catch(e){ console.warn('[market] buildList hata:', e); }
+}
+
+// Pazar seçimi tıklaması
+function onMarketClick(ev){
+	const btn = ev.target.closest('.market-btn[data-mid]'); if(!btn) return;
+	const mid = btn.dataset.mid;
+	if(SELECTED.has(mid)){ SELECTED.delete(mid); btn.classList.remove('is-on'); }
+	else { SELECTED.add(mid); btn.classList.add('is-on'); }
+	// Seçim değişince tabloyu güncelle
+	try{ renderAggregate(); }catch{}
+}
+
+// İlgili pazar JS adaylarını yükle (idempotent)
+function loadScriptCandidates(mid, files){
+	return new Promise(resolve=>{
+		try{
+			const st = JSTATES.get(mid) || { tried:false, ok:false };
+			if(st.tried){ return resolve(); }
+			st.tried = true; JSTATES.set(mid, st);
+			let remain = (files||[]).length; if(!remain) return resolve();
+			const done = ()=>{ remain--; if(remain<=0){ st.ok=true; JSTATES.set(mid, st); resolve(); } };
+			for(const file of (files||[])){
+				if(document.querySelector(`script[data-mid="${mid}"][data-file="${file}"]`)){ done(); continue; }
+				const s = document.createElement('script');
+				s.src = `./futbol/js/${file}`; s.async = true; s.dataset.mid = mid; s.dataset.file = file;
+				s.onload = done; s.onerror = done; document.head.appendChild(s);
+			}
+		}catch{ resolve(); }
+	});
+}
+
+// oppSummary içindeki fallback/kalp/######## gibi gürültüleri gizle
+function sanitizeOppSummary(){
+	try{
+		const host=document.getElementById('oppSummary'); if(!host) return;
+		const txt=(host.textContent||'').toLowerCase();
+		const noise = [
+			'bazı pazarlar eksik', 'fallback', 'yakın fırsat', 'eşik kartı', 'türev',
+			'################', '❤️', 'tamamlandı'
+		];
+		if(noise.some(k=>txt.includes(k))){
+			host.innerHTML = '<div style="padding:8px;color:#cfe7ff">Özet temizlendi — tabloya fırsatlar yükleniyor.</div>';
+		}
+	}catch(e){ console.warn('[oppSummary sanitize] hata:', e); }
+}
+
+function evBadge(ev){ if(!(typeof ev==='number')||!isFinite(ev)) return ''; const cls = ev>=10 ? 'badge-ev big' : (ev>0 ? 'badge-ev' : 'badge-ev neg'); return `<span class="${cls}">${ev.toFixed(2)}%</span>`; }
+function clamp(x, a, b){ return Math.max(a, Math.min(b, x)); }
+
+// Fırsat skoru
+function computeScore(evNum, sdNum, r){ let ev=isFinite(evNum)?evNum:0, sd=isFinite(sdNum)?Math.abs(sdNum):0; const acc=(r.accept===true||r.ok===true)?1:0; return ev + 0.4*Math.min(sd,20) + 2*acc; }
+
+// EN→TR dönüştürücü ile normalize (başlık uyumu için)
+function toTRRow(r){
+	try{
+		const book = r.book ?? r.odds ?? r.odd ?? r.price ?? r.o;
+		const en = {
+			'Main Bet Name': r.main || '-',
+			'Bet Name': r.betLong || r.sub || '-',
+			'P (Probability %)': isFinite(r.p) ? r.p*100 : undefined,
+			'Fair Odds': isFinite(r.fair) ? r.fair : undefined,
+			'Expected Value % (EV%)': isFinite(r.ev) ? r.ev : undefined,
+			'Opportunity Odds': isFinite(r.ourOdds) ? r.ourOdds : undefined,
+			'Standard Deviation': isFinite(r.sdPct) ? r.sdPct : undefined,
+			'Book Odds': isFinite(book) ? book : undefined,
+			'Adjusted P%': isFinite(r.pAdj) ? r.pAdj : undefined
+		};
+		const fn = window.__xterms && window.__xterms.mapEnglishRowToTR;
+		return fn ? fn(en, { computeFallbacks:true }) : null;
+	}catch{ return null; }
+}
+
+function toView(r){
+	const tr = toTRRow(r);
+	const main = tr?.['ANABAHİS ADI'] ?? (r.main || '-');
+	const bet  = tr?.['BAHİS ADI'] ?? (r.betLong || r.sub || '-');
+
+	const pNum     = isFinite(tr?.['P(%)']) ? tr['P(%)'] : (isFinite(r.p)? r.p*100 : NaN);
+	const fairNum  = isFinite(tr?.['FAIR']) ? tr['FAIR'] : (isFinite(r.fair)? r.fair : (isFinite(r.p)? 1/Math.max(r.p,1e-12) : NaN));
+	const evNum    = isFinite(tr?.['EV(%)']) ? tr['EV(%)'] : (isFinite(r.ev)? r.ev : NaN);
+	const ourNum   = isFinite(tr?.['FIRSAT ORANLAR']) ? tr['FIRSAT ORANLAR'] :
+	                 (isFinite(r.ourOdds)? r.ourOdds : (isFinite(r.pAdj)? 1/Math.max(r.pAdj,1e-12) : (isFinite(r.p)? 1/Math.max(r.p,1e-12) : NaN)));
+	const sdNum    = isFinite(tr?.['STANDART SAPMA']) ? tr['STANDART SAPMA'] : (isFinite(r.sdPct)? ((r.dir==='-'?-1:1)*r.sdPct) : NaN);
+
+	// Ek sütunlar
+	const vigfreePct = isFinite(r.pAdj) ? r.pAdj*100 : (isFinite(r.p)? r.p*100 : NaN);
+	const book = r.book ?? r.odds ?? r.odd ?? r.price ?? r.o;
+	const impliedPct = isFinite(book) && book>0 ? 100/Math.max(book,1e-12) : NaN;
+	const normOdd = isFinite(book) ? clamp(book,1.01,20) : NaN;
+	const fallback = (r.fallback||r.isFallback||isNoiseRow(r)) ? 'Var' : 'Yok';
+	const match = (r.mainKey || (main && main!=='-')) ? 'Eşleşti' : 'Yok';
+	const t_ms = isFinite(LAST_TIMING?.analysisMs) ? Number(LAST_TIMING.analysisMs).toFixed(2) : '-';
+	const engine = (window.__engineReady===true || (LAST_ROWS&&LAST_ROWS.length)) ? 'Hazır' : 'Bilinmiyor';
+
+	const score = computeScore(evNum, sdNum, r);
+	const sdTxt = isFinite(r.sdPct) ? (r.dir||'')+r.sdPct.toFixed(2)+'%' : (isFinite(sdNum)? sdNum.toFixed(2)+'%' : '-');
+
+	return {
+		r, main, bet,
+		pNum, fairNum, evNum, ourNum, sdNum, sdTxt, score,
+		vigfreePct, impliedPct, normOdd, fallback, match, t_ms, engine,
+		pTxt: isFinite(pNum)? pNum.toFixed(2)+'%' : '-',
+		fairTxt: isFinite(fairNum)? fairNum.toFixed(2) : '-',
+		evTxt: isFinite(evNum)? evNum.toFixed(2)+'%' : '-',
+		ourTxt: isFinite(ourNum)? ourNum.toFixed(2) : '-',
+		vigTxt: isFinite(vigfreePct)? vigfreePct.toFixed(2)+'%' : '-',
+		impTxt: isFinite(impliedPct)? impliedPct.toFixed(2)+'%' : '-',
+		normTxt: isFinite(normOdd)? normOdd.toFixed(2) : '-'
+	};
+}
+
+function applySort(arr){
+	const key = STATE.sortKey, dir = STATE.sortDir==='desc'?-1:1;
+	if(!key) return arr;
+	const pick = (v)=>({
+		main: v.main,
+		bet: v.bet,
+		p: isNaN(v.pNum)?-Infinity:v.pNum,
+		fair: isNaN(v.fairNum)?Infinity:v.fairNum,   // küçük daha iyi
+		ev: isNaN(v.evNum)?-Infinity:v.evNum,
+		our: isNaN(v.ourNum)?Infinity:v.ourNum,      // küçük daha iyi
+		sd: isNaN(v.sdNum)?-Infinity:v.sdNum,
+		vigfree: isNaN(v.vigfreePct)?-Infinity:v.vigfreePct,
+		implied: isNaN(v.impliedPct)?-Infinity:v.impliedPct,
+		normOdd: isNaN(v.normOdd)?Infinity:v.normOdd, // küçük daha iyi
+		fallback: v.fallback,
+		match: v.match,
+		t_ms: v.t_ms==='-'? -Infinity : Number(v.t_ms),
+		engine: v.engine
+	})[key];
+	return arr.slice().sort((a,b)=>{
+		const A = pick(a), B = pick(b);
+		if(typeof A==='string' || typeof B==='string') return String(A).localeCompare(String(B))*dir;
+		return (A - B)*dir;
+	});
+}
+
+function updateSortIndicators(){
+	const map = {
+		main:'dir-main', bet:'dir-bet', p:'dir-p', fair:'dir-fair', ev:'dir-ev', our:'dir-our', sd:'dir-sd',
+		vigfree:'dir-vigfree', implied:'dir-implied', normOdd:'dir-norm', fallback:'dir-fallback', match:'dir-match',
+		t_ms:'dir-time', engine:'dir-engine', score:'dir-ev'
+	};
+	for(const k in map){
+		const el = document.getElementById(map[k]); if(!el) continue;
+		el.textContent = (STATE.sortKey===k) ? (STATE.sortDir==='asc'?'▲':'▼') : '';
+	}
+}
+
+function hideColumn(key, hide){
+	try{
+		const idx = {
+			// 0..13 sıralı indeks: main, bet, p, fair, ev, our, sd, vigfree, implied, normOdd, fallback, match, t_ms, engine
+			fallback: 10, match: 11, t_ms: 12, engine: 13
+		}[key];
+		if(idx==null) return;
+		const table = document.querySelector('#oppAggBlock table.opp-table'); if(!table) return;
+		table.querySelectorAll(`tr`).forEach(tr=>{
+			const cells = Array.from(tr.children);
+			const td = cells[idx]; if(td) td.style.display = hide?'none':'';
+		});
+		const chk = document.querySelector(`.colTgl[data-col="${key}"]`); if(chk) chk.checked = !!hide;
+		renderTicker(Array.from(document.querySelectorAll('#oppAggTbody tr')).map(tr=>({
+				main: tr.dataset.main, bet: tr.dataset.bet, evTxt:(tr.querySelector('.col-ev')?.textContent||'').trim()
+			})));
+	}catch{}
+}
+
+function rowsForSelection(){
+	if(!Array.isArray(LAST_ROWS) || !LAST_ROWS.length) return [];
+	let cleaned = LAST_ROWS.filter(r=>{
+		if(!r || typeof r!=='object') return false;
+		if(!('main' in r) && !('betLong' in r) && !('sub' in r)) return false;
+		return !isNoiseRow(r);
+	});
+	if(!SELECTED.size) return cleaned;
+	return cleaned.filter(r=>{
+		if(r.mainKey && SELECTED.has(r.mainKey)) return true;
+		const m = (r.main||'').toLowerCase();
+		for(const mm of MARKET_MAP){ if(mm.title.toLowerCase()===m) return SELECTED.has(mm.id); }
+		return false;
+	});
+}
+
+function renderTicker(views){
+	try{
+		const host=document.getElementById('oppTickerText'); if(!host) return;
+		const top5=views.filter(v=>isFinite(v.score)).sort((a,b)=>b.score-a.score).slice(0,5);
+		if(!top5.length){ host.textContent='Popüler fırsat bulunamadı.'; return; }
+		const parts=top5.map(v=>`${v.main}: ${v.bet} — EV ${v.evTxt}, Fair ${v.fairTxt}, Fırsat ${v.ourTxt}`);
+		host.textContent='En popüler 5 fırsat:  ' + parts.join('   •   ');
+	}catch(e){ console.warn('[ticker] hata:', e); }
+}
+
+function renderAggregate(){
+	try{
+		const tbody = document.getElementById('oppAggTbody'); if(!tbody) return;
+		const q = (document.getElementById('fltQuery')?.value||'').trim().toLowerCase();
+		const minEv = Number(document.getElementById('fltMinEv')?.value||0);
+		const showFb = !!document.getElementById('fltShowFallback')?.checked;
+		let views = rowsForSelection()
+			.filter(r=>{
+				if(!showFb && (r.fallback||r.isFallback)) return false;
+				if(isFinite(r.ev) && r.ev < minEv) return false;
+				if(!q) return true;
+				const hay = `${r.main||''} ${r.betLong||''} ${r.sub||''}`.toLowerCase();
+				return hay.includes(q);
+			})
+			.map(toView);
+		views = applySort(views);
+		tbody.innerHTML='';
+		if(!views.length){
+			const tr=document.createElement('tr'); const td=document.createElement('td'); td.colSpan=14; td.style.color='#cfe7ff'; td.textContent='Henüz analiz yok veya seçime uygun fırsat bulunamadı.'; tr.appendChild(td); tbody.appendChild(tr); updateSortIndicators(); renderTicker([]); return;
+		}
+		const frag=document.createDocumentFragment();
+		const colorMode = (document.getElementById('colorMode')?.value||'ev');
+		for(const v of views){
+			const tr=document.createElement('tr');
+			// Regex yakalama için data-* etiketleri
+			tr.dataset.main=v.main; tr.dataset.bet=v.bet;
+			if(isFinite(v.pNum)) tr.dataset.p=v.pNum.toFixed(2);
+			if(isFinite(v.fairNum)) tr.dataset.fair=v.fairNum.toFixed(2);
+			if(isFinite(v.evNum)) tr.dataset.ev=v.evNum.toFixed(2);
+			if(isFinite(v.ourNum)) tr.dataset.our=v.ourNum.toFixed(2);
+			if(isFinite(v.sdNum)) tr.dataset.sd=v.sdNum.toFixed(2);
+			if(isFinite(v.vigfreePct)) tr.dataset.vigfree=v.vigfreePct.toFixed(2);
+			if(isFinite(v.impliedPct)) tr.dataset.implied=v.impliedPct.toFixed(2);
+			if(isFinite(v.normOdd)) tr.dataset.norm=v.normOdd.toFixed(2);
+			tr.dataset.fallback=v.fallback; tr.dataset.match=v.match; tr.dataset.engine=v.engine;
+			if(v.t_ms && v.t_ms!=='-') tr.dataset.t_ms=v.t_ms;
+
+			// Trafik ışığı sınıfı
+			if(isFinite(v.score)){
+				if(v.score>=15) tr.classList.add('row-big');
+				else if(v.score>0) tr.classList.add('row-pos');
+				else tr.classList.add('row-neg');
+			}
+
+			// Hücreler
+			const tdMain=document.createElement('td'); tdMain.className='col-main'; tdMain.title='Ana pazar'; tdMain.textContent=v.main;
+			const tdBet=document.createElement('td');  tdBet.className='col-bet';  tdBet.title='Seçim';   tdBet.textContent=v.bet;
+			const tdP=document.createElement('td');    tdP.className='col-p';     tdP.title='Bilimsel Olasılık';  tdP.textContent=v.pTxt;
+			const tdFair=document.createElement('td'); tdFair.className='col-fair'; tdFair.title='Adil Oran'; tdFair.textContent=v.fairTxt;
+			const tdEv=document.createElement('td');   tdEv.className='col-ev';   tdEv.title='Beklenen Değer'; tdEv.innerHTML=`${v.evTxt} ${evBadge(v.evNum)}`;
+			// Isı haritası (EV/P): hücre arka planı
+			try{
+				if(colorMode==='ev' && isFinite(v.evNum)){
+					const g = Math.max(0, Math.min(100, 50 + v.evNum*3));
+					tdEv.style.background = `linear-gradient(90deg, rgba(0,100,0,${g/255}), rgba(0,0,0,0))`;
+				}else if(colorMode==='p' && isFinite(v.pNum)){
+					const g = Math.max(0, Math.min(100, v.pNum/2));
+					tdEv.style.background = `linear-gradient(90deg, rgba(0,60,90,${g/255}), rgba(0,0,0,0))`;
+				}
+			}catch{}
+			const tdOur=document.createElement('td');  tdOur.className='col-our'; tdOur.title='Fırsat Oranlar (bizim)'; tdOur.textContent=v.ourTxt;
+			const tdSd=document.createElement('td');   tdSd.className='col-sd';   tdSd.title='Standart Sapma'; tdSd.textContent=v.sdTxt;
+
+			const tdVg=document.createElement('td');   tdVg.className='col-vigfree'; tdVg.title='Komisyon sonrası (de‑vig) olasılık'; tdVg.textContent=v.vigTxt;
+			const tdImp=document.createElement('td');  tdImp.className='col-implied'; tdImp.title='Orandan hesaplanan olasılık'; tdImp.textContent=v.impTxt;
+			const tdNr=document.createElement('td');   tdNr.className='col-norm'; tdNr.title='Normalize edilmiş oran (1.01–20)'; tdNr.textContent=v.normTxt;
+
+			const tdFb=document.createElement('td');   tdFb.className='col-fallback'; tdFb.title='Yedek kart/eksik veri'; tdFb.textContent=v.fallback;
+			const tdMt=document.createElement('td');   tdMt.className='col-match'; tdMt.title='Pazar eşleşme durumu'; tdMt.textContent=v.match;
+			const tdTm=document.createElement('td');   tdTm.className='col-time'; tdTm.title='Analiz süresi (ms)'; tdTm.textContent=v.t_ms;
+			const tdEng=document.createElement('td');  tdEng.className='col-engine'; tdEng.title='Motor durumu'; tdEng.textContent=v.engine;
+
+			tr.appendChild(tdMain); tr.appendChild(tdBet); tr.appendChild(tdP); tr.appendChild(tdFair); tr.appendChild(tdEv); tr.appendChild(tdOur); tr.appendChild(tdSd);
+			tr.appendChild(tdVg); tr.appendChild(tdImp); tr.appendChild(tdNr); tr.appendChild(tdFb); tr.appendChild(tdMt); tr.appendChild(tdTm); tr.appendChild(tdEng);
+			frag.appendChild(tr);
+		}
+		tbody.appendChild(frag);
+		updateSortIndicators();
+		renderTicker(views);
+		// Meta ve CSV kopyalama
+		try{
+			const meta = document.getElementById('oppMeta'); if(meta){ meta.textContent = `${views.length} satır`; }
+			const btn = document.getElementById('copyCsvBtn');
+			if(btn && !btn.__bound){
+				btn.addEventListener('click', ()=>{
+					try{
+						const rows = [
+							['ANABAHİS ADI','BAHİS ADI','P(%)','FAIR','EV(%)','FIRSAT ORANLAR','STANDART SAPMA','KOMİSYON SONRASI (%)','ORANDAN HESAPLANAN (%)','NORMALIZE ORAN','YEDEK KART','PAZAR DURUMU','ANALİZ SÜRESİ (ms)','MOTOR DURUMU']
+						].concat(views.map(v=>[
+							v.main, v.bet, v.pTxt, v.fairTxt, v.evTxt, v.ourTxt, v.sdTxt, v.vigTxt, v.impTxt, v.normTxt, v.fallback, v.match, v.t_ms, v.engine
+						]));
+						const csv = rows.map(r=>r.map(x=>(''+x).includes(',')?`"${(''+x).replaceAll('"','""')}"`:x).join(',')).join('\n');
+						navigator.clipboard.writeText(csv);
+						btn.textContent='Kopyalandı'; setTimeout(()=>btn.textContent='CSV Kopyala',1200);
+					}catch(e){ console.warn('[csv] hata:', e); }
+				});
+				btn.__bound = true;
+			}
+			const btnH = document.getElementById('copyHtmlBtn');
+			if(btnH && !btnH.__bound){
+				btnH.addEventListener('click', ()=>{
+					try{
+						const table = document.querySelector('#oppAggBlock table.opp-table');
+						const html = table ? table.outerHTML : '';
+						navigator.clipboard.writeText(html);
+						btnH.textContent='Kopyalandı'; setTimeout(()=>btnH.textContent='HTML Kopyala',1200);
+					}catch(e){ console.warn('[html copy] hata:', e); }
+				});
+				btnH.__bound=true;
+			}
+		}catch{}
+	}catch(e){ console.warn('[table] render hata:', e); }
+}
+
+function onHeaderClick(e){
+	const th = e.target.closest('th.sortable[data-key]'); if(!th) return;
+	const key = th.getAttribute('data-key');
+	if(STATE.sortKey===key){ STATE.sortDir = (STATE.sortDir==='asc'?'desc':'asc'); }
+	else { STATE.sortKey=key; STATE.sortDir='asc'; }
+	renderAggregate();
+}
+
+function onHeaderKey(e){
+	if(e.key!=='Enter' && e.key!==' ' && e.code!=='Space') return;
+	const th = e.target.closest('th.sortable[data-key]'); if(!th) return;
+	e.preventDefault();
+	const key = th.getAttribute('data-key');
+	if(STATE.sortKey===key){ STATE.sortDir = (STATE.sortDir==='asc'?'desc':'asc'); }
+	else { STATE.sortKey=key; STATE.sortDir='asc'; }
+	renderAggregate();
+}
+
+// Ek “bahis” JS’lerini de (kombinasyon/oyuncu vs.) önceden yükle
+const EXTRA_BET_JS = [
+	'EvSahibiHerİkiYariyidaKazanir.js',
+	'DeplasmanHerikiYariyidaKazanir.js',
+	'EvDepGolYemedenKazanir.js',
+	'HangiTakimKacFarklaKazanir.js',
+	'hangiyariencokornerolacak.js',
+	'IlkYariMacSonucu.js',
+	'ilkYari_Mac_Skoru.js',
+	'MacSonucuVeKarsilikliGol.js',
+	'OyuncuGolAtar.js',
+	'OyuncuIlkGoluAtar.js'
+];
+
+function preloadAllBettingJS(){
+	try{
+		for(const file of EXTRA_BET_JS){
+			if(document.querySelector(`script[data-jsfile="${file}"]`)) continue;
+			const s=document.createElement('script');
+			s.src=`./futbol/js/${file}`;
+			s.async=true; s.dataset.jsfile=file;
+			s.onload=()=>console.info('[preload] yüklendi:', file);
+			s.onerror=()=>console.warn('[preload] yüklenemedi:', file);
+			document.head.appendChild(s);
+		}
+	}catch(e){ console.warn('[preload] hata:', e); }
+}
+
+// Formül/regex ön-kontrol: satırlara göre gerekli pazar JS’lerini yükle
+async function ensureJsLoadedForRows(rows){
+	try{
+		const mids = new Set();
+		for(const r of (rows||[])){
+			if(r?.mainKey){ mids.add(r.mainKey); continue; }
+			const t=(r?.main||'').toLowerCase();
+			const mm = MARKET_MAP.find(m=>m.title.toLowerCase()===t);
+			if(mm) mids.add(mm.id);
+		}
+		const tasks=[];
+		for(const mid of mids){
+			const mm = MARKET_MAP.find(m=>m.id===mid);
+			if(!mm) continue;
+			if(!JSTATES.get(mid) || !JSTATES.get(mid).tried){
+				tasks.push(loadScriptCandidates(mid, mm.js||[]));
+			}
+		}
+		await Promise.all(tasks);
+	}catch(e){ console.warn('[preload rows] hata:', e); }
+}
+
+function bindWorkbench(){
+	// çekirdek ve pazar JS’lerini hazırla
+	preloadCoreJS();
+	buildList();
+	document.getElementById('marketList')?.addEventListener('click', onMarketClick);
+	document.querySelector('#oppAggBlock thead')?.addEventListener('click', onHeaderClick);
+	document.querySelectorAll('#oppAggBlock thead th.sortable').forEach(th=>{ th.tabIndex=0; th.setAttribute('role','button'); th.addEventListener('keydown', onHeaderKey); });
+
+	// Tercih kalıcılığı (LS): sort + seçili pazarlar + filtreler + sütunlar + renk
+	try{
+		const saved = JSON.parse(localStorage.getItem('pref.table')||'{}');
+		if(saved.sortKey) STATE.sortKey=saved.sortKey;
+		if(saved.sortDir) STATE.sortDir=saved.sortDir;
+		if(Array.isArray(saved.sel)) saved.sel.forEach(x=>SELECTED.add(x));
+		if(saved.q) document.getElementById('fltQuery').value=saved.q;
+		if(saved.minEv!=null) document.getElementById('fltMinEv').value=String(saved.minEv);
+		if(saved.showFb!=null) document.getElementById('fltShowFallback').checked=!!saved.showFb;
+		if(saved.color) document.getElementById('colorMode').value=saved.color;
+		if(Array.isArray(saved.hide)) saved.hide.forEach(k=>hideColumn(k,true));
+		// Seçimler yüklendi → listeyi güncelle
+		buildList();
+	}catch{}
+
+	// opp:summary — sanitize → ensureJsLoadedForRows → renderAggregate → renderTicker
+	window.addEventListener('opp:summary', async (ev)=>{
+		LAST_ROWS = ev?.detail?.rows || [];
+		LAST_TIMING = ev?.detail?.timing || null;
+		sanitizeOppSummary();
+		try { await ensureJsLoadedForRows(LAST_ROWS); } catch {}
+		renderAggregate();
+		try {
+			const tbody = document.getElementById('oppAggTbody');
+			const views = Array.from(tbody?.querySelectorAll('tr')||[]).map(tr=>({
+				main: tr.dataset.main,
+				bet: tr.dataset.bet,
+				evTxt: (tr.querySelector('.col-ev')?.textContent||'').trim()
+			}));
+			renderTicker(views);
+			// QA özetini güncelle
+			try{
+				const qa = document.getElementById('qaReport'); if(qa){
+					const total = LAST_ROWS?.length||0; const sel = SELECTED.size; const t = LAST_TIMING?.analysisMs;
+					qa.textContent = `Satır: ${total}  •  Seçili pazar: ${sel}  •  Analiz süresi: ${t!=null?Number(t).toFixed(2)+' ms':'-'}  •  Sıralama: ${STATE.sortKey||'-'} ${STATE.sortDir||'-'}`;
+				}
+			}catch{}
+			// Status güncelle
+			try { const st=document.getElementById('status'); if(st) st.textContent='Tamamlandı'; } catch {}
+			// Tercihleri kaydet
+			try{
+				const prefHide = Array.from(document.querySelectorAll('.colTgl')).filter(i=>i.checked).map(i=>i.dataset.col);
+				const q = document.getElementById('fltQuery')?.value||'';
+				const minEv = Number(document.getElementById('fltMinEv')?.value||0);
+				const showFb = !!document.getElementById('fltShowFallback')?.checked;
+				const color = document.getElementById('colorMode')?.value||'ev';
+				localStorage.setItem('pref.table', JSON.stringify({ sortKey:STATE.sortKey, sortDir:STATE.sortDir, sel:Array.from(SELECTED), hide:prefHide, q, minEv, showFb, color }));
+			} catch{}
+		} catch {}
+	});
+
+	// Filtre/kolon olayları
+	try{
+		const q = document.getElementById('fltQuery');
+		const r = document.getElementById('fltMinEv');
+		const rVal = document.getElementById('fltMinEvVal');
+		const fb = document.getElementById('fltShowFallback');
+		const col = document.getElementById('colorMode');
+		if(q) q.addEventListener('input', ()=>renderAggregate());
+		if(r){ r.addEventListener('input', ()=>{ rVal.textContent=r.value; renderAggregate(); }); rVal.textContent=r.value; }
+		if(fb) fb.addEventListener('change', ()=>renderAggregate());
+		if(col) col.addEventListener('change', ()=>renderAggregate());
+		Array.from(document.querySelectorAll('.colTgl')).forEach(i=>{
+			i.addEventListener('change', ()=>hideColumn(i.dataset.col, i.checked));
+		});
+	}catch{}
+
+	// oppSummary DOM değişirse de temizle
+	const sum=document.getElementById('oppSummary');
+	if(sum){
+		const mo=new MutationObserver(()=>sanitizeOppSummary());
+		mo.observe(sum,{childList:true,subtree:true,characterData:true});
+	}
+}
+
+// init
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded', bindWorkbench, { once:true }); } else { bindWorkbench(); }
+	</script>
+
+	<!-- xterimler.js köprüsü: EN→TR normalize (render öncesi) -->
+	<script type="module">
+	// filepath: c:\codes\bahis\ui.html (xterimler bridge)
+	import { mapEnglishRowToTR } from './xterimler.js';
+	window.__xterms = { mapEnglishRowToTR };
+	</script>
+</body>
+</html>

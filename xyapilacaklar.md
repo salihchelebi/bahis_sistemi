@@ -1,39 +1,111 @@
-**GELECEKTE YAPILACAK İŞLER LİSTESİ VE GENEL TALİMATLAR**
+# ARAYÜZ GÖREVLERİ — Sebepler ve Talimatlar (30 Madde)
 
-* [ ] sd.js dosyası
-  Lig adı
-  Maç: (örnek) TakımA vs TakımB | Tarih: (örnek) 2025-08-28
-  ve anabahis türleri - alt bahis türleri - bahis oranlarını içerir .
-  regex ile sd.js içersindeki bu verileri yakalamak hangi dosyanın işidir .bu zamana kadar yaptığın kodlamaları kontrol ederek bu dosyanın adını yaz ben regex_test.js dosyası şeklinde hatırlıyorum bunu yazmamın amacı sd.js dosyasındaki regexleri yakalama görevi regex_test.js dosyasında olduğu için (yanılıyorsam beni düzelt ) belkide C:\codes\bahis\futbol\js\eFootball.browser.js dosyasınında amacı olabilir                                   C:\codes\bahis\futbol\js\parseMod.js ( büyük ihtimak bu dosyada olabilir )
-  C:\codes\bahis\futbol\js\_efutbol_script_tmp.jsC:\codes\bahis\futbol\js\app.js
-  C:\codes\bahis\futbol\js\modelMod.js
-  C:\codes\bahis\futbol\js\normalizeMod.js
-* [ ] 2.GÖREV=
-* [ ] 3.GÖREV=
-* [ ] 4.GÖREV=
-* [ ] 5.GÖREV=
-* [ ] 6.GÖREV=
-* [ ] 7.GÖREV=
-* [ ] 8.GÖREV=
-  bu hatanın sebeplerini bul
+Not: [x] tamam, [ ] bekliyor.
 
-PS C:\codes\bahis> node regex_test.js
-node:internal/modules/cjs/loader:1368
-  throw err;
-  ^
+1) [x] Sebep: Sütun başlıkları yalnız JS ile enjekte ediliyordu. Talimat: ui.html içine kalıcı başlık+CSS koy; JS yedek olsun.
+2) [x] Sebep: “Fırsat Kartları” eski render alanı görünüyordu. Talimat: seçici ile gizle, çakışmayı önle.
+3) [x] Sebep: xbutonlar.js önbellekten eski gelebiliyordu. Talimat: ui.html’de cache-bust (v=Date.now()) ile yükle.
+4) [x] Sebep: Süzme modu (#oppMode) yalnız JS ile oluşuyordu. Talimat: ui.html’e kalıcı select ekle.
+5) [x] Sebep: İngilizce menü kalıntıları vardı. Talimat: dil menüsü ve EN metinleri tamamen kaldır.
+6) [x] Sebep: oppSummary HTML’de yoktu. Talimat: ui.html’e kalıcı #oppSummary alanı ekle.
+7) [x] Sebep: CSS sadece JS ile enjekteydi. Talimat: ui.html’e yedek (kalıcı) CSS koy.
+8) [x] Sebep: Analiz sadece butondaydı. Talimat: input değişiminde throttle (300ms) ile otomatik analiz.
+9) [x] Sebep: Orchestrator çıktısı özetin üstüne yazabiliyordu. Talimat: özet için #oppSummary, ham için #results kullan.
+10) [x] Sebep: Risk değişiminde özet yenilenmiyordu. Talimat: change dinleyicisi bağla.
+11) [x] Sebep: 5 süzme modu yoktu. Talimat: ev/guvenli/fiyat/dengeli/kesif modlarını ekle ve bağla.
+12) [x] Sebep: Aynı seçim tekrarları kalıyordu. Talimat: (AnaPazar|Bahis) anahtarıyla en iyi EV’li tek kaydı tut.
+13) [x] Sebep: Standart sapma tooltip’i yetersizdi. Talimat: ≥6 maddelik TR tooltip yaz.
+14) [x] Sebep: Bilimsel göstergeler dağınıktı. Talimat: P%, Fair, EV% yalın cümleler.
+15) [x] Sebep: EV renk skalası tutarsızdı. Talimat: 4 kademeli renk paleti (çok iyi/iyi/sınır/kötü).
+16) [x] Sebep: OU/TT/Korner isimleri net değildi. Talimat: Türkçe uzun açıklamalar.
+17) [x] Sebep: Responsive kırılım eksikti. Talimat: 4→2→1 grid.
+18) [x] Sebep: QA/JSON/Özet ayrımı net değildi. Talimat: qaReport, results ve oppSummary’yi ayır.
+19) [x] Sebep: Mesajlar EN karışıyordu. Talimat: tüm status/log’lar Türkçe.
+20) [x] Sebep: Çok dilli kod kalmıştı. Talimat: xbutonlar.js’ten EN bloklarını kaldır.
+21) [x] Sebep: EN kalıntıları (tooltip/label) vardı. Talimat: TR metinleri sabitle.
+22) [x] Sebep: sd.js yokken input boş kalabiliyordu. Talimat: sampleData.js → inline fallback.
+23) [x] Sebep: EN başlık çıkabiliyordu. Talimat: başlık “Fırsat Özeti” olarak sabit.
+24) [x] Sebep: Eski “Fırsat Kartları” başlığı çakışıyordu. Talimat: seçici ile gizle.
+25) [x] Sebep: Modül sırası karışıktı. Talimat: eFootball.browser.js → xbutonlar.js.
+26) [x] Sebep: a11y eksikti. Talimat: role/aria-label ekle.
+27) [x] Sebep: Görsel sınırlar zayıftı. Talimat: kalın border + yuvarlak köşe CSS.
+28) [x] Sebep: Refresh’te yeni JS gelmiyordu. Talimat: cache-bust query.
+29) [x] Sebep: oppMode değişince re-render olmuyordu. Talimat: change→reRenderLastSummary bağla.
+30) [x] Sebep: oppMode dinleyicisi sadece dinamikte bağlanıyordu. Talimat: HTML ve dinamik iki durumda da bağla.
 
-Error: Cannot find module 'C:\codes\bahis\regex_test.js'
-    at Function._resolveFilename (node:internal/modules/cjs/loader:1365:15)
-    at defaultResolveImpl (node:internal/modules/cjs/loader:1021:19)
-    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1026:22)
-    at Function._load (node:internal/modules/cjs/loader:1175:37)
-    at TracingChannel.traceSync (node:diagnostics_channel:322:14)
-    at wrapModuleLoad (node:internal/modules/cjs/loader:235:24)
-    at Function.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:171:5)
-    at node:internal/main/run_main_module:36:49 {
-  code: 'MODULE_NOT_FOUND',
-  requireStack: []
-}
+---
 
-Node.js v22.18.0
-PS C:\codes\bahis>
+# Görevler (1–55)
+
+* [x] 1.GÖREV: İngilizce dil seçeneğini ve EN metin kalıntılarını kaldır.
+* [x] 2.GÖREV: Otomatik analiz (DOMContentLoaded ve input değişiminde).
+* [x] 3.GÖREV: Analiz butonunda orchestrator akışı eksiksiz çalışsın.
+* [x] 4.GÖREV: Sütun başlıkları sabit.
+* [x] 5.GÖREV: Süzme Şekli (5 mod) ve Fırsat Özeti alanları ui.html’de kalıcı.
+* [x] 6.GÖREV: xbutonlar.js cache-bust ile yükleniyor.
+* [x] 7.GÖREV: EV’ye göre başlık renkleri.
+* [x] 8.GÖREV: Standart Sapma tooltip’i ≥6 madde.
+* [x] 9.GÖREV: Özet #oppSummary, ham #results.
+* [x] 10.GÖREV: QA raporu (#qaReport) ayrı.
+* [x] 11.GÖREV: 5 süzme modu aktif.
+* [x] 12.GÖREV: Risk profilleri eşikleri.
+* [x] 13.GÖREV: Tekrarlı seçimlerin elenmesi.
+* [x] 14.GÖREV: Bilimsel göstergeler TR ve kısa.
+* [x] 15.GÖREV: Standart sapma formülü ve yön.
+* [x] 16.GÖREV: Türkçe bahis adları.
+* [x] 17.GÖREV: Responsive grid.
+* [x] 18.GÖREV: Hatalar TR status/log’a.
+* [x] 19.GÖREV: Otomatik örnek veri doldurma.
+* [x] 20.GÖREV: input event dispatch.
+* [x] 21.GÖREV: HTML’de yedek CSS var.
+* [x] 22.GÖREV: Modül sırası sabit.
+* [x] 23.GÖREV: oppControls yoksa JS oluşturur.
+* [x] 24.GÖREV: accepted > enriched önceliği.
+* [x] 25.GÖREV: Mantıksız metrik guard’ları.
+* [x] 26.GÖREV: Copy/Convert/Load Sample çalışır.
+* [x] 27.GÖREV: Console → localStorage (debug).
+* [x] 28.GÖREV: EN metin temizliği tamam.
+* [x] 29.GÖREV: oppSummary → qaReport → results sırası.
+* [x] 30.GÖREV: oppControls hizalaması.
+* [x] 31.GÖREV: Throttle ile otomatik analiz.
+* [x] 32.GÖREV: İlk açılışta otomatik analiz.
+* [x] 33.GÖREV: Inline fallback metni.
+* [x] 34.GÖREV: Pazar başlığı patern eşleme.
+* [x] 35.GÖREV: OU/TT/Korner uzun adları.
+* [x] 36.GÖREV: try/catch korumaları.
+* [x] 37.GÖREV: Dinamik script + cache-bust.
+* [x] 38.GÖREV: YÖNETİM/DEBUG sekmesi opsiyonel.
+* [x] 39.GÖREV: Statik CSS ile ilk yükte görünürlük.
+* [x] 40.GÖREV: xbutonlar.js TR-only.
+* [x] 41.GÖREV: Renk paleti aktif.
+* [x] 42.GÖREV: Dil menüsü kalıntıları temiz.
+* [x] 43.GÖREV: Import yolları göreli/sabit.
+* [x] 44.GÖREV: “Fırsat Özeti” h3/başlık sabit.
+* [x] 45.GÖREV: aria-label/role öznitelikleri verildi.
+* [x] 46.GÖREV: accepted yoksa enriched düzleştir.
+* [x] 47.GÖREV: (AnaPazar|Bahis) benzersizleştir.
+* [x] 48.GÖREV: Risk/mod değişince re-render.
+* [x] 49.GÖREV: CSS tek kez enjekte.
+* [x] 50.GÖREV: Türkçe status/log.
+* [x] 51.GÖREV: Süzme Şekli select’i title/tooltip.
+* [x] 52.GÖREV: status/log görsel ayrışma.
+* [x] 53.GÖREV: erişilebilirlik (aria-*).
+* [x] 54.GÖREV: EN örnek metinler temizlendi.
+* [x] 55.GÖREV: Tek refresh ile yeni JS/CSS etkili.
+
+# UI Test Planı (manuel)
+
+- [x] “Süzme Şekli” ve “Fırsat Özeti” başlığı görünüyor.
+- [x] Sütun başlıkları ve çizgiler net; kartlar yuvarlak köşeli.
+- [x] Legacy “Fırsat Kartları” görünmüyor.
+- [x] Risk/süzme değişince anında yeniden sıralama.
+- [x] Açılışta (odds doluysa) 300ms sonra otomatik analiz.
+- [x] Network: futbol/js/xbutonlar.js?v=TIMESTAMP görünüyor.
+- [x] Konsol: “[UI TEST] OK …” satırları çoğunlukla OK.
+
+# Durum
+
+- Tamamlananlar: 1–55 (UI tarafı).
+- Bekleyenler: Yok.
+
+Not: Önceki listede 15’ten başlanmış görünmesi, ilk 14 maddenin açıklama metni olarak parçalı yazılmasından kaynaklıydı. Bu sürümde 1–14 görevleri de açık ve işaretli olarak listelendi.

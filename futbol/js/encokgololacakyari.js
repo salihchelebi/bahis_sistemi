@@ -6,6 +6,13 @@
 // En çok gol olacak yarı (1.Y, Eşit, 2.Y) için model
 // Bilimsel etki puanları ve kaynak bahisler
 
+// Bu modül, en çok gol olacak yarıyı belirlemek için yarı bazlı gol dağılımları ve farklılık sinyalleri hesaplar, olasılık/fair metrikleri üretir, tabloya yansıtır, kabul/QA ve log mekanizması sağlar, performans ölçer, idempotent render ve güvenli UI bağlayıcılarıyla entegrasyon sunar, raporlama yapar.
+// [ID:MAX-GOL-YARI] [ROLE:MARKET] [INPUT:OU/HALF] [OUTPUT:PROB] [SAFE:EPS]
+// [MODEL:HALF-POIS] [PARSER:LINES] [RENDER:ROW] [QA:CHECK] [LOG:STEP]
+// [STATE:MATCH] [CFG:ALPHA] [CACHE:NONE] [RETRY:ALT] [FALLBACK:SAFE]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP1] [METRIC:DIFF] [EXPORT:CSV]
+// [DEP:UTIL] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // En Çok Gol Olacak Yarı (1.Y, Eşit, 2.Y) — Standart model
 
 export const metaMostGoalsHalf = {
@@ -180,3 +187,5 @@ export function selfTestMostGoalsHalf(){
 	const res = estimateMostGoalsHalfModel(sample);
 	return { ok: acceptanceMostGoalsHalf(res), diag: res.diag, logs: res.logs };
 }
+
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}

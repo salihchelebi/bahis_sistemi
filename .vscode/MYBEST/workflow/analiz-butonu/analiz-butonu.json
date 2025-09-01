@@ -1,0 +1,546 @@
+{
+  "version": "3.1.0",
+  "description": {
+    "purpose": "ANAX (Analiz) butonuna tıklanınca tetiklenecek tam akış + her adım sonrası zorunlu test + metaforik rapor",
+    "owner": "Nil Bride • Bahis/EFutbol Araçları",
+    "created": "2025-08-31",
+    "paths": {
+      "uix": "C:\\codes\\bahis\\futbol\\ui.html",
+      "inx_selector": "#oranMetni, #inputOran, textarea[name='oranMetni']",
+      "bahx": "C:\\codes\\bahis\\test\\xx-bahis-oranlari.txt",
+      "sdx_primary": "C:\\codes\\bahis\\futbol\\js\\sd.js",
+      "sdx_fallback": "C:\\codes\\bahis\\futbol\\js\\sampleData.js",
+      "normalize": "C:\\codes\\bahis\\futbol\\js\\normalizeMod.js",
+      "parse": "C:\\codes\\bahis\\futbol\\js\\parseMod.js",
+      "regex": "C:\\codes\\bahis\\futbol\\js\\eFootball.js",
+      "market_rules": "C:\\codes\\bahis\\futbol\\js\\market_rules.js",
+      "analyst_ms": "C:\\codes\\bahis\\futbol\\js\\macsonucu.js",
+      "analyst_btts": "C:\\codes\\bahis\\futbol\\js\\karsilikligol.js",
+      "analyst_handicap": "C:\\codes\\bahis\\futbol\\js\\handikap.js",
+      "analyst_ou": "C:\\codes\\bahis\\futbol\\js\\ou.js",
+      "analyst_tt": "C:\\codes\\bahis\\futbol\\js\\tt.js",
+      "orchestrator": "C:\\codes\\bahis\\futbol\\js\\orchestrator.js",
+      "opportunity": "C:\\codes\\bahis\\opportunity_engine.js",
+      "tabx": "C:\\codes\\bahis\\tabx.cjs",
+      "filx": "C:\\codes\\bahis\\filx.cjs",
+      "export": "C:\\codes\\bahis\\export.js",
+      "turkceci": "C:\\codes\\bahis\\futbol\\js\\turkceci.js",
+      "qa": "C:\\codes\\bahis\\futbol\\js\\testekekibi.js",
+      "ceo": "C:\\codes\\bahis\\ceo.js",
+      "rapor": "C:\\codes\\bahis\\rapor.txt",
+      "log": "C:\\codes\\logs\\anax.log",
+      "checkpoint": "C:\\codes\\bahis\\checkpoint.json",
+      "successFailMd": "C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md"
+    }
+  },
+  "spec": {
+    "click_target": "anax",
+    "source_chain": "kulx>bahx>sdx_primary>sdx_fallback",
+    "table": {
+      "selector": "#resultsTable, #firsatlar, table[data-role='opportunities']",
+      "columns": [
+        { "key": "market", "title": "Market", "type": "string", "width": 140 },
+        { "key": "pick", "title": "Pick", "type": "string", "width": 120 },
+        { "key": "odd", "title": "Odd", "type": "number", "decimals": 2 },
+        { "key": "p_raw", "title": "P(raw)%", "type": "percent", "decimals": 1 },
+        { "key": "p_fair", "title": "P(fair)%", "type": "percent", "decimals": 1 },
+        { "key": "ev", "title": "EV%", "type": "percent", "decimals": 1 },
+        { "key": "edge", "title": "Edge%", "type": "percent", "decimals": 1 },
+        { "key": "conf", "title": "Conf", "type": "string", "width": 90 },
+        { "key": "notes", "title": "Notes", "type": "string", "width": 220 }
+      ],
+      "color_rules": [
+        { "when": "ev>=0.15", "bg": "#0e4429", "fg": "#e6ffed", "badge": "🟢 15%+" },
+        { "when": "ev>=0.05 && ev<0.15", "bg": "#1b4b91", "fg": "#eaf2ff", "badge": "🔵 5–15%" },
+        { "when": "ev>=0 && ev<0.05", "bg": "#3b3b3b", "fg": "#dddddd", "badge": "⚪ 0–5%" },
+        { "when": "ev<0", "bg": "#5d1a1a", "fg": "#ffecec", "badge": "🔴 risk" }
+      ],
+      "sort_default": "-ev",
+      "filter_defaults": { "market": "All", "min_ev": 0.00, "only_positive": true },
+      "status_panel": {
+        "selector": "#tabloStatus, #statsBar",
+        "show": ["total", "filtered", "page", "updatedAt"]
+      }
+    },
+    "nisos_proof": ["✅1","✅2","✅3","✅4","✅5","✅6","✅7","✅8","✅9","✅10"]
+  },
+  "options": { "cwd": "C:\\codes\\bahis" },
+  "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+  "tasks": [
+    {
+      "label": "ANAX 01 — QA: Preflight 🧪",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 01 — QA: Preflight 🧪'; $tag='ANAX-01'; try { & node '${env:COMSPEC}' '/c' 'echo noop' | Out-Null; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 01 — Test 🧪 Preflight",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 01 — QA: Preflight 🧪'; $tag='ANAX-01'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Kalite Güvence'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' brifingi yaptı, hedef netleşti.`n- Analistler rapor sundu, risk ölçüldü.`n- Koordinasyon akışı doğruladı.`n- Kalite ekibi kontrolü onayladı.`n- CEO devam talimatı verdi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' beklenen çıktıyı bulamadı.`n- Analistler eksik veri gönderdi.`n- Koordinasyon süreci durdu.`n- Kalite ekibi blok koydu.`n- CEO yeniden inceleme istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 02 — Tıklandı: anax 🖱️",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 02 — Tıklandı: anax 🖱️'; $tag='ANAX-02'; try { Add-Content 'C:\\codes\\logs\\anax.log' ('[ANAX] click '+(Get-Date -Format o)); Add-Content 'C:\\codes\\bahis\\rapor.txt' ('[ANAX CLICK] '+(Get-Date -Format o)); $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 02 — Test 🧪 Click Log",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 02 — Tıklandı: anax 🖱️'; $tag='ANAX-02'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Operasyon'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\[ANAX CLICK\\]') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' düğmeye bastı, süreç başladı.`n- Analistler hazır bekledi, çağrı geldi.`n- Koordinasyon saat gibi çalıştı.`n- Kalite gözlemledi, sorun yok.`n- CEO akışı onayladı.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' tıklama kaydı görülmedi.`n- Analistler tetiklenmedi.`n- Koordinasyon beklemeye geçti.`n- Kalite uyarı verdi.`n- CEO tekrar başlat istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 03 — Kaynak Tespiti (kulx>bahx>sdx) 🔎",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 03 — Kaynak Tespiti (kulx>bahx>sdx) 🔎'; $tag='ANAX-03'; try { & node 'C:\\codes\\bahis\\futbol\\js\\orchestrator.js' '--resolve-source' 'kulx>bahx>sdx_primary>sdx_fallback' '--inx' '#oranMetni'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 03 — Test 🧪 Kaynak",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 03 — Kaynak Tespiti (kulx>bahx>sdx) 🔎'; $tag='ANAX-03'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Operasyon'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' tedarik zincirini doğruladı.`n- Öncelik: kulx, sonra bahx.`n- sdx devreye girer, yedek hazır.`n- Kalite veri yolunu onayladı.`n- CEO kaynak sırasını netledi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' kaynak zinciri kopuk.`n- kulx/bahx erişimi başarısız.`n- sdx fallback devreye girmedi.`n- Kalite engel koydu.`n- CEO yeniden plan istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 04 — Normalize 🧹",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 04 — Normalize 🧹'; $tag='ANAX-04'; try { & node 'C:\\codes\\bahis\\futbol\\js\\normalizeMod.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 04 — Test 🧪 Normalize",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 04 — Normalize 🧹'; $tag='ANAX-04'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Veri Temizlik'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' brifingi yaptı, hedef netleşti.`n- Analistler rapor sundu, risk ölçüldü.`n- Koordinasyon akışı doğruladı.`n- Kalite ekibi kontrolü onayladı.`n- CEO devam talimatı verdi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' beklenen çıktıyı bulamadı.`n- Analistler eksik veri gönderdi.`n- Koordinasyon süreci durdu.`n- Kalite ekibi blok koydu.`n- CEO yeniden inceleme istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 05 — Parse 📐",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 05 — Parse 📐'; $tag='ANAX-05'; try { & node 'C:\\codes\\bahis\\futbol\\js\\parseMod.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 05 — Test 🧪 Parse",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 05 — Parse 📐'; $tag='ANAX-05'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Mühendislik'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' modeli çözdü, alanlar ayrıldı.`n- Veri sözlüğü güncellendi.`n- Koordinasyon çıktıyı doğruladı.`n- Kalite örnekle test etti.`n- CEO ilerleme onayladı.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' sözdizimi hatası yakaladı.`n- Saha tipleri uyumsuz.`n- Koordinasyon beklemeye geçti.`n- Kalite tekrar ister.`n- CEO düzeltme ister.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 06 — Regex Yakalama 🧵",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 06 — Regex Yakalama 🧵'; $tag='ANAX-06'; try { & node 'C:\\codes\\bahis\\futbol\\js\\eFootball.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 06 — Test 🧪 Regex",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 06 — Regex Yakalama 🧵'; $tag='ANAX-06'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Mühendislik'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' desenleri yakaladı.`n- Gürültü filtrelendi.`n- Doğruluk artışı gözlendi.`n- Kalite sonuçları tasdikledi.`n- CEO süreçten memnun.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' kalıp kaçırdı.`n- Yan eşleşme oluştu.`n- Koordinasyon geri çevirdi.`n- Kalite blokladı.`n- CEO revizyon istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 07 — Market Rules 📜",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 07 — Market Rules 📜'; $tag='ANAX-07'; try { & node 'C:\\codes\\bahis\\futbol\\js\\market_rules.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 07 — Test 🧪 Rules",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 07 — Market Rules 📜'; $tag='ANAX-07'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Ar-Ge Kurulu'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' kural kitabını güncelledi.`n- Pazar çakışmaları engellendi.`n- Uygunluk kontrolü yapıldı.`n- Kalite onayını verdi.`n- CEO yayıma izin verdi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' kural hatası saptadı.`n- Uygunluk başarısız.`n- Koordinasyon askıya aldı.`n- Kalite geri bildirdi.`n- CEO durdurdu.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 08 — Analyst: Maç Sonucu ⚽",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 08 — Analyst: Maç Sonucu ⚽'; $tag='ANAX-08'; try { & node 'C:\\codes\\bahis\\futbol\\js\\macsonucu.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 08 — Test 🧪 MS",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 08 — Analyst: Maç Sonucu ⚽'; $tag='ANAX-08'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Analistler'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' saha raporu sundu.`n- Veri güveni yeterli.`n- Koordinasyon dağıttı.`n- Kalite örnekledi.`n- CEO devam dedi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' sinyal üretmedi.`n- Güven seviyesi düşük.`n- Koordinasyon bekletiyor.`n- Kalite onaylamadı.`n- CEO yeniden ister.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 09 — Analyst: Karşılıklı Gol 🤝",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 09 — Analyst: Karşılıklı Gol 🤝'; $tag='ANAX-09'; try { & node 'C:\\codes\\bahis\\futbol\\js\\karsilikligol.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 09 — Test 🧪 BTTS",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 09 — Analyst: Karşılıklı Gol 🤝'; $tag='ANAX-09'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Analistler'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' eşleşen goller analiz etti.`n- Örneklem yeterli göründü.`n- Koordinasyon yaydı.`n- Kalite onayladı.`n- CEO devam verdi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' kanıt bulamadı.`n- Örneklem zayıf kaldı.`n- Koordinasyon durdurdu.`n- Kalite reddetti.`n- CEO revizyon istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 10 — Analyst: Handikap ➕➖",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 10 — Analyst: Handikap ➕➖'; $tag='ANAX-10'; try { & node 'C:\\codes\\bahis\\futbol\\js\\handikap.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 10 — Test 🧪 Handicap",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 10 — Analyst: Handikap ➕➖'; $tag='ANAX-10'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Analistler'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' çizgiyi doğru ayarladı.`n- Risk dengesi korundu.`n- Koordinasyon duyurdu.`n- Kalite teyit etti.`n- CEO onayladı.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' hatalı çizgi verdi.`n- Risk patladı.`n- Koordinasyon durdurdu.`n- Kalite reddetti.`n- CEO geri gönderdi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 11 — Analyst: Over/Under 📊",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 11 — Analyst: Over/Under 📊'; $tag='ANAX-11'; try { & node 'C:\\codes\\bahis\\futbol\\js\\ou.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 11 — Test 🧪 OU",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 11 — Analyst: Over/Under 📊'; $tag='ANAX-11'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Analistler'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' eşik değerleri test etti.`n- Aşım/alt sınır sağlam.`n- Koordinasyon duyurdu.`n- Kalite uygun buldu.`n- CEO onayladı.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' eşik yanlış hesap.`n- Sınır güvensiz.`n- Koordinasyon bekletiyor.`n- Kalite reddetti.`n- CEO revizyon istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 12 — Analyst: Takım Golü 🎯",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 12 — Analyst: Takım Golü 🎯'; $tag='ANAX-12'; try { & node 'C:\\codes\\bahis\\futbol\\js\\tt.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 12 — Test 🧪 TT",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 12 — Analyst: Takım Golü 🎯'; $tag='ANAX-12'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Analistler'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' hedef takımı inceledi.`n- Gol dağılımı tutarlı.`n- Koordinasyon paylaştı.`n- Kalite onayladı.`n- CEO onay verdi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' takımı çözümleyemedi.`n- Dağılım zayıf.`n- Koordinasyon askıya aldı.`n- Kalite reddetti.`n- CEO geri gönderdi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 13 — Orchestrator Koordinasyon 👔",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 13 — Orchestrator Koordinasyon 👔'; $tag='ANAX-13'; try { & node 'C:\\codes\\bahis\\futbol\\js\\orchestrator.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 13 — Test 🧪 Orchestrator",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 13 — Orchestrator Koordinasyon 👔'; $tag='ANAX-13'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Koordinasyon'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' tüm ekipleri hizaladı.`n- Zamanlama doğru aktı.`n- Bağımlılıklar çözüldü.`n- Kalite kontrol etti.`n- CEO aferin dedi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' hizalama başarısız.`n- Zamanlama sarktı.`n- Bağımlılık kilitlendi.`n- Kalite durdurdu.`n- CEO yeniden plan istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 14 — Fırsat Analizi 🔮",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 14 — Fırsat Analizi 🔮'; $tag='ANAX-14'; try { & node 'C:\\codes\\bahis\\opportunity_engine.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 14 — Test 🧪 Opportunity",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 14 — Fırsat Analizi 🔮'; $tag='ANAX-14'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Finans & Risk'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' EV hesaplarını onayladı.`n- Fırsatlar sıralandı.`n- Koordinasyon paylaştı.`n- Kalite örnekledi.`n- CEO yeşil ışık verdi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' EV tutarsızlığı buldu.`n- Sıralama bozuk.`n- Koordinasyon askıda.`n- Kalite reddetti.`n- CEO revizyon istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 15 — Tablo Üretimi 🎨",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 15 — Tablo Üretimi 🎨'; $tag='ANAX-15'; try { & node 'C:\\codes\\bahis\\tabx.cjs'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 15 — Test 🧪 Tablo",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 15 — Tablo Üretimi 🎨'; $tag='ANAX-15'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Pazarlama'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' görselleştirmeyi tamamladı.`n- Renk haritası uygulandı.`n- Okunabilirlik yükseldi.`n- Kalite teyit etti.`n- CEO sunuma hazır dedi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' tablo hatalı görünüyor.`n- Renkler uyumsuz.`n- Koordinasyon bekledi.`n- Kalite reddetti.`n- CEO düzeltme istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 16 — Filtre Modülleri 🔍",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 16 — Filtre Modülleri 🔍'; $tag='ANAX-16'; try { & node 'C:\\codes\\bahis\\filx.cjs'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 16 — Test 🧪 Filtre",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 16 — Filtre Modülleri 🔍'; $tag='ANAX-16'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Ürün/Pazarlama'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' filtreleri kalibre etti.`n- Gürültü azaldı.`n- Sinyal netleşti.`n- Kalite onayladı.`n- CEO memnun kaldı.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' filtreler boğuyor.`n- Sinyal kaybı var.`n- Koordinasyon durdu.`n- Kalite şikayetçi.`n- CEO düzeltme istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 17 — Türkçeci Açıklama 📖",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 17 — Türkçeci Açıklama 📖'; $tag='ANAX-17'; try { & node 'C:\\codes\\bahis\\futbol\\js\\turkceci.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 17 — Test 🧪 Türkçeci",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 17 — Türkçeci Açıklama 📖'; $tag='ANAX-17'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='İletişim'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' dili sadeleştirdi.`n- Mesaj anlaşılır oldu.`n- Koordinasyon yayımladı.`n- Kalite kontrol etti.`n- CEO beğendi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' ifade karışık kaldı.`n- Mesaj hatalı.`n- Koordinasyon bekletiyor.`n- Kalite reddetti.`n- CEO revizyon istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 18 — Export Fonksiyonları 📤",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 18 — Export Fonksiyonları 📤'; $tag='ANAX-18'; try { & node 'C:\\codes\\bahis\\export.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 18 — Test 🧪 Export",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 18 — Export Fonksiyonları 📤'; $tag='ANAX-18'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Pazarlama'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' paketleri hazırladı.`n- Dağıtım kanalları çalışıyor.`n- Koordinasyon gönderdi.`n- Kalite doğruladı.`n- CEO memnun.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' paket çıkarmadı.`n- Kanal hatası var.`n- Koordinasyon durdu.`n- Kalite reddetti.`n- CEO revizyon istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 19 — CEO Onayı 🧑‍💼",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 19 — CEO Onayı 🧑‍💼'; $tag='ANAX-19'; try { & node 'C:\\codes\\bahis\\ceo.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 19 — Test 🧪 CEO",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 19 — CEO Onayı 🧑‍💼'; $tag='ANAX-19'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='CEO Ofisi'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor`n- '+$dept+' nihai onayı verdi.`n- Yol haritası netleşti.`n- Ekipler hazır.`n- Kalite kapattı.`n- Sunum başlıyor.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA)`n- '+$dept+' onay vermedi.`n- Riskler açık.`n- Koordinasyon bekliyor.`n- Kalite uyardı.`n- CEO revizyon istedi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX 20 — QA Son Kontrol ✅",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$ErrorActionPreference='Stop'; $label='ANAX 20 — QA Son Kontrol ✅'; $tag='ANAX-20'; try { & node 'C:\\codes\\bahis\\futbol\\js\\testekekibi.js'; if ($LASTEXITCODE -ne 0) { throw 'Exit '+$LASTEXITCODE }; $status='PASS' } catch { $status='FAIL'; $err=$_.Exception.Message } ; Add-Content 'C:\\codes\\bahis\\rapor.txt' ('['+$tag+'] '+$status+' '+(Get-Date -Format o)); $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; if ($status -eq 'PASS') { Add-Content $md ('### '+$label+'`n✔ Başarı: true`n❌ Başarısız: false`n---') } else { Add-Content $md ('### '+$label+'`n✔ Başarı: false`n❌ Başarısız: true`n— Hata: '+$err+'`n---'); exit 1 }"
+      ]
+    },
+    {
+      "label": "ANAX 20 — Test 🧪 QA Summary",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$label='ANAX 20 — QA Son Kontrol ✅'; $tag='ANAX-20'; $pt='C:\\codes\\bahis\\rapor.txt'; $dept='Kalite Güvence'; $md='C:\\codes\\bahis\\.vscode\\mds\\tasks\\basarili-basarisiz.md'; $ok=Select-String -Path $pt -Pattern ('\\['+$tag+'\\]\\s+PASS') -Quiet; if ($ok) { Add-Content $md ('#### '+$label+' — Metafor (Özet)`n- '+$dept+' genel sağlığı onayladı.`n- Kritikler kapandı.`n- Regresyon yok.`n- Yayına hazır.`n- CEO final dedi.`n---') } else { Add-Content $md ('#### '+$label+' — Metafor (HATA Özet)`n- '+$dept+' sorun buldu.`n- Yayın engellendi.`n- Hata listesi çıkarıldı.`n- Düzeltme bekleniyor.`n- CEO geri bildirim verdi.`n---'); exit 1 }"
+      ]
+    },
+
+    {
+      "label": "ANAX (Full Pipeline) — Adım+Test Sıralı",
+      "detail": "Analiz butonu sonrası tüm zinciri adım→test sırasıyla çalıştırır.",
+      "dependsOn": [
+        "ANAX 01 — QA: Preflight 🧪",
+        "ANAX 01 — Test 🧪 Preflight",
+        "ANAX 02 — Tıklandı: anax 🖱️",
+        "ANAX 02 — Test 🧪 Click Log",
+        "ANAX 03 — Kaynak Tespiti (kulx>bahx>sdx) 🔎",
+        "ANAX 03 — Test 🧪 Kaynak",
+        "ANAX 04 — Normalize 🧹",
+        "ANAX 04 — Test 🧪 Normalize",
+        "ANAX 05 — Parse 📐",
+        "ANAX 05 — Test 🧪 Parse",
+        "ANAX 06 — Regex Yakalama 🧵",
+        "ANAX 06 — Test 🧪 Regex",
+        "ANAX 07 — Market Rules 📜",
+        "ANAX 07 — Test 🧪 Rules",
+        "ANAX 08 — Analyst: Maç Sonucu ⚽",
+        "ANAX 08 — Test 🧪 MS",
+        "ANAX 09 — Analyst: Karşılıklı Gol 🤝",
+        "ANAX 09 — Test 🧪 BTTS",
+        "ANAX 10 — Analyst: Handikap ➕➖",
+        "ANAX 10 — Test 🧪 Handicap",
+        "ANAX 11 — Analyst: Over/Under 📊",
+        "ANAX 11 — Test 🧪 OU",
+        "ANAX 12 — Analyst: Takım Golü 🎯",
+        "ANAX 12 — Test 🧪 TT",
+        "ANAX 13 — Orchestrator Koordinasyon 👔",
+        "ANAX 13 — Test 🧪 Orchestrator",
+        "ANAX 14 — Fırsat Analizi 🔮",
+        "ANAX 14 — Test 🧪 Opportunity",
+        "ANAX 15 — Tablo Üretimi 🎨",
+        "ANAX 15 — Test 🧪 Tablo",
+        "ANAX 16 — Filtre Modülleri 🔍",
+        "ANAX 16 — Test 🧪 Filtre",
+        "ANAX 17 — Türkçeci Açıklama 📖",
+        "ANAX 17 — Test 🧪 Türkçeci",
+        "ANAX 18 — Export Fonksiyonları 📤",
+        "ANAX 18 — Test 🧪 Export",
+        "ANAX 19 — CEO Onayı 🧑‍💼",
+        "ANAX 19 — Test 🧪 CEO",
+        "ANAX 20 — QA Son Kontrol ✅",
+        "ANAX 20 — Test 🧪 QA Summary"
+      ],
+      "dependsOrder": "sequence",
+      "group": "build",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Write-Host 'ANAX Full Pipeline başlıyor...';"
+      ]
+    }
+  ]
+}

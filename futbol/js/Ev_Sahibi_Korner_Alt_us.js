@@ -5,6 +5,13 @@
 // Ev_Sahibi_Korner_Alt_us.js
 // Bilimsel yüzdesel etki ağırlıkları ile model
 
+// Bu modül, Ev Sahibi Korner Alt/Üst pazarında oranları devig edip olasılığa çevirir, kova dağılım modeliyle fair/edge/kelly hesaplar, tabloya yansıtır, QA/kabul ve loglama sağlar, performans ölçer, idempotent render ve güvenli UI bağlayıcılarıyla entegre eder, export uyumluluğu sağlar.
+// [ID:HOME-KOR-AU] [ROLE:MARKET] [INPUT:KORNER-ODDS] [OUTPUT:BUCKET] [SAFE:BND]
+// [MODEL:DIST] [PARSER:RANGE] [RENDER:GRID] [QA:VALID] [LOG:FLOW]
+// [STATE:AGG] [CFG:BINS] [CACHE:NONE] [RETRY:3X] [FALLBACK:ALT-MOD]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP2] [METRIC:COVER] [EXPORT:TSV]
+// [DEP:KORNER] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 export const metaHomeCornersOU = {
 	id: 'FT_Corners_OU_Home',
 	name: 'Ev Sahibi Korner Alt/Üst (FT)',
@@ -194,3 +201,4 @@ export function selfTestHomeCornerUnderOver() {
 	const res = estimateHomeCornerUnderOverModel(sample);
 	return { ok: acceptanceHomeCornerUnderOver(res), diag: res.diag, logs: res.logs };
 }
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter = '2025-08-31-8'; module.exports.__note='iter-batch-8'; } }catch(e){}

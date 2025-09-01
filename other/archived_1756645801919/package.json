@@ -1,0 +1,30 @@
+{
+  "name": "bahis",
+  "version": "1.0.0",
+  "description": "<!-- Telif Hakkı © 2025 Salih Çelebi Ticari kullanım yasaktır. Dosya: README.md Konum: C:\\codes\\bahis\\README.md --> # Bahis Sistemi — GitHub Repo ve Branch Yönetimi",
+  "type": "module",
+  "main": "nisos_agent.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:2121": "node automation/run-tests-2121.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/salihchelebi/bahis_sistemi.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/salihchelebi/bahis_sistemi/issues"
+  },
+  "homepage": "https://github.com/salihchelebi/bahis_sistemi#readme",
+  "dependencies": {
+    "chalk": "^5.6.0",
+    "jsdom": "^26.1.0"
+  }
+}

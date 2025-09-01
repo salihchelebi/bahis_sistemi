@@ -7,3 +7,5 @@ REM Bu .bat dosyası ps1\open_in_chrome.ps1 betiğini çağırır (PowerShell il
 SET SCRIPT="%~dp0..\ps1\open_in_chrome.ps1"
 powershell -NoProfile -ExecutionPolicy Bypass -Command "& %SCRIPT%"
 PAUSE
+REM __iter: 2025-08-31-10:40
+REM __edited_by: iter-batch-43

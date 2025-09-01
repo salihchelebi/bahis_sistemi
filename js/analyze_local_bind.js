@@ -22,6 +22,18 @@
     <td>0</td>
   `; tbody.appendChild(tr); }
 
+  // ensure we attach tooltip data attributes for each row so the hover handler can show rich content
+  // (use both HTML and plain text fallbacks)
+  function renderRowWithTooltip(tbody, item){
+    renderRow(tbody, item);
+    try{
+      const tr = tbody.lastElementChild;
+      if(!tr) return;
+      try{ tr.setAttribute('data-anax-tooltip-html', buildScientificTooltipHtml(item) || ''); }catch(e){}
+      try{ tr.setAttribute('data-anax-tooltip', buildScientificTooltip(item) || ''); }catch(e){}
+    }catch(e){}
+  }
+
   // (date/time injection into main table removed per user request)
 
   function buildScientificTooltip(item){
@@ -68,13 +80,19 @@
 
   function ensureTooltipContainer(){
     try{
-      if(document.getElementById('anax-tooltip')) return;
+  console.info('ANAX: ensureTooltipContainer called');
+  if(document.getElementById('anax-tooltip')) return;
   // Styles moved to central CSS `futbol/css/ui.css`
       const tip = document.createElement('div'); tip.id='anax-tooltip'; tip.setAttribute('role','tooltip'); document.body.appendChild(tip);
+  console.info('ANAX: tooltip appended');
       // delegate hover on main table rows
-      const main = document.getElementById('firsatlar');
-      if(!main) return;
-      main.addEventListener('mouseover', function(e){
+      // Attach tooltip listeners to known container(s): prefer #firsatlar, then #oppAggTable (synth), else document.body
+      const containers = [];
+      const c1 = document.getElementById('firsatlar'); if(c1) containers.push(c1);
+      const c2 = document.getElementById('oppAggTable'); if(c2) containers.push(c2);
+      if(!containers.length) containers.push(document.body);
+      containers.forEach(function(main){
+        main.addEventListener('mouseover', function(e){
         try{
           const tr = e.target && e.target.closest && e.target.closest('tr'); if(!tr) return;
           const html = tr.getAttribute('data-anax-tooltip-html') || tr.getAttribute('data-anax-tooltip');
@@ -86,8 +104,9 @@
           tip.style.top = (rect.top + window.scrollY) + 'px';
         }catch(e){}
       });
-      main.addEventListener('mousemove', function(e){ try{ const rect = e.target.getBoundingClientRect(); const tip = document.getElementById('anax-tooltip'); if(tip && tip.style.display==='block'){ tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; } }catch(e){} });
-      main.addEventListener('mouseout', function(e){ try{ const tr = e.target && e.target.closest && e.target.closest('tr'); if(!tr) return; const tip = document.getElementById('anax-tooltip'); if(tip) tip.style.display='none'; }catch(e){} });
+        main.addEventListener('mousemove', function(e){ try{ const rect = e.target.getBoundingClientRect(); const tip = document.getElementById('anax-tooltip'); if(tip && tip.style.display==='block'){ tip.style.left = (e.clientX + 12) + 'px'; tip.style.top = (e.clientY + 12) + 'px'; } }catch(e){} });
+        main.addEventListener('mouseout', function(e){ try{ const tr = e.target && e.target.closest && e.target.closest('tr'); if(!tr) return; const tip = document.getElementById('anax-tooltip'); if(tip) tip.style.display='none'; }catch(e){} });
+      });
       // copy link handler
       document.addEventListener('click', function(e){ try{ const a = e.target && e.target.closest && e.target.closest('[data-copy-text]'); if(!a) return; e.preventDefault(); const txt = a.getAttribute('data-copy-text') || ''; if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(()=>{ /* optionally show tiny toast */ }).catch(()=>{}); } }catch(e){} });
     }catch(e){}
@@ -129,9 +148,10 @@
     const now = new Date();
     parsed.items.forEach((it,idx)=>{
       // keep original behavior: do not add date/time
-      
-      renderRow(tbody,it);
+      renderRowWithTooltip(tbody,it);
     });
+    // ensure tooltip container and handlers are present
+    try{ ensureTooltipContainer(); }catch(e){}
     // updateMainTableDates removed by user request
     // update counters
     const passed = parsed.items.length; const failed = parsed.errors.length;
@@ -220,7 +240,33 @@
     // idempotent binding guard
     if(btn.__anax_bound) return; btn.__anax_bound = true;
     btn.addEventListener('click', (e)=>{ e.preventDefault(); // run local analysis first
-      try{ doAnalyze(false); }catch(err){ showFailures([String(err),'Parser hata verdi','Lütfen formatı kontrol edin']); }
+      try{
+        // create an AbortController for this run so UI can cancel if needed
+        try{ if(window.__anax_last_controller && window.__anax_last_controller.abort){ try{ window.__anax_last_controller.abort(); }catch(_){} } }catch(e){}
+        const controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+        if(controller) window.__anax_last_controller = controller;
+        // 1) perform a guarded local analyze (with timeout)
+        const TIMEOUT_MS = 8000;
+        let finished = false;
+        const tOut = setTimeout(()=>{
+          if(!finished){ showFailures(['İşlem zaman aşımına uğradı.','Lütfen daha küçük bir girdi deneyin veya tekrar deneyin.']); if(controller) try{ controller.abort(); }catch(e){} }
+        }, TIMEOUT_MS);
+        // wrap analyze in safeAnalyze if available via fixups
+        const safe = (window.__anax_fixups && window.__anax_fixups.safeAnalyze) ? window.__anax_fixups.safeAnalyze : function(fn){ try{ return fn(); }catch(e){ console.error(e); return {ok:false,error:String(e)}; } };
+        const res = safe(function(){ return doAnalyze(false); });
+        finished = true; clearTimeout(tOut);
+        // 2) call orchestrator if present (central coordinator); pass abort signal if available
+        try{
+          if(window.orchestrator && typeof window.orchestrator.runPipeline === 'function'){
+            const inxEl = (function(){ const s = findInxElement(); return s? s.el : null; })();
+            const txt = inxEl ? (inxEl.value||inxEl.textContent||'') : '';
+            const opts = {};
+            if(controller) opts.abortSignal = controller.signal;
+            // orchestrator should handle timeouts and async lifecycle itself
+            window.orchestrator.runPipeline(String(txt||''), opts);
+          }
+        }catch(e){ console.warn('orchestrator call failed',e); }
+      }catch(err){ showFailures([String(err),'Parser hata verdi','Lütfen formatı kontrol edin']); }
       // also trigger remote server if available (existing anax_button_bind handles it)
     });
     // also attach a lightweight document-level fallback in case the button is inside a shadow/overlay

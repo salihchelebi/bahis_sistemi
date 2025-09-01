@@ -1,0 +1,113 @@
+[2025-08-30 22:10:16] [START] - ==================================================
+[2025-08-30 22:10:16] [START] - 🤖 AKILLI GÖZETMEN BETİĞİ BAŞLATILDI
+[2025-08-30 22:10:16] [INFO] - Toplam 58 görev çalıştırılacak.
+[2025-08-30 22:10:16] [INFO] - Log dosyası: C:\codes\bahis\automation\agent_run_log_20250830-221016.txt
+[2025-08-30 22:10:16] [START] - ==================================================
+[2025-08-30 22:10:16] [PROGRESS] - [İlerleme: 2%] [Görev 1/58] - Görev #0 Başlatılıyor: 'QA Görevi'
+[2025-08-30 22:10:16] [CMD] -    Komut: node C:\codes\bahis\futbol\js\testekekibi.js
+[2025-08-30 22:10:16] [SUCCESS] - ✅ Görev #0 Tamamlandı.
+[2025-08-30 22:10:16] [OUTPUT] -    Çıktı: (node:16152) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/testekekibi.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:16] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:16] [PROGRESS] - [İlerleme: 3%] [Görev 2/58] - Görev #1 Başlatılıyor: 'Bahx verisinin inx’e enjekte edilmesi'
+[2025-08-30 22:10:16] [CMD] -    Komut: node C:\codes\bahis\test\xx-bahis-oranlari.txt
+[2025-08-30 22:10:16] [ERROR] - ❌ HATA: Görev #1 ('Bahx verisinin inx’e enjekte edilmesi') çalıştırılamadı.
+[2025-08-30 22:10:16] [ERROR] -    Hata Detayı: Komut, çıkış kodu 1 ile başarısız oldu.
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 5%] [Görev 3/58] - Görev #2 Başlatılıyor: 'Bahx yüklemesi sonrası QA'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\js\testekekibi.js
+[2025-08-30 22:10:17] [SUCCESS] - ✅ Görev #2 Tamamlandı.
+[2025-08-30 22:10:17] [OUTPUT] -    Çıktı: (node:14964) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/testekekibi.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 7%] [Görev 4/58] - Görev #3 Başlatılıyor: 'Bahx bulunmazsa Sdx yüklenmesi'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\js\sd.js
+[2025-08-30 22:10:17] [ERROR] - ❌ HATA: Görev #3 ('Bahx bulunmazsa Sdx yüklenmesi') çalıştırılamadı.
+[2025-08-30 22:10:17] [ERROR] -    Hata Detayı: Komut, çıkış kodu 1 ile başarısız oldu.
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 9%] [Görev 5/58] - Görev #4 Başlatılıyor: 'Sdx QA kontrolü'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\js\testekekibi.js
+[2025-08-30 22:10:17] [SUCCESS] - ✅ Görev #4 Tamamlandı.
+[2025-08-30 22:10:17] [OUTPUT] -    Çıktı: (node:19400) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/testekekibi.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 10%] [Görev 6/58] - Görev #5 Başlatılıyor: 'SampleData fallback yüklemesi'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\js\sampleData.js
+[2025-08-30 22:10:17] [ERROR] - ❌ HATA: Görev #5 ('SampleData fallback yüklemesi') çalıştırılamadı.
+[2025-08-30 22:10:17] [ERROR] -    Hata Detayı: Komut, çıkış kodu 1 ile başarısız oldu.
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 12%] [Görev 7/58] - Görev #6 Başlatılıyor: 'SampleData QA kontrolü'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\js\testekekibi.js
+[2025-08-30 22:10:17] [SUCCESS] - ✅ Görev #6 Tamamlandı.
+[2025-08-30 22:10:17] [OUTPUT] -    Çıktı: (node:1492) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/testekekibi.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 14%] [Görev 8/58] - Görev #7 Başlatılıyor: 'Kullanıcı kulx/verx override kontrolü'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\ui.html
+[2025-08-30 22:10:17] [ERROR] - ❌ HATA: Görev #7 ('Kullanıcı kulx/verx override kontrolü') çalıştırılamadı.
+[2025-08-30 22:10:17] [ERROR] -    Hata Detayı: Komut, çıkış kodu 1 ile başarısız oldu.
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 16%] [Görev 9/58] - Görev #8 Başlatılıyor: 'Kulx/verx QA kontrolü'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\js\testekekibi.js
+[2025-08-30 22:10:17] [SUCCESS] - ✅ Görev #8 Tamamlandı.
+[2025-08-30 22:10:17] [OUTPUT] -    Çıktı: (node:23108) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/testekekibi.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 17%] [Görev 10/58] - Görev #9 Başlatılıyor: 'Türkçeci açıklaması'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\js\turkceci.js
+[2025-08-30 22:10:17] [SUCCESS] - ✅ Görev #9 Tamamlandı.
+[2025-08-30 22:10:17] [OUTPUT] -    Çıktı: (node:2636) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/turkceci.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 19%] [Görev 11/58] - Görev #10 Başlatılıyor: 'Uix input doldurma'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\js\tasarimci.js
+[2025-08-30 22:10:17] [SUCCESS] - ✅ Görev #10 Tamamlandı.
+[2025-08-30 22:10:17] [OUTPUT] -    Çıktı: (node:22156) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/tasarimci.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 21%] [Görev 12/58] - Görev #11 Başlatılıyor: 'Anax butonuna tıklanması'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\ui.html
+[2025-08-30 22:10:17] [ERROR] - ❌ HATA: Görev #11 ('Anax butonuna tıklanması') çalıştırılamadı.
+[2025-08-30 22:10:17] [ERROR] -    Hata Detayı: Komut, çıkış kodu 1 ile başarısız oldu.
+[2025-08-30 22:10:17] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:17] [PROGRESS] - [İlerleme: 22%] [Görev 13/58] - Görev #12 Başlatılıyor: 'Regex yakalama'
+[2025-08-30 22:10:17] [CMD] -    Komut: node C:\codes\bahis\futbol\js\eFootball.js
+[2025-08-30 22:10:18] [SUCCESS] - ✅ Görev #12 Tamamlandı.
+[2025-08-30 22:10:18] [OUTPUT] -    Çıktı: (node:13964) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/eFootball.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:18] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:18] [PROGRESS] - [İlerleme: 24%] [Görev 14/58] - Görev #13 Başlatılıyor: 'Regex QA kontrolü'
+[2025-08-30 22:10:18] [CMD] -    Komut: node C:\codes\bahis\futbol\js\testekekibi.js
+[2025-08-30 22:10:18] [SUCCESS] - ✅ Görev #13 Tamamlandı.
+[2025-08-30 22:10:18] [OUTPUT] -    Çıktı: (node:18424) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///C:/codes/bahis/futbol/js/testekekibi.js is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+To eliminate this warning, add "type": "module" to C:\codes\bahis\package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2025-08-30 22:10:18] [INFO] - --------------------------------------------------
+[2025-08-30 22:10:18] [PROGRESS] - [İlerleme: 26%] [Görev 15/58] - Görev #14 Başlatılıyor: 'Orchestrator başlatma'
+[2025-08-30 22:10:18] [CMD] -    Komut: node C:\codes\bahis\futbol\js\orchestrator.js

@@ -1,0 +1,27 @@
+body { font-family: Arial, sans-serif; margin: 16px; }
+h1 { margin: 0 0 8px 0; }
+#status { margin: 6px 0; color: #2b6; font-weight: 600; }
+#qa-summary { margin: 6px 0 12px 0; color: #444; }
+#actions { margin: 10px 0 16px 0; }
+button { padding: 6px 10px; margin-right: 8px; cursor: pointer; }
+
+table.excel-like { border-collapse: collapse; width: 100%; table-layout: fixed; }
+table.excel-like thead th {
+  background: #f2f2f2;
+  border: 1px solid #ddd;
+  padding: 6px;
+  font-weight: 700;
+  text-align: left;
+}
+table.excel-like tbody td {
+  border: 1px solid #eee;
+  padding: 6px;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+table.excel-like tbody tr:nth-child(even) { background: #fafafa; }
+.warn { color: #c60; font-style: italic; }
+.ok { color: #2b6; }
+.err { color: #c33; }

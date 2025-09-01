@@ -1,0 +1,11 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: extensions.json
+// Konum: C:\codes\bahis\.vscode\extensions.json
+//extensions.json
+{
+  "recommendations": [
+    "github.vscode-pull-request-github",
+    "eamodio.gitlens"
+  ]
+}

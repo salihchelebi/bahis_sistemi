@@ -1,0 +1,13 @@
+{
+  "folders": [
+    { "path": "C:\\codes\\bahis" },
+    { "path": "C:\\codes\\bahis\\futbol" }
+  ],
+  "settings": {
+    // Workspace’e özel ayarların buraya yazılabilir
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/.git": true
+    }
+  }
+}

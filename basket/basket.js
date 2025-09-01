@@ -386,3 +386,5 @@
   // Boot log
   log('Boot OK — basket.js ready');
 })();
+
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-04:45'; module.exports.__edited_by='iter-batch-32'; } } catch(e) {}

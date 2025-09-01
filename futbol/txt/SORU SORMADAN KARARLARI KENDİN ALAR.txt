@@ -1,0 +1,3 @@
+SORU SORMADAN KARARLARI KENDİN ALARAK C:\codes\bahis\scripts\.vscode\TASKS\workflow\analiz-butonu\analiz-butonu.json İÇİNDEKİ İŞLERİ BENDEN İZİN ALMAYA GEREK DUYMADAN , TESTLERİ ÇALIŞTIRARAK OYALANMADAN HIZLICA  GÖREVLERİ BİTİR . VE C:\codes\bahis\scripts\.vscode\TASKS\workflow\analiz-butonu\analizbutonu.txt içersine tüm denemeleri başarı ve başarısızlıkları az TÜM GÖREVLER BİTENE KADAR HER SEFERİNDE MİNİK MİNİK ADIMLARLA TÜM GÖREVLERİ BİTİR. ASLA HİÇBİR ZAMAN BÜYÜK KODLAMALAR VE UZUN SÜRECEK KODLAR ÇALIŞTIRMA , KÜÇÜK KÜÇÜK GÖREVLERLE BU İŞİ BİTİR . amacın her seferinde 1 görev bitirmek olmalıdır . 
+
+ 

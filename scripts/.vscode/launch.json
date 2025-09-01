@@ -1,0 +1,75 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "🧠 Node: Orchestrator (ESM)",
+      "type": "node",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/futbol/js/orchestrator.js",
+      "runtimeArgs": ["--enable-source-maps", "--experimental-modules"],
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"],
+      "outFiles": ["${workspaceFolder}/**/*.js"],
+      "presentation": {
+        "group": "backend",
+        "order": 1
+      }
+    },
+    {
+      "name": "🌐 Edge: UI (ui.html)",
+      "type": "pwa-msedge",
+      "request": "launch",
+      "file": "${workspaceFolder}/ui.html",
+      "webRoot": "${workspaceFolder}",
+      "presentation": {
+        "group": "frontend",
+        "order": 2
+      }
+    },
+    {
+      "name": "🌐 Chrome: UI (ui.html)",
+      "type": "pwa-chrome",
+      "request": "launch",
+      "file": "${workspaceFolder}/ui.html",
+      "webRoot": "${workspaceFolder}",
+      "presentation": {
+        "group": "frontend",
+        "order": 3
+      }
+    },
+    {
+      "name": "⚡ PowerShell: Run Current",
+      "type": "PowerShell",
+      "request": "launch",
+      "cwd": "${fileDirname}",
+      "script": "${file}",
+      "args": [],
+      "presentation": {
+        "group": "scripts",
+        "order": 4
+      }
+    },
+    {
+      "type": "PowerShell",
+      "request": "launch",
+      "name": "Joker - RunTests",
+      "script": "C:\\codes\\bahis\\automation\\joker.ps1",
+      "args": [ "-RunTests" ]
+    },
+    {
+      "type": "node",
+      "request": "launch",
+      "name": "Node: run-tests-2121",
+      "program": "C:\\codes\\bahis\\automation\\run-tests-2121.js",
+      "cwd": "C:\\codes\\bahis",
+      "console": "integratedTerminal"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "🚀 Full Launch (Backend + UI)",
+      "configurations": ["🧠 Node: Orchestrator (ESM)", "🌐 Chrome: UI (ui.html)"]
+    }
+  ]
+}

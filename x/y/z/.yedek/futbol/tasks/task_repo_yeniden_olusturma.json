@@ -1,0 +1,68 @@
+// Telif Hakkı © 2025 Salih Çelebi
+// Ticari kullanım yasaktır.
+// Dosya: task_repo_yeniden_olusturma.json
+// Konum: C:\codes\bahis\futbol\tasks\task_repo_yeniden_olusturma.json
+{
+  "id": "task_repo_yeniden_olusturma",
+  "name": "Depoları sil ve bahis_sistemi oluştur",
+  "description": "Mevcut tüm depolar silinecek, yerine bahis_sistemi isimli yeni repo açılacak. İçine ana branch ve ek 3 branch (dev, test, ui) oluşturulacak.",
+  "tasks": [
+    {
+      "id": "R1",
+      "name": "Mevcut Depoları Sil",
+      "instructions": [
+        "chatgptr.com- deposu silinecek.",
+        "email deposu silinecek.",
+        "g21-blaze-repository deposu silinecek.",
+        "wixtogpt deposu silinecek.",
+        "NewRepo deposu silinecek.",
+        "wixo deposu silinecek.",
+        "sosyalmedyarocket.net deposu silinecek.",
+        "salihchelebi deposu silinecek."
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "Yeni Repo Oluştur",
+      "instructions": [
+        "Yeni repo adı bahis_sistemi olacak.",
+        "Açıklaması: Bahis oranları, tersine mühendislik ve fırsat analizi için sistem.",
+        "Repo public olacak.",
+        "Lisans MIT lisansı olacak.",
+        "README.md dosyası otomatik oluşturulacak."
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "Branch Yapısı",
+      "instructions": [
+        "Ana branch adı main olacak.",
+        "Ek branch 1 adı dev olacak, geliştirme için kullanılacak.",
+        "Ek branch 2 adı test olacak, testler için kullanılacak.",
+        "Ek branch 3 adı ui olacak, UI geliştirmeleri için kullanılacak."
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "İlk Dosya Yapısı",
+      "instructions": [
+        "Ana dizine README.md eklenecek.",
+        "Ana dizine .gitignore eklenecek.",
+        "src/ klasörü oluşturulacak.",
+        "docs/ klasörü oluşturulacak.",
+        "test/ klasörü oluşturulacak."
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "Ajana Talimat",
+      "instructions": [
+        "Ajan önce mevcut depoları silmeli.",
+        "Daha sonra bahis_sistemi reposunu oluşturmalı.",
+        "Branch yapısını eklemeli.",
+        "İlk dosya yapısını eklemeli.",
+        "Son adımda başarı mesajı üretmeli."
+      ]
+    }
+  ]
+}

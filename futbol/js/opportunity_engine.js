@@ -1,7 +1,7 @@
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: opportunity_engine.js
-// Konum: C:\codes\bahis\futbol\js\opportunity_engine.js
+// Konum: C:\codes\bahis\yedek\futbol\js\opportunity_engine.js
 // opportunity_engine.js — Fırsat motoru (RevX/DelilX uyumlu)
 
 import * as core from './eFootball.js';
@@ -239,4 +239,15 @@ if(typeof window !== 'undefined'){
 		runOpportunityEngine,
 		appendHistory
 	};
+}
+
+// CommonJS compatibility + CLI guard (node safe run)
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports = module.exports || {}; Object.assign(module.exports, { ingestFromSD, computeMSOpportunities, evaluateEffectWeights, runOpportunityEngine }); } }catch(e){}
+// debug marker
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__file = 'c:\\codes\\bahis\\futbol\\js\\opportunity_engine.js'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_marker = true; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; module.exports.__batch='iter-2025-08-31-10'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:59'; module.exports.__edited_by='iter-batch-92'; } }catch(e){}
+if (typeof process !== 'undefined' && process.argv && process.argv[1] && process.argv[1].endsWith('opportunity_engine.js')){
+	console.log('opportunity_engine ready');
 }

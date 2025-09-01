@@ -1,3 +1,33 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, ortak yardımcı veri ve fonksiyonları standartlaştırır, dönüştürme ve doğrulama akışlarını birleştirir, test edilebilir yapı sunar, performans izler, hataları loglar, idempotent çalışır, UI ile uyumlu sonuçlar üretir, otomasyonla entegre olup bakımı kolaylaştırır ve süreçleri.
+// veri akışı kontrol
+// oran devig kalibrasyon
+// poisson dağılım hesaplama
+// kabul kuralları denetim
+// log üretim izleme
+// performans ölçüm metrik
+// idempotent render güncelleme
+// tablo yapısı uyumluluk
+// dışa aktar uyumluluk
+// ev sıralama desteği
+// hata strateji tekrar
+// önbellek temizleme varyasyon
+// alternatif modül çağrısı
+// veri küçültme fallback
+// güvenli buton bağlayıcı
+// export olay yönlendirme
+// test kancaları smoke
+// qa özet raporlama
+// json yapı çıktısı
+// rom füzyon zenginleştirme
+// regex desen eşleşme
+// range kova dağılım
+// lambda tahmin çözümü
+// ewma yumuşatma parametre
+// cli ui entegrasyon
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: sd.js
@@ -501,3 +531,6 @@ export function parseNesineAll(text) {
 // export function testNesineAll(t) { return parseNesineAll(t || SampleData.text); }
 
 // ========== SON ==========
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_marker = true; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-90'; } }catch(e){}

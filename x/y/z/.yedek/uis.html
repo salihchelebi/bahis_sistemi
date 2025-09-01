@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>UIS - Ev Sahibi Her İki Yarıyı da Kazanır</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: Arial, sans-serif; margin: 16px; }
+    h1 { margin: 0 0 8px 0; }
+    #status { margin: 6px 0; color: #2b6; font-weight: 600; }
+    table.excel-like { border-collapse: collapse; width: 100%; table-layout: fixed; }
+    table.excel-like thead th {
+      background: #f2f2f2; border: 1px solid #ddd; padding: 6px; font-weight: 700; text-align: left;
+    }
+    table.excel-like tbody td {
+      border: 1px solid #eee; padding: 6px; vertical-align: middle; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    table.excel-like tbody tr:nth-child(even) { background: #fafafa; }
+    .warn { color: #c60; font-style: italic; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Ev Sahibi Her İki Yarıyı da Kazanır</h1>
+    <div id="status">Status: Hazır</div>
+  </header>
+
+  <main>
+    <table id="pazarTablo" class="excel-like">
+      <thead>
+        <tr>
+          <th>PazarID</th>
+          <th>Pazar Adı</th>
+          <th>Evet %</th>
+          <th>Hayır %</th>
+          <th>Fair Yes</th>
+          <th>Fair No</th>
+          <th>Edge Yes %</th>
+          <th>Edge No %</th>
+          <th>Kelly Yes %</th>
+          <th>Kelly No %</th>
+          <th>μH1</th>
+          <th>νH1</th>
+          <th>μH2</th>
+          <th>νH2</th>
+        </tr>
+      </thead>
+      <tbody id="pazarTbody"></tbody>
+    </table>
+  </main>
+
+  <script type="module">
+    import {
+      estimateHomeWinBothHalvesModel,
+      metaHomeWinBothHalves
+    } from './futbol/js/EvSahibiHerİkiYariyidaKazanir.js';
+
+    function safe(v, fb = "-") {
+      return (v === null || v === undefined || Number.isNaN(v)) ? fb : v;
+    }
+
+    function ensureTable(doc) {
+      const table = doc.getElementById('pazarTablo');
+      let tbody = doc.getElementById('pazarTbody');
+      if (!tbody) {
+        tbody = doc.createElement('tbody');
+        tbody.id = 'pazarTbody';
+        table.appendChild(tbody);
+      }
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      return tbody;
+    }
+
+    function toPct(x, digits = 2) {
+      const v = Number(x);
+      if (!Number.isFinite(v)) return "-";
+      return (v * 100).toFixed(digits);
+    }
+
+    function renderRow(doc, res) {
+      const tbody = ensureTable(doc);
+      const tr = doc.createElement('tr');
+
+      const lamb = res.lambdas || {};
+      const cells = [
+        metaHomeWinBothHalves.id,
+        metaHomeWinBothHalves.name,
+        toPct(res.posterior?.Yes),
+        toPct(res.posterior?.No),
+        safe(Number(res.fair?.Yes).toFixed(2)),
+        safe(Number(res.fair?.No).toFixed(2)),
+        toPct(res.edge?.Yes),
+        toPct(res.edge?.No),
+        toPct(res.kelly?.Yes),
+        toPct(res.kelly?.No),
+        safe(Number(lamb.muH1).toFixed(3)),
+        safe(Number(lamb.nuH1).toFixed(3)),
+        safe(Number(lamb.muH2).toFixed(3)),
+        safe(Number(lamb.nuH2).toFixed(3))
+      ];
+
+      for (const v of cells) {
+        const td = doc.createElement('td');
+        td.textContent = v;
+        if (v === "-" || v === "NaN" || v === "Infinity") td.classList.add('warn');
+        tr.appendChild(td);
+      }
+      tbody.appendChild(tr);
+
+      const st = doc.getElementById('status');
+      if (st) st.textContent = 'Status: 1 pazar render edildi.';
+    }
+
+    // Örnek giriş: modüldeki formüller kullanılarak sonuç üretilir
+    const sample = {
+      HomeWinBothHalves: { yes: 3.20, no: 1.32 },
+      MS: [2.10, 3.30, 3.60],
+      FT_OU: { over: 1.95, under: 1.85, line: 2.5 },
+      state: { minute: 10, score:{home:0,away:0}, reds:{home:0,away:0}, stoppage_expected_min:5 }
+    };
+
+    const result = estimateHomeWinBothHalvesModel(sample);
+    renderRow(document, result);
+  </script>
+</body>
+</html>

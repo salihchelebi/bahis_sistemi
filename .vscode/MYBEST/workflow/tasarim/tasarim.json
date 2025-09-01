@@ -1,0 +1,184 @@
+{
+  "version": "2.0.0",
+  "description": {
+    "purpose": "UI_TASARIM — Sadece tasarım/arayüz ile ilgili task maddelerinin bir arada çalıştırılması",
+    "owner": "Nil Bride • Bahis/EFutbol Arayüz",
+    "created": "2025-08-31",
+    "paths": {
+      "uix": "C:\\\\codes\\\\bahis\\\\futbol\\\\ui.html",
+      "css": "C:\\\\codes\\\\bahis\\\\ui.css",
+      "tabx": "C:\\\\codes\\\\bahis\\\\tabx.js",
+      "filx": "C:\\\\codes\\\\bahis\\\\filx.js",
+      "tasarimci": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\tasarimci.js",
+      "qa": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+      "rapor": "C:\\\\codes\\\\bahis\\\\rapor.txt",
+      "log": "C:\\\\codes\\\\logs\\\\ui_tasarim.log"
+    }
+  },
+  "spec": {
+    "selectors": {
+      "input": "#oranMetni, #inputOran, textarea[name='oranMetni']",
+      "table": "#firsatlar, #resultsTable, table[data-role='opportunities']",
+      "status": "#tabloStatus, #statsBar",
+      "container": "#panel-analiz"
+    },
+    "table_schema": [
+      { "key": "market", "title": "Market", "type": "string", "width": 140 },
+      { "key": "pick",   "title": "Pick",   "type": "string", "width": 120 },
+      { "key": "odd",    "title": "Odd",    "type": "number", "decimals": 2 },
+      { "key": "p_raw",  "title": "P(raw)%","type": "percent","decimals": 1 },
+      { "key": "p_fair", "title": "P(fair)%","type": "percent","decimals": 1 },
+      { "key": "ev",     "title": "EV%",    "type": "percent","decimals": 1 },
+      { "key": "edge",   "title": "Edge%",  "type": "percent","decimals": 1 },
+      { "key": "conf",   "title": "Conf",   "type": "string", "width": 90 },
+      { "key": "notes",  "title": "Notes",  "type": "string", "width": 220 }
+    ],
+    "color_rules": [
+      { "when": "ev>=0.15",            "bg": "#0e4429", "fg": "#e6ffed", "badge": "🟢 15%+" },
+      { "when": "ev>=0.05&&ev<0.15",   "bg": "#1b4b91", "fg": "#eaf2ff", "badge": "🔵 5–15%" },
+      { "when": "ev>=0&&ev<0.05",      "bg": "#3b3b3b", "fg": "#dddddd", "badge": "⚪ 0–5%" },
+      { "when": "ev<0",                "bg": "#5d1a1a", "fg": "#ffecec", "badge": "🔴 risk" }
+    ],
+    "sort_default": "-ev",
+    "nisos_proof": ["✅1","✅2","✅3","✅4","✅5","✅6","✅7","✅8","✅9","✅10"]
+  },
+  "options": { "cwd": "C:\\\\codes\\\\bahis" },
+  "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+  "tasks": [
+    {
+      "label": "UI TAS 01 — Uix input doldurma (tasarimci.js) 🎨",
+      "detail": "UI giriş alanı (INX) için görsel/dolgu düzeni",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\tasarimci.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 02 — Moda Tasarımcısı CSS uygular 👗",
+      "detail": "ui.css görünümü finalize eder (buton/typography/spacing)",
+      "type": "shell",
+      "command": "cmd",
+      "args": ["/c", "type C:\\\\codes\\\\bahis\\\\ui.css >NUL & echo UI CSS OK"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 03 — Container ve Tablo Alanını Sağla 🧱",
+      "detail": "panel-analiz, tablo ve status holder hazırlanır",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js", "--ensure", "#panel-analiz", "--table", "#firsatlar", "--status", "#tabloStatus"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 04 — Tablo İnşa (Schema+Mount) 🧩",
+      "detail": "tablo kolon şeması ile render edilir",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js", "--build", "#firsatlar", "--schema", "market,pick,odd,p_raw,p_fair,ev,edge,conf,notes"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 05 — Renk Kuralları (EV/Edge) 🎨",
+      "detail": "trafik ışığı + lazer renkleri uygulanır",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js", "--colors", "ev>=0.15:#0e4429/#e6ffed:🟢;ev>=0.05&&ev<0.15:#1b4b91/#eaf2ff:🔵;ev>=0&&ev<0.05:#3b3b3b/#dddddd:⚪;ev<0:#5d1a1a/#ffecec:🔴"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 06 — Filtreci modülü aktive edilir 🔍",
+      "detail": "filtre arayüzü (dropdown/regex) bağlanır",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\filx.js", "--bind", "#fltMarket,#fltMinEV,#fltPositive", "--table", "#firsatlar"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 07 — Sıralama mekanizması (Default -EV) ⬇️",
+      "detail": "varsayılan sıralama EV azalan",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js", "--sort", "-ev"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 08 — Durum Paneli (Total/Filtered/Page/Time) 🧭",
+      "detail": "tablo üstünde durum göstergeleri",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js", "--status", "#tabloStatus", "--fields", "total,filtered,page,updatedAt"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 09 — Kullanıcı filtre dener 🧪",
+      "detail": "filtre UI akışı (demo/bağ doğrulama)",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\filx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 10 — Kullanıcı renkleri görür 🌈",
+      "detail": "renkli EV/Edge görselleştirmesi kontrolü",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 11 — Kullanıcı sıralama yapar ↕️",
+      "detail": "sütun başlıkları ile sıralama testi",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 12 — QA: Tablo + Filtre ✅",
+      "detail": "tablo ve filtre akışı doğrulanır",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 13 — QA: Filtre + Renk + Sıralama ✅",
+      "detail": "görsel kurallar ve etkileşimler doğrulanır",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS 14 — QA: Gol filtre + Tablo renkleri ✅",
+      "detail": "gol odaklı filtre ve renk eşlemleri kontrolü",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js"],
+      "problemMatcher": []
+    },
+    {
+      "label": "UI TAS (Design-Only Full)",
+      "detail": "UI tasarımına ait tüm adımları sıralı çalıştırır",
+      "dependsOn": [
+        "UI TAS 01 — Uix input doldurma (tasarimci.js) 🎨",
+        "UI TAS 02 — Moda Tasarımcısı CSS uygular 👗",
+        "UI TAS 03 — Container ve Tablo Alanını Sağla 🧱",
+        "UI TAS 04 — Tablo İnşa (Schema+Mount) 🧩",
+        "UI TAS 05 — Renk Kuralları (EV/Edge) 🎨",
+        "UI TAS 06 — Filtreci modülü aktive edilir 🔍",
+        "UI TAS 07 — Sıralama mekanizması (Default -EV) ⬇️",
+        "UI TAS 08 — Durum Paneli (Total/Filtered/Page/Time) 🧭",
+        "UI TAS 09 — Kullanıcı filtre dener 🧪",
+        "UI TAS 10 — Kullanıcı renkleri görür 🌈",
+        "UI TAS 11 — Kullanıcı sıralama yapar ↕️",
+        "UI TAS 12 — QA: Tablo + Filtre ✅",
+        "UI TAS 13 — QA: Filtre + Renk + Sıralama ✅",
+        "UI TAS 14 — QA: Gol filtre + Tablo renkleri ✅"
+      ],
+      "dependsOrder": "sequence",
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

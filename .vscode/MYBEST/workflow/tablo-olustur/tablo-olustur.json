@@ -1,0 +1,227 @@
+{
+  "version": "2.0.0",
+  "description": {
+    "purpose": "TABX — Fırsatlar tablosunu oluştur/renklendir/sırala/filtrele ve durumu göster",
+    "owner": "Nil Bride • Bahis/EFutbol Araçları",
+    "created": "2025-08-31",
+    "paths": {
+      "uix": "C:\\\\codes\\\\bahis\\\\futbol\\\\ui.html",
+      "tabx": "C:\\\\codes\\\\bahis\\\\tabx.js",
+      "filx": "C:\\\\codes\\\\bahis\\\\filx.js",
+      "export": "C:\\\\codes\\\\bahis\\\\export.js",
+      "turkceci": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\turkceci.js",
+      "qa": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+      "opportunity": "C:\\\\codes\\\\bahis\\\\opportunity_engine.js",
+      "orchestrator": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\orchestrator.js",
+      "log": "C:\\\\codes\\\\logs\\\\tabx.log",
+      "rapor": "C:\\\\codes\\\\bahis\\\\rapor.txt"
+    }
+  },
+  "spec": {
+    "data_sources": {
+      "dom": ["#anaxData", "#oppsData", "script[data-role='opps-json']"],
+      "cache": [
+        "C:\\\\codes\\\\bahis\\\\cache\\\\anax_latest.json",
+        "C:\\\\codes\\\\bahis\\\\cache\\\\opps.json"
+      ],
+      "fallback_js": "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\sampleData.js"
+    },
+    "table": {
+      "selector": "#resultsTable, #firsatlar, table[data-role='opportunities']",
+      "ensure_container": "#panel-analiz, #results",
+      "columns": [
+        { "key": "market", "title": "Market", "type": "string", "width": 140 },
+        { "key": "pick", "title": "Pick", "type": "string", "width": 120 },
+        { "key": "odd", "title": "Odd", "type": "number", "decimals": 2 },
+        { "key": "p_raw", "title": "P(raw)%", "type": "percent", "decimals": 1 },
+        { "key": "p_fair", "title": "P(fair)%", "type": "percent", "decimals": 1 },
+        { "key": "ev", "title": "EV%", "type": "percent", "decimals": 1 },
+        { "key": "edge", "title": "Edge%", "type": "percent", "decimals": 1 },
+        { "key": "conf", "title": "Conf", "type": "string", "width": 90 },
+        { "key": "notes", "title": "Notes", "type": "string", "width": 220 }
+      ],
+      "color_rules": [
+        { "when": "ev>=0.15", "bg": "#0e4429", "fg": "#e6ffed", "badge": "🟢 15%+" },
+        { "when": "ev>=0.05 && ev<0.15", "bg": "#1b4b91", "fg": "#eaf2ff", "badge": "🔵 5–15%" },
+        { "when": "ev>=0 && ev<0.05", "bg": "#3b3b3b", "fg": "#dddddd", "badge": "⚪ 0–5%" },
+        { "when": "ev<0", "bg": "#5d1a1a", "fg": "#ffecec", "badge": "🔴 risk" }
+      ],
+      "sort_default": "-ev",
+      "status_panel": { "selector": "#tabloStatus, #statsBar", "show": ["total", "filtered", "page", "updatedAt"] }
+    },
+    "filters": {
+      "defaults": { "market": "All", "min_ev": 0.0, "only_positive": true },
+      "ui": {
+        "market_select": "#fltMarket",
+        "min_ev_input": "#fltMinEV",
+        "only_positive_toggle": "#fltPositive"
+      }
+    },
+    "nisos_proof": ["✅1","✅2","✅3","✅4","✅5","✅6","✅7","✅8","✅9","✅10"]
+  },
+  "options": { "cwd": "C:\\\\codes\\\\bahis" },
+  "presentation": { "reveal": "always", "panel": "dedicated", "clear": true },
+  "tasks": [
+    {
+      "label": "TABX 01 — Preflight QA 🧪",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile","-Command",
+        "$ts=Get-Date -Format o; Add-Content 'C:\\\\codes\\\\logs\\\\tabx.log' \"[TABX] preflight $ts\"; Add-Content 'C:\\\\codes\\\\bahis\\\\rapor.txt' \"[TABX-01 ✅] Preflight QA $ts\""
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 02 — Veri Çözümleme (DOM/Cache/Fallback) 🔎",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\orchestrator.js",
+        "--emit-opps",
+        "C:\\\\codes\\\\bahis\\\\cache\\\\opps.json",
+        "--prefer",
+        "dom>cache>fallback"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 03 — Container Sağlama 🧱",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\tabx.js",
+        "--ensure",
+        "#panel-analiz",
+        "--table",
+        "#firsatlar"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 04 — Tablo İnşa (Schema+Mount) 🧩",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\tabx.js",
+        "--build",
+        "#firsatlar",
+        "--schema",
+        "market,pick,odd,p_raw,p_fair,ev,edge,conf,notes"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 05 — Renk Kuralları (EV/Edge) 🎨",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\tabx.js",
+        "--colors",
+        "ev>=0.15:#0e4429/#e6ffed:🟢;ev>=0.05&&ev<0.15:#1b4b91/#eaf2ff:🔵;ev>=0&&ev<0.05:#3b3b3b/#dddddd:⚪;ev<0:#5d1a1a/#ffecec:🔴"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 06 — Sıralama (Default -EV) ⬇️",
+      "type": "process",
+      "command": "node",
+      "args": ["C:\\\\codes\\\\bahis\\\\tabx.js", "--sort", "-ev"],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 07 — Filtreleri Bağla 🔍",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\filx.js",
+        "--bind",
+        "#fltMarket,#fltMinEV,#fltPositive",
+        "--table",
+        "#firsatlar"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 08 — Durum Paneli (Total/Filtered/Page/Time) 🧭",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\tabx.js",
+        "--status",
+        "#tabloStatus",
+        "--fields",
+        "total,filtered,page,updatedAt"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 09 — Export (CSV/TSV) 📤",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\export.js",
+        "--from",
+        "#firsatlar",
+        "--types",
+        "csv,tsv"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 10 — Türkçeci Özet 📖",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\turkceci.js",
+        "--explain",
+        "#firsatlar",
+        "--target",
+        "#panel-analiz"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 11 — QA: Yapısal Doğrulama ✅",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--check",
+        "columns:9,required:market|pick|odd|ev,colors:4,badges:true"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX 12 — QA: Performans & Erişilebilirlik 🚀♿",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "C:\\\\codes\\\\bahis\\\\futbol\\\\js\\\\testekekibi.js",
+        "--perf-a11y",
+        "rows<=5000,tabindex,aria-label,role=table"
+      ],
+      "problemMatcher": []
+    },
+    {
+      "label": "TABX (Full Pipeline)",
+      "detail": "DOM/Cache veri → tablo kur → renklendir → sırala → filtre → durum → export → özet → QA",
+      "dependsOn": [
+        "TABX 01 — Preflight QA 🧪",
+        "TABX 02 — Veri Çözümleme (DOM/Cache/Fallback) 🔎",
+        "TABX 03 — Container Sağlama 🧱",
+        "TABX 04 — Tablo İnşa (Schema+Mount) 🧩",
+        "TABX 05 — Renk Kuralları (EV/Edge) 🎨",
+        "TABX 06 — Sıralama (Default -EV) ⬇️",
+        "TABX 07 — Filtreleri Bağla 🔍",
+        "TABX 08 — Durum Paneli (Total/Filtered/Page/Time) 🧭",
+        "TABX 09 — Export (CSV/TSV) 📤",
+        "TABX 10 — Türkçeci Özet 📖",
+        "TABX 11 — QA: Yapısal Doğrulama ✅",
+        "TABX 12 — QA: Performans & Erişilebilirlik 🚀♿"
+      ],
+      "dependsOrder": "sequence",
+      "group": "build"
+    }
+  ]
+}

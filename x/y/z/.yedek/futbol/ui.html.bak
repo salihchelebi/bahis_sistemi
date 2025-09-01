@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Bahis Fırsatları — Excel Görünümü</title>
+  <style>
+    :root{ --bg:#fff; --fg:#111; --border:#ddd; --border2:#eee; --zebra:#fafafa; --thead:#f6f6f6; --green:#eaffea; --yellow:#fffbe6; --red:#ffecec; color-scheme: light dark; }
+    body{ font-family:Arial,Helvetica,sans-serif; background:var(--bg); color:var(--fg); margin:12px; }
+    #toolbar{ position:sticky; top:0; z-index:10; background:var(--bg); padding:8px; border-bottom:1px solid var(--border); display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
+    #status{ margin-left:auto; font-weight:600; color:#2b6; }
+    .excel{ border-collapse:collapse; width:100%; table-layout:fixed; min-width:1200px; }
+    .excel thead th{ position:sticky; top:56px; background:var(--thead); border:1px solid var(--border); padding:6px; cursor:pointer; user-select:none; }
+    .excel tbody td{ border:1px solid var(--border2); padding:6px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .excel tbody tr:nth-child(even){ background:var(--zebra); }
+    tr.row-green{ background:var(--green); } tr.row-yellow{ background:var(--yellow); } tr.row-red{ background:var(--red); }
+    tr.sel{ outline:2px solid #06c; } .chip{ display:inline-block; background:#eef; color:#225; padding:2px 6px; border-radius:10px; margin-right:4px; font-size:12px; }
+    .sr{ display:none !important; }
+    #col-panel{ display:none; position:absolute; background:var(--bg); border:1px solid var(--border); padding:8px; border-radius:6px; box-shadow:0 2px 8px rgba(0,0,0,.15); z-index:20;}
+    #pager{ display:flex; gap:6px; align-items:center; }
+    #src-box { margin: 10px 0; } #src-input { width: 100%; font-family: Consolas, monospace; white-space: pre; }
+    #analyze-btn { font-size:56px; font-weight:800; background:#16a34a; color:#fff; border:none; padding:14px 24px; border-radius:20px; cursor:pointer; box-shadow:0 6px 18px rgba(0,0,0,.15); }
+    #analyze-btn:hover { background:#15803d; }
+  </style>
+</head>
+<body>
+  <!-- GÖRSEL (30) -->
+  <!-- VERİ/AKIŞ (20) -->
+
+  <!-- Toolbar/Filtreler -->
+  <div id="toolbar">
+    <input id="flt-text" type="search" placeholder="Ara (market, seçim, tag, not)..." aria-label="Arama">
+    <label>Min Edge % <input id="flt-edge" type="number" step="0.1" value="0" style="width:6rem"></label>
+    <label>Min Kelly % <input id="flt-kelly" type="number" step="0.1" value="0" style="width:6rem"></label>
+    <label>Risk
+      <select id="flt-risk">
+        <option value="">Hepsi</option>
+        <option value="high">High (🟢)</option>
+        <option value="mid">Mid (🟡)</option>
+        <option value="low">Low (🔴)</option>
+      </select>
+    </label>
+    <input id="flt-market" type="text" placeholder="Market (virgülle: MS,BTTS,…)" aria-label="Market Filtre">
+    <label>Yarı
+      <select id="flt-half">
+        <option value="">Hepsi</option>
+        <option value="FT">FT</option>
+        <option value="1H">1H</option>
+        <option value="2H">2H</option>
+      </select>
+    </label>
+    <label>Dakika-
+      <input id="flt-min" type="number" min="0" max="120" step="1" value="" placeholder="min" style="width:5rem">
+      <input id="flt-max" type="number" min="0" max="120" step="1" value="" placeholder="max" style="width:5rem">
+    </label>
+    <label>Eşikler
+      Edge Yeşil% <input id="thr-edge-green" type="number" step="0.1" value="2" style="width:5rem">
+      Sarı% <input id="thr-edge-yellow" type="number" step="0.1" value="0" style="width:5rem">
+    </label>
+    <select id="col-presets" title="Kolon presetleri">
+      <option value="all">Tümü</option>
+      <option value="minimal">Minimal</option>
+      <option value="risk">Risk</option>
+    </select>
+    <button id="col-chooser" class="btn" title="Kolonları göster/gizle">Kolonlar</button>
+    <div id="pager">
+      <label>Sayfa Boyutu
+        <select id="page-size">
+          <option>25</option>
+          <option>50</option>
+          <option selected>100</option>
+          <option>200</option>
+        </select>
+      </label>
+      <button id="page-prev" class="btn" title="Önceki sayfa">‹</button>
+      <button id="page-next" class="btn" title="Sonraki sayfa">›</button>
+      <span id="page-info"></span>
+    </div>
+    <button id="btn-copy-csv" class="btn" data-action="export-csv" title="Seçili satırları CSV kopyala">CSV Kopya</button>
+    <button id="btn-export-tsv" class="btn" title="Sayfalı TSV dışa aktar">TSV İndir</button>
+    <span id="chips"></span>
+    <span id="status">Hazır</span>
+  </div>
+
+  <!-- Kolon görünürlük paneli (DÜZELTİLDİ) -->
+  <div id="col-panel">
+    <label><input type="checkbox" data-col="market" checked> Market</label><br>
+    <label><input type="checkbox" data-col="selection" checked> Seçim</label><br>
+    <label><input type="checkbox" data-col="prob" checked> Olasılık (%)</label><br>
+    <label><input type="checkbox" data-col="fair" checked> Fair</label><br>
+    <label><input type="checkbox" data-col="book" checked> Book</label><br>
+    <label><input type="checkbox" data-col="edge" checked> Edge (%)</label><br>
+    <label><input type="checkbox" data-col="kelly" checked> Kelly (%)</label><br>
+    <label><input type="checkbox" data-col="ev" checked> EV</label><br>
+    <label><input type="checkbox" data-col="risk" checked> Risk</label><br>
+    <label><input type="checkbox" data-col="minute" checked> Dakika</label><br>
+    <label><input type="checkbox" data-col="state" checked> Durum</label><br>
+    <label><input type="checkbox" data-col="tags" checked> Etiket</label><br>
+    <label><input type="checkbox" data-col="notes" checked> Not</label><br>
+    <label><input type="checkbox" data-col="source" checked> Kaynak</label>
+  </div>
+
+  <!-- Kaynak Metin Alanı + Analiz Butonu -->
+  <div id="src-box">
+    <label for="src-input">Kaynak Metin (kulx/verx > bahx > sd.js > sampleData.js)</label>
+    <textarea id="src-input" rows="15" placeholder="Bahis metnini buraya yapıştırın ya da otomatik yüklemeyi bekleyin..."></textarea>
+    <div style="margin-top:8px;">
+      <button id="analyze-btn" type="button" title="Regex + Orchestrator ile analiz et">Analiz</button>
+    </div>
+  </div>
+
+  <!-- Tablo -->
+  <div style="overflow:auto">
+    <table id="grid" class="excel" aria-label="Bahis Fırsatları" data-ui-plan="v1" data-cols="14" data-plan-compliant="true">
+      <thead>
+        <tr>
+          <th scope="col" data-k="market">Market</th>
+          <th scope="col" data-k="selection">Seçim</th>
+          <th scope="col" data-k="prob">Olasılık (%)</th>
+          <th scope="col" data-k="fair">Fair</th>
+          <th scope="col" data-k="book">Book</th>
+          <th scope="col" data-k="edge">Edge (%)</th>
+          <th scope="col" data-k="kelly">Kelly (%)</th>
+          <th scope="col" data-k="ev">EV</th>
+          <th scope="col" data-k="risk">Risk</th>
+          <th scope="col" data-k="minute">Dakika</th>
+          <th scope="col" data-k="state">Durum</th>
+          <th scope="col" data-k="tags">Etiket</th>
+          <th scope="col" data-k="notes">Not</th>
+          <th scope="col" data-k="source">Kaynak</th>
+        </tr>
+      </thead>
+      <tbody id="body"></tbody>
+    </table>
+  </div>
+
+  <!-- Gizli alanlar -->
+  <textarea id="odds" class="sr"></textarea>
+  <textarea id="rom" class="sr"></textarea>
+  <div id="aria-live" class="sr" aria-live="polite"></div>
+
+  <script type="module">
+    // Değişmeyen yardımcılar/filtre alanı değişkenleri
+    const $ = (s,d=document)=>d.querySelector(s);
+    const EPS = 1e-12;
+    const cfg = { edgeG:2.0, edgeY:0.0, kHigh:1.0, kMid:0.25 };
+    let allRows=[], sortKey='edge', sortDir=-1, pageIdx=0, pageSize=100, colVis={};
+
+    // URL ve durum
+    function loadConfigFromURL(){
+      try{
+        const sp=new URL(location.href).searchParams;
+        const s=sp.get('sort');
+        const d=sp.get('dir');
+        if(s) sortKey=s;
+        if(d==='asc'||d==='desc') sortDir=(d==='asc'?1:-1);
+      }catch{}
+    }
+    function setStatus(msg, ok=true){
+      try{
+        const el=$('#status');
+        if(el){
+          el.textContent=msg;
+          el.style.color= ok?'#2b6':'#c33';
+        }
+        const aria=$('#aria-live');
+        if(aria){
+          aria.textContent=msg;
+        }
+      }catch{}
+    }
+
+    // Güvenlik: sanitize ve normalize
+    const MAX_CELL_LEN=140, CODE_BLOCK_RE = /[{;][^]{0,200}[{};][^]{0,200}[{};]/; // yoğun süslü/; dizisi
+    const SUSPICIOUS_RE = /<|<\/|script\b|function\s|\breturn\b|\bconst\b|\blet\b|window\.|document\.|import\(|=>/i;
+    const toPlain=s=>String(s??'').replace(/[\r\n\t]+/g,' ').trim();
+    const isSuspicious=s=>SUSPICIOUS_RE.test(String(s??''));
+    const sanitizeCell = s => {
+      const p = toPlain(s);
+      if (!p) return '−';
+      if (SUSPICIOUS_RE.test(p) || CODE_BLOCK_RE.test(p)) return '—';
+      return p.length>MAX_CELL_LEN ? (p.slice(0,MAX_CELL_LEN)+'…') : p;
+    };
+
+    function normalizeRows(rows){
+      if(!Array.isArray(rows)) return [];
+      const out=[]; for(const r of rows){ if(!r||typeof r!=='object'||Array.isArray(r)) continue;
+        const rr={...r}; ['market','selection','tags','notes','state','source'].forEach(k=> rr[k]=sanitizeCell(rr[k]));
+        ['prob','fair','book','edge','kelly','ev'].forEach(k=> rr[k]=Number.isFinite(+rr[k])?+rr[k]:NaN);
+        out.push(rr);
+      } return out;
+    }
+
+    // Veri kaynak zinciri
+    let __dataLoadOnce=false;
+    async function loadInputChain(){
+      try{
+        const ta = $('#src-input');
+        if(!ta) return;
+        // 1) Kullanıcı girişi öncelikli
+        if(ta.value && ta.value.trim().length>0){ __dataLoadOnce = true; return; }
+        if(__dataLoadOnce) return;
+
+        // 2) bahx: /test/xx-bahis-oranlari.txt
+        try{
+          const res = await fetch('./test/xx-bahis-oranlari.txt', {cache:'no-store'});
+          if(res.ok){
+            const txt = (await res.text()).trim();
+            if(txt){ ta.value = txt; __dataLoadOnce = true; return; }
+          }
+        }catch{}
+
+        // 3) sd.js
+        try{
+          const mod = await import('./js/sd.js');
+          const txt = String(mod?.SampleData?.text||'').trim();
+          if(txt){ ta.value = txt; __dataLoadOnce = true; return; }
+        }catch{}
+
+        // 4) sampleData.js
+        try{
+          const mod2 = await import('./js/sampleData.js');
+          const txt2 = String(mod2?.SampleData?.text||'').trim();
+          if(txt2){ ta.value = txt2; __dataLoadOnce = true; return; }
+        }catch{}
+      }catch{}
+    }
+
+    // Orchestrator/regex düzleştiriciler;
+    function flattenMarkets(markets, sourceLabel){
+      const rows=[];
+      for(const m of markets){
+        const sels = Array.isArray(m?.selections)?m.selections:[];
+        for(const s of sels){
+          const p = s?.extra?.fusedProb ?? s?.prob ?? 0;
+          const fair = s?.extra?.fair ?? (1/Math.max(EPS, p));
+          const book = s?.odd ?? s?.price ?? NaN;
+          const edge = (Number.isFinite(book)? (p*book-1)*100 : NaN);
+          const kelly = (s?.extra?.kelly ?? 0)*100;
+          const ev = Number.isFinite(book)? (p*book-1) : NaN;
+          rows.push({
+            market: m?.key || m?.market || 'N/A',
+            selection: s?.name || s?.sel || s?.key || 'N/A',
+            prob: p, fair, book, edge, kelly, ev,
+            minute: m?.state?.minute ?? '', state: m?.state? JSON.stringify(m.state):'',
+            tags: (m?.tags||[]).join(','), notes: m?.notes||'',
+            source: m?.source || sourceLabel || ''
+          });
+        }
+      }
+      return rows;
+    }
+
+    // Unsafe innerHTML enjeksiyonunu engelle (yalnız #body için)
+    (function hardenTBody(){
+      const tb = document.getElementById('body');
+      if(!tb) return;
+      try{
+        // innerHTML setter’ını bloke et
+        try{ Object.defineProperty(tb,'innerHTML',{ configurable:true, enumerable:false, get(){ return ''; }, set(v){ /* block */ } }); }catch{}
+        // insertAdjacentHTML’ü bloke et
+        try{ tb.insertAdjacentHTML = function(){ /* block */ }; }catch{}
+      }catch{}
+    })();
+
+    // Güvenli tekil render
+    window.printAndRender = undefined; // eski olası bağlayıcıyı devre dışı bırak
+    render = function(rows){
+      try{
+        rows = normalizeRows(Array.isArray(rows)?rows:[]);
+        const tb = document.getElementById('body'); if(!tb) return;
+        // Yine de olası kirlenmiş tabloyu temizle
+        while(tb.firstChild) tb.removeChild(tb.firstChild);
+        const frag = document.createDocumentFragment();
+        rows.forEach(r=>{
+          // satır şüpheli alan sayısı (market/selection/tags/notes/state/source)
+          const suspiciousCount = ['market','selection','tags','notes','state','source']
+            .reduce((n,k)=> n + (sanitizeCell(r[k])==='—' ? 1 : 0), 0);
+          if (suspiciousCount >= 7) return; // row-skip guard
+
+          const e = +r.edge || 0;
+          const rk = riskOf(e).cls;
+          const tr = document.createElement('tr'); tr.className = rk;
+          const cols = [
+            r.market,r.selection,
+            Number.isFinite(+r.prob)?(+r.prob*100).toFixed(2):'−',
+            Number.isFinite(+r.fair)?(+r.fair).toFixed(2):'−',
+            Number.isFinite(+r.book)?(+r.book).toFixed(2):'−',
+            Number.isFinite(+r.edge)?(+r.edge).toFixed(2):'−',
+            Number.isFinite(+r.kelly)?(+r.kelly).toFixed(2):'−',
+            Number.isFinite(+r.ev)?(+r.ev).toFixed(2):'−',
+            e>=cfg.edgeG?'🟢 high':(e>=cfg.edgeY?'🟡 mid':'🔴 low'),
+            r.minute??'', sanitizeCell(r.state), sanitizeCell(r.tags), sanitizeCell(r.notes), sanitizeCell(r.source)
+          ];
+          cols.forEach(v=>{ const td=document.createElement('td'); td.textContent=sanitizeCell(v); td.title=td.textContent; tr.appendChild(td); });
+          tr.addEventListener('click',()=> tr.classList.toggle('sel'));
+          frag.appendChild(tr);
+        });
+        tb.appendChild(frag);
+        updateSortIndicators();
+      }catch(e){ console.warn(e); }
+    };
+
+    // Tbody guard (MutationObserver)
+    (function guardBody(){
+      const tb=document.getElementById('body'); if(!tb) return;
+      const obs=new MutationObserver(()=>{
+        const bad = Array.from(tb.childNodes).some(n=> n.nodeType!==1 || n.nodeName!=='TR');
+        if(bad){ while(tb.firstChild) tb.removeChild(tb.firstChild); try{ render(applyFilters(window.allRows||[])); }catch{} }
+      });
+      obs.observe(tb,{childList:true,subtree:false,characterData:true});
+      window._tbodyGuard=obs;
+    })();
+
+    // Başlık okları
+    function updateSortIndicators(){
+      try{
+        const ths = Array.from(document.querySelectorAll('#grid thead th'));
+        ths.forEach(th=>{
+          const k = th.getAttribute('data-k'); if(!k) return;
+          const base = th.textContent.replace(/[ ▲▼]+$/,'');
+          th.textContent = base + (k===sortKey ? (sortDir<0 ? ' ▲' : ' ▼') : '');
+        });
+      }catch{}
+    }
+    // Başlık click → sort + ok güncelle
+    document.querySelectorAll('#grid thead th').forEach(th=>{
+      th.addEventListener('click', ()=>{
+        const k = th.getAttribute('data-k'); if(!k) return;
+        sortDir = (sortKey===k ? -sortDir : -1); sortKey = k;
+        const f = applyFilters(allRows||[]);
+        pageIdx = 0; updatePager(f); render(pageSlice(f)); updateSortIndicators();
+      }, { passive:true });
+    });
+
+    // Kolon panelini dış tıklamada kapat (idempotent)
+    document.addEventListener('click', (e)=>{
+      const panel = document.getElementById('col-panel');
+      const btn = document.getElementById('col-chooser');
+      if (!panel) return;
+      if (panel.style.display==='block' && !panel.contains(e.target) && e.target!==btn){
+        panel.style.display='none';
+      }
+    }, { passive:true });
+
+    // Analiz akışında sayfalamayı başa al
+    async function analyzeAndRender(){
+      try{
+        setStatus('Analiz başlıyor…');
+        const ta = $('#src-input');
+        const txt = String(ta?.value||'').trim();
+        let rows = [];
+
+        // orchestrator varsa kullan
+        try{
+          const orch = await import('./js/orchestrator.js');
+          if(orch?.orchestrateMarkets){
+            const run = orch.orchestrateMarkets(txt, null, {});
+            if(run?.accepted?.length){ rows = flattenMarkets(run.accepted, 'orchestrator'); }
+          }
+        }catch{}
+
+        // regex fallback (eFootball.js varsa)
+        if(rows.length===0){
+          try{
+            const ef = await import('./js/eFootball.js');
+            if(typeof ef.parseAll === 'function'){
+              const model = ef.parseAll(txt);
+              // model → satır (pazar bazlı) dönüşümü (asgari alanlar)
+              (model?.markets||[]).forEach(m=>{
+                (m.selections||[]).forEach(s=>{
+                  const p = s.prob ?? s.fusedProb ?? 0;
+                  const book = s.odd ?? s.price ?? NaN;
+                  rows.push({
+                    market: m.key || m.market || 'N/A',
+                    selection: s.name || s.sel || 'N/A',
+                    prob: p,
+                    fair: Number.isFinite(p) && p>0 ? 1/Math.max(EPS,p) : NaN,
+                    book,
+                    edge: (Number.isFinite(book)? (p*book-1)*100 : NaN),
+                    kelly: (s?.kelly ?? 0)*100,
+                    ev: Number.isFinite(book)? (p*book-1) : NaN,
+                    minute: m?.state?.minute ?? '',
+                    state: m?.state ? JSON.stringify(m.state) : '',
+                    tags: (m?.tags||[]).join(','),
+                    notes: m?.notes || '',
+                    source: 'regex'
+                  });
+                });
+              });
+            }
+          }catch{}
+        }
+
+        // Fallback hâlâ boşsa mevcut acquireData zinciri
+        if(rows.length===0){
+          rows = await acquireData();
+        }
+
+        allRows = rows;
+        const filtered = applyFilters(allRows);
+        pageIdx = 0; updatePager(filtered); render(pageSlice(filtered));
+        setStatus(`Analiz tamamlandı • Toplam:${allRows.length} Filtreli:${filtered.length}`);
+      }catch(e){
+        console.error(e); setStatus('Analiz hatası: '+(e.message||e), false);
+      }
+    }
+
+    // İlk yükleme
+    window.addEventListener('DOMContentLoaded', ()=>{
+      loadInputChain().catch(()=>{});
+      ensureAnalyzeBinding();
+      updateSortIndicators();
+    });
+
+    // Ayrıca mevcut bootstrap akışı (idempotent)
+    autoFillSourceText().catch(()=>{});
+    loadPageState?.();
+    loadColVis?.();
+    loadConfigFromURL?.();
+  </script>
+</body>
+</html>
+			const filtered = applyFilters(allRows);
+			updatePager(filtered);
+			const slice = pageSlice(filtered);
+			__renderOld(slice); // base render only rows slice
+			updateSortIndicators();
+			applyColVis();
+			setStatus(`Toplam:${allRows.length} | Filtreli:${filtered.length} | Sayfa:${pageIdx+1} | Pozitif EV:${slice.filter(r=>(+r.edge||0)>=0).length}`);
+		}
+
+		// Mevcut render zincirini printAndRender ile değiştir (idempotent)
+		render = printAndRender;
+
+		// Başlat
+		loadColVis();
+		// ...existing code (main vs.)...
+	</script>
+</body>
+</html>
+    return `<tr data-market="${r.market}" data-sel="${r.sel}">
+      <td>${r.market}</td>
+      <td><span class="badge">${r.sel}</span></td>
+      <td>${(r.p_model||0).toFixed(2)}</td>
+      <td class="muted">${(r.p_mkt||0).toFixed(2)}</td>
+      <td>${isNaN(r.fair)?'—':r.fair.toFixed(2)}</td>
+      <td>${isNaN(r.odd)?'—':r.odd}</td>
+      <td><span class="${evCls}">${r.valuePct.toFixed(2)}</span></td>
+      <td>${(r.kelly*100).toFixed(1)}%</td>
+      <td class="muted">${r.note}</td>
+      <td class="muted">${r.src}</td>
+    </tr>`;
+  }
+
+  function applyFilters(rows){
+    const minEV = parseFloat(minEVEl.value||'0');
+    const q = (qEl.value||'').toLowerCase().trim();
+    return rows.filter(r=>{
+      const okEV = (r.valuePct||-999) >= minEV;
+      const txt = `${r.market} ${r.sel} ${r.note} ${r.src}`.toLowerCase();
+      const okQ = !q || txt.includes(q);
+      return okEV && okQ;
+    });
+  }
+
+  async function analyzeAll(){
+    setText(statusEl,'Yükleniyor...');
+    logLine('UI analyzeAll started');
+    // 1) Kartları üret (browser wrapper)
+    await runBrowserAnalyze();
+    // 2) Tablo satırlarını üret (MS örneği + Poisson/yedek)
+    const text = String(oddsEl.value||'').trim() || SampleData.text;
+    let rows = [];
+    rows.push(...msRowsFromText(text));
+    // TODO: Diğer pazarlar benzer şekilde eklenebilir (DC, HMS, OU vs.)
+
+    // Filtreleri uygula ve render et
+    const fRows = applyFilters(rows);
+    tbody.innerHTML = fRows.map(rowHTML).join('');
+    setText(statusEl, `Tamamlandı • ${fRows.length} satır`);
+    logLine(`UI analyzeAll done. Rows=${rows.length}, Filtered=${fRows.length}`);
+  }
+
+  // Olaylar
+  $('#analyzeBtn')?.addEventListener('click', analyzeAll);
+  $('#loadSampleBtn')?.addEventListener('click', ()=>{ loadSample(); analyzeAll(); });
+  $('#minEV')?.addEventListener('change', analyzeAll);
+  $('#q')?.addEventListener('input', analyzeAll);
+
+  // İlk çalıştırma
+  analyzeAll();
+</script>
+
+<!-- Minimal sekme bağlama (mevcut sisteminiz yoksa çalışır; varsa yalnızca ESPOR için no-op) -->
+<script>
+(function () {
+	const tab = document.getElementById('tab-espor');
+	const panel = document.getElementById('panel-espor');
+	if (!tab || !panel) return;
+
+	// İlk açılışta seçili yapmak isterseniz aşağıdaki iki satırı açın:
+	// tab.setAttribute('aria-selected', 'true');
+	// panel.hidden = false;
+
+	tab.addEventListener('click', () => {
+		const list = tab.closest('[role="tablist"]');
+		if (list) {
+			list.querySelectorAll('[role="tab"]').forEach(t => {
+				t.setAttribute('aria-selected', 'false');
+				t.classList.remove('is-active');
+				const pid = t.getAttribute('aria-controls');
+				const p = pid && document.getElementById(pid);
+				if (p) p.hidden = true;
+			});
+		}
+		tab.setAttribute('aria-selected', 'true');
+		tab.classList.add('is-active');
+		panel.hidden = false;
+	});
+})();
+</script>
+</body>
+</html>
+	});
+})();
+</script>
+</body>
+</html>

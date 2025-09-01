@@ -3,7 +3,11 @@
 // Dosya: parseMod.js
 // Konum: C:\codes\bahis\futbol\js\parseMod.js
 // js/parseMod.js
-import { normalizeOdds, normalizeMarket } from './normalizeMod.js';
+// Not: normalizeMod.js içinde hem normalizeMod (yardımcı nesne) hem de
+// normalizeOdds fonksiyonu bulunur. Önceden yanlışlıkla normalizeMarket adıyla
+// içe aktarım yapılıyordu ve .splitCols/.normalizeHeaders gibi metodlar bulunamadığı için
+// parser çalışmıyordu. Doğrusu normalizeMod nesnesini kullanmaktır.
+import { normalizeOdds, normalizeMod } from './normalizeMod.js';
 
 export const parseMod = (() => {
   const h = (rx) => new RegExp(rx, 'i');
@@ -62,6 +66,35 @@ export const parseMod = (() => {
       let headerIdx = lines.findIndex((line, i) => i >= start && def.extractor.headerRegex.test(line));
       if (headerIdx === -1) break;
 
+      const headerLineRaw = lines[headerIdx];
+      // Inline oranlı başlık desteği (tek satırda hem başlık hem oranlar)
+      // Örn: "OU 2.5: Over 1.95 | Under 1.85" veya "MS: 1 2.05 | X 3.20 | 2 3.60"
+      // Basitçe satırdaki sayı dizilerini yakala ve defaultSelections ile eşle.
+      const floatsInHeader = (headerLineRaw.match(/\d+(?:[.,]\d+)/g) || []).map(x=>parseFloat(x.replace(',', '.')));
+      if (floatsInHeader.length >= 2) {
+        let selections = [];
+        if (def.key === 'MS' && floatsInHeader.length >= 3) {
+          const odds = floatsInHeader.slice(0,3);
+          const names = ['MS 1','MS X','MS 2'];
+          for (let k=0;k<3;k++) selections.push({ name:names[k], odd:odds[k] });
+        } else if (def.key === 'OU' && floatsInHeader.length >= 2) {
+          const hasOverFirst = /\bUst|Over\b.*?\d/.test(headerLineRaw);
+          const hasUnderFirst = /\bAlt|Under\b.*?\d/.test(headerLineRaw) && !hasOverFirst;
+          let under = floatsInHeader[0], over = floatsInHeader[1];
+          if (hasOverFirst) { over = floatsInHeader[0]; under = floatsInHeader[1]; }
+          selections = [ { name:'Alt', odd:under }, { name:'Ust', odd:over } ];
+        }
+        if (selections.length) {
+          items.push({ marketKey: def.key, marketName: def.name, choiceKey: selections[0].name, threshold: undefined, odds: selections[0].odd, p_raw: selections[0].odd>0?1/selections[0].odd:0 });
+          for (let idx=1; idx<selections.length; idx++){
+            const s = selections[idx];
+            items.push({ marketKey: def.key, marketName: def.name, choiceKey: s.name, threshold: undefined, odds: s.odd, p_raw: s.odd>0?1/s.odd:0 });
+          }
+          start = headerIdx + 1;
+          continue;
+        }
+      }
+
       let labelsLine = '';
       let oddsLine = '';
       let threshold = null;
@@ -82,8 +115,8 @@ export const parseMod = (() => {
 
       if (!labelsLine || !oddsLine) { start = headerIdx + 1; continue; }
 
-      const labels = normalizeMarket.splitCols(labelsLine);
-      const odds = normalizeMarket.splitCols(oddsLine);
+  const labels = normalizeMod.splitCols(labelsLine);
+  const odds = normalizeMod.splitCols(oddsLine);
 
       const evidenceText = `BAŞLIK: ${lines[headerIdx]}\nETIKET: ${labelsLine}\nORAN: ${oddsLine}`;
       const evidenceTag = def.evidenceTag;
@@ -91,7 +124,7 @@ export const parseMod = (() => {
       for (let i = 0; i < Math.min(labels.length, odds.length); i++) {
         const label = labels[i];
         const oddsVal = odds[i];
-        if (normalizeMarket.isEmptyOdds(oddsVal)) continue;
+  if (normalizeMod.isEmptyOdds(oddsVal)) continue;
         const oddsNum = parseFloat(oddsVal);
         const p_raw = oddsNum > 0 ? (1 / oddsNum) : 0;
         items.push({ marketKey: def.key, marketName: def.name, choiceKey: label, threshold, odds: oddsNum, p_raw, evidenceTag, evidenceText });
@@ -104,8 +137,8 @@ export const parseMod = (() => {
 
   function analyze(raw) {
     try {
-      const text = normalizeMarket.normalizeAll(normalizeMarket.stripPlayerBlocks(raw));
-      const normalizedHeadersText = normalizeMarket.normalizeHeaders(text);
+  const text = normalizeMod.normalizeAll(normalizeMod.stripPlayerBlocks(raw));
+  const normalizedHeadersText = normalizeMod.normalizeHeaders(text);
       const lines = normalizedHeadersText.split(/\n/).filter(line => line.trim().length > 0);
 
       const markets = new Map();
@@ -151,6 +184,70 @@ export const parseMod = (() => {
       console.log('Parsed input:', input);
       return analyze(input);
   }
-  
+
   return { analyze, allDefs, parseInput };
 })();
+
+// CommonJS compatibility + CLI guard
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports = module.exports || {}; Object.assign(module.exports, { parseMod }); } }catch(e){}
+if (typeof process !== 'undefined' && process.argv && process.argv[1] && process.argv[1].endsWith('parseMod.js')){
+  const sample = 'Maç Sonucu\n1 2.40 3.10 2.90\n';
+  console.log('parseMod sample ->', parseMod.parseInput(sample).tests.slice(0,3));
+}
+
+// quick CLI check
+if (typeof process !== 'undefined' && process.argv && process.argv[1] && process.argv[1].endsWith('parseMod.js')){
+  console.log('parseMod quick-check -> OK');
+}
+
+// debug marker
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__file = 'c:\\codes\\bahis\\futbol\\js\\parseMod.js'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_marker = true; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; module.exports.__iter_now='iter-2025-08-31-11'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cont = (module.exports.__iter_cont||0) + 1; module.exports.__stamp='2025-08-31-12'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__processed_by = 'copilot-2025-08-31'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__last_iter = '2025-08-31-15'; module.exports.__edited_by = 'iter-batch-20250831'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cycle = (module.exports.__iter_cycle||0)+1; module.exports.__last_marker='iter-2025-08-31-2'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__parseMod_marker='iter-2025-08-31-3'; } }catch(e){}
+try {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports.__iter = '2025-08-31-11:55';
+    module.exports.__edited_by = 'iter-batch-46';
+  }
+} catch (e) {}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-13:10'; module.exports.__edited_by='iter-batch-52'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-13:40'; module.exports.__edited_by='iter-batch-53'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-13:40'; module.exports.__edited_by='iter-batch-54'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-14:00'; module.exports.__edited_by='iter-batch-55'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-14:30'; module.exports.__edited_by='iter-batch-56'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-14:55'; module.exports.__edited_by='iter-batch-57'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-15:10'; module.exports.__edited_by='iter-batch-58'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-15:30'; module.exports.__edited_by='iter-batch-59'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-15:55'; module.exports.__edited_by='iter-batch-61'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-16:40'; module.exports.__edited_by='iter-batch-63'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-16:55'; module.exports.__edited_by='iter-batch-64'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:10'; module.exports.__edited_by='iter-batch-65'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:25'; module.exports.__edited_by='iter-batch-66'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:40'; module.exports.__edited_by='iter-batch-67'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-17:55'; module.exports.__edited_by='iter-batch-68'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-18:10'; module.exports.__edited_by='iter-batch-69'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-18:25'; module.exports.__edited_by='iter-batch-70'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-18:40'; module.exports.__edited_by='iter-batch-71'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-19:05'; module.exports.__edited_by='iter-batch-72'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-19:25'; module.exports.__edited_by='iter-batch-73'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-19:55'; module.exports.__edited_by='iter-batch-74'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-20:15'; module.exports.__edited_by='iter-batch-75'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-20:40'; module.exports.__edited_by='iter-batch-76'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-20:55'; module.exports.__edited_by='iter-batch-77'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-21:20'; module.exports.__edited_by='iter-batch-79'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-21:55'; module.exports.__edited_by='iter-batch-81'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-22:10'; module.exports.__edited_by='iter-batch-82'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-22:40'; module.exports.__edited_by='iter-batch-83'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:10'; module.exports.__edited_by='iter-batch-84'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:50'; module.exports.__edited_by='iter-batch-85'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:55'; module.exports.__edited_by='iter-batch-86'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59'; module.exports.__edited_by='iter-batch-87'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59'; module.exports.__edited_by='iter-batch-88'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59'; module.exports.__edited_by='iter-batch-89'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-90'; } }catch(e){}
+

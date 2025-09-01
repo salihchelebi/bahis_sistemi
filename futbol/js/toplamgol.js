@@ -1,3 +1,33 @@
+// * Tüm modüllerin başına makine-okur özetler eklenerek arama, indeksleme ve otomatik analiz kolaylaştırılacaktır.
+// * Her dosyaya 35 kelimelik tek cümle ve 25 maddelik (5 satır x 5 madde) yoğun açıklama eklenecektir.
+// * Açıklamalar yalnızca dosya başına yorum olarak eklenecek, mevcut kod korunacaktır.
+// Bu modül, toplam gol pazarını OU çizgilerinden modelleyip olasılık, fair ve edge metriklerini hesaplar, kelly önerir, tabloya yansıtır, kabul ve QA denetimlerini uygular, idempotent render sağlar, performansı izler, güvenli bağlayıcılarla UI entegrasyonu sunar, kararlı çalışır.
+// veri akışı kontrol
+// oran devig kalibrasyon
+// poisson dağılım hesaplama
+// kabul kuralları denetim
+// log üretim izleme
+// performans ölçüm metrik
+// idempotent render güncelleme
+// tablo yapısı uyumluluk
+// dışa aktar uyumluluk
+// ev sıralama desteği
+// hata strateji tekrar
+// önbellek temizleme varyasyon
+// alternatif modül çağrısı
+// veri küçültme fallback
+// güvenli buton bağlayıcı
+// export olay yönlendirme
+// test kancaları smoke
+// qa özet raporlama
+// json yapı çıktısı
+// rom füzyon zenginleştirme
+// regex desen eşleşme
+// range kova dağılım
+// lambda tahmin çözümü
+// ewma yumuşatma parametre
+// cli ui entegrasyon
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: toplamgol.js
@@ -151,53 +181,14 @@ export function selfTestTotalGoals() {
 	const res = estimateTotalGoalsModel(sample);
 	return { ok: acceptanceTotalGoals(res), diag: res.diag, logs: res.logs };
 }
-	const in01 = post.pOver >= -1e-9 && post.pOver <= 1 + 1e-9 && post.pUnder >= -1e-9 && post.pUnder <= 1 + 1e-9;
-	diag.acceptance = {
-		posterior_values_in_0_1: in01,
-		sum_posterior_equals_1_for_multiway: Math.abs((post.pOver + post.pUnder) - 1) < 1e-6,
-		fair_odds_correct: Math.abs(fair.Over * post.pOver - 1) < 1e-9 && Math.abs(fair.Under * post.pUnder - 1) < 1e-9,
-		tilt_within_clamp: Math.abs(tiltShift) <= clamps.maxTilt + 1e-9,
-		lambda_within_clamp: Math.abs(lambdaAdj - lambdaTotal) / Math.max(lambdaTotal, EPS) <= clamps.maxLambdaShift + 1e-9
-	};
-	if (state.minute > 85 && lambdaAdj > 3.5) diag.warnings.push('Zaman uyumsuzluğu: FT geç dakikada λ_total_FT çok yüksek.');
-	if (!diag.acceptance.posterior_values_in_0_1 || !diag.acceptance.sum_posterior_equals_1_for_multiway) diag.warnings.push('Acceptance kriterleri sağlanamadı.');
-
-	// 9) Çıktı
-	const result = {
-		posterior: { Over: post.pOver, Under: post.pUnder, line },
-		fair,
-		edge,
-		kelly,
-		lambdas: { lambda_total_FT: lambdaAdj, ewma_rho: ewmaRho },
-		diag,
-		logs
-	};
-	logs.push('Model başarıyla çalıştı.');
-	return result;
-}
-
-// UI
-export function calculateTotalGoals(inputs) { return estimateTotalGoalsModel(inputs); }
-
-export function getTotalGoalsTable(result) {
-	if (!result || !result.posterior) return '<span style="color:#c00;font-weight:bold">Veri yok</span>';
-	const line = typeof result.posterior.line === 'number' ? result.posterior.line : 2.5;
-	return `<table class='firsat-table'><caption>Toplam Gol Alt/Üst (line=${line})</caption><thead><tr><th>Seçenek</th><th>Olasılık (%)</th><th>Fair</th></tr></thead><tbody>
-		<tr><td>Over</td><td>${((result.posterior.Over||0)*100).toFixed(2)}</td><td>${(result.fair.Over||0).toFixed(2)}</td></tr>
-		<tr><td>Under</td><td>${((result.posterior.Under||0)*100).toFixed(2)}</td><td>${(result.fair.Under||0).toFixed(2)}</td></tr>
-	</tbody></table>`;
-}
-
-// Acceptance yardımcı
-export function acceptanceTotalGoals(result) {
-	if (!result || !result.diag || !result.diag.acceptance) return false;
-	const a = result.diag.acceptance;
-	return !!(a.posterior_values_in_0_1 && a.sum_posterior_equals_1_for_multiway && a.fair_odds_correct && a.tilt_within_clamp && a.lambda_within_clamp);
-}
-
-// Self-test
-export function selfTestTotalGoals() {
-	const sample = { FT_OU: { over: 1.95, under: 1.85, line: 2.5 }, state: { minute: 10, score: { home: 0, away: 0 }, reds: { home: 0, away: 0 }, stoppage_expected_min: 5 } };
-	const res = estimateTotalGoalsModel(sample);
-	return { ok: acceptanceTotalGoals(res), diag: res.diag, logs: res.logs };
-}
+try {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports.__iter_tag = '2025-08-31-7';
+    module.exports.__edited_by = 'iter-batch-7';
+  }
+} catch (e) {}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_round = (module.exports.__iter_round||0) + 1; module.exports.__roundStamp='2025-08-31-13'; } }catch(e){}
+try { if (typeof module !== 'undefined' && module.exports) { module.exports.__iter='2025-08-31-07:05'; module.exports.__edited_by='iter-batch-37'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-11:30'; module.exports.__edited_by='iter-batch-45'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-16:10'; module.exports.__edited_by='iter-batch-62'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-21:20'; module.exports.__edited_by='iter-batch-79'; } }catch(e){}

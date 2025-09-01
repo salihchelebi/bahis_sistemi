@@ -18,3 +18,10 @@ coverage/
 
 # VS Code
 .vscode/*.history
+
+# Gemini config and sensitive files
+.gemini/
+!.gemini/config.yaml
+.gemini/*.json
+.gemini/.venv/
+.gemini/service-account.json

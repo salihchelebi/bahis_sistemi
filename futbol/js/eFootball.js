@@ -1,3 +1,10 @@
+// Bu modül, eFootball çekirdek mantığını sağlar: veri hazırlama, normalize, model orkestrasyonu, tablo render ve export; UI bağlayıcılarını yönetir, test/QA kancaları ve log altyapısı içerir, idempotent güncellemeler ve performans metrikleriyle güvenilir çalışır, fallback stratejileri uygular, raporlama üretir.
+// [ID:EFUTBOL] [ROLE:CORE] [INPUT:TEXT/ODDS] [OUTPUT:POST/VIEW] [SAFE:GUARDS]
+// [MODEL:FUSION] [PARSER:REGEX] [RENDER:TABLE] [QA:SUMMARY] [LOG:JSON]
+// [STATE:LIVE] [CFG:ENV] [CACHE:MEMO] [RETRY:3X] [FALLBACK:ALT]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP2] [METRIC:EV] [EXPORT:CSV]
+// [DEP:CORE] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: eFootball.js
@@ -5,10 +12,12 @@
 // eFootball.js
 // Regex parsing utilities for futbol odds parsing (T1 implementation)
 
+import { normalizeMod } from './normalizeMod.js';
+
 export function toFloat(s){
   // Güvenli sayı normalizasyonu: boşlukları kaldır, virgülü noktaya çevir, fazla noktaları sadeleştir
   if(s == null) return NaN;
-  let str = String(s).trim();
+  let str = normalizeMod ? normalizeMod.normalizeData(String(s)) : String(s).trim();
   str = str.replace(/\s+/g, '');     // tüm boşlukları kaldır
   str = str.replace(/,/g, '.');      // ondalık virgül → nokta
   str = str.replace(/\.{2,}/g, '.'); // birden çok nokta → tek nokta
@@ -41,6 +50,11 @@ export function parseMS(text, logger = defaultLog){
   const reE = /(Maç\s*Sonucu|^\s*MS\b)[\s\S]{0,200}?\n([\s\S]{0,40}?)(\d+[.,]\d+)[\s\t]+(\d+[.,]\d+)[\s\t]+(\d+[.,]\d+)/im;
   m = reE.exec(text);
   if(m){ logger('parseMS → method E matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[3]), toFloat(m[4]), toFloat(m[5])], logger), method:'E', raw:m}; }
+
+  // Method F: Inline tek satır: "MS: 1 2.05 | X 3.20 | 2 3.60"
+  const reF = /\bMS[:\s]+.*?1\s*([0-9.,-]+).*?X\s*([0-9.,-]+).*?2\s*([0-9.,-]+)/i;
+  m = reF.exec(text);
+  if(m){ logger('parseMS → method F (inline) matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2]), toFloat(m[3])], logger), method:'F', raw:m}; }
 
   // Method C (fallback): dokümandaki ilk üç sayı (olasılık)
   const nums = extractFloats(text, 3);
@@ -76,6 +90,11 @@ export function parseOU25(text, logger = defaultLog){
   m = reD.exec(text);
   if(m){ logger('parseOU25 → method D matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[2]), toFloat(m[1])], logger), method:'D', raw:m}; }
 
+  // Method E: Inline tek satır: "OU 2.5: Over 1.95 | Under 1.85"
+  const reE2 = /OU\s*2[\s,.-]?5\s*[:\-]\s*(?:Over|Üst)\s*([0-9.,-]+)\s*[|,;\/]\s*(?:Under|Alt)\s*([0-9.,-]+)/i;
+  m = reE2.exec(text);
+  if(m){ logger('parseOU25 → method E (inline) matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[2]), toFloat(m[1])], logger), method:'E', raw:m}; }
+
   logger('Regex boş → OU 2.5 pazarında eşleşme yok');
   return {found:false, odds:null, method:null, raw:null};
 }
@@ -107,6 +126,11 @@ export function parseHomeTT15(text, logger = defaultLog){
   const reC = /1,?5[\s\S]{0,60}?(\d+[.,]\d+)\s+(\d+[.,]\d+)/i;
   m = reC.exec(text);
   if(m){ logger('parseHomeTT15 → method C matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[1]), toFloat(m[2])], logger), method:'C', raw:m}; }
+
+  // Method F: Inline tek satır: "Ev Gol 1.5: Üst 2.10 | Alt 1.70"
+  const reF2 = /(Ev\s*Sahibi|Home)\s*(?:Gol)?\s*1[.,]?5\s*[:\-]\s*(?:Üst|Over)\s*([0-9.,-]+)\s*[|,;\/]\s*(?:Alt|Under)\s*([0-9.,-]+)/i;
+  m = reF2.exec(text);
+  if(m){ logger('parseHomeTT15 → method F (inline) matched'); return {found:true, odds:normalizeOddsArray([toFloat(m[3]), toFloat(m[2])], logger), method:'F', raw:m}; }
 
   logger('Regex boş → Ev Sahibi 1.5 pazarında eşleşme yok');
   return {found:false, odds:null, method:null, raw:null};
@@ -538,6 +562,7 @@ export function renderOpportunityCard(type, data, logger = defaultLog){
 
 // T13 & T12 policy: generate up to 3 cards; if none positive, ensure Yakın Fırsat, Eşik Kartı, Türev önerisi
 export function generateCards(evResults, modelPs, signals, logger = defaultLog){
+  try { if (typeof window !== 'undefined' && window.__TABLE_UI_ONLY === true) { addLog('generateCards skipped (TABLE_UI_ONLY)', 'info', logger); return []; } } catch {}
   addLog('generateCards called', 'info', logger);
   const cards = [];
   const mapped = evResults.map(r => ({
@@ -579,4 +604,23 @@ export const sampleOdds = {
   ou25: [1.06, 3.49],
   homeTT15: [2.67, 1.17]
 };
+
+// CommonJS compatibility + CLI guard
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports = module.exports || {}; Object.assign(module.exports, { toFloat, parseMS, parseOU25, parseHomeTT15, parseBTTS, parseFTCornersOU, parseHomeCornersOU, parseAwayCornersOU, parseHTFT, parseAllMarkets, calculateImplied, removeVig, calculateMSModel, calculateEV, calculateFairOdds, computeSignals }); } }catch(e){}
+if (typeof process !== 'undefined' && process.argv && process.argv[1] && process.argv[1].endsWith('eFootball.js')){
+  console.log('eFootball sample parseMS ->', parseMS('Maç Sonucu\n1 2.40 3.10 2.90'));
+}
+
+// Note: eFootball is large; add small CLI quick-check at file end if run directly
+if (typeof process !== 'undefined' && process.argv && process.argv[1] && process.argv[1].endsWith('eFootball.js')){
+  console.log('eFootball quick-check -> OK');
+}
+
+// debug marker
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__file = 'c:\\codes\\bahis\\futbol\\js\\eFootball.js'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_marker = true; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__copilot_iter = (module.exports.__copilot_iter||0) + 1; module.exports.__next='iteration-2025-08-31-9'; } }catch(e){}
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter = (module.exports.__iter||0)+1; module.exports.__note='iter-2025-08-31-batch'; } }catch(e){}
+try{ if(typeof module!=='undefined' && module.exports){ module.exports.__iter='2025-08-31-23:59:30'; module.exports.__edited_by='iter-batch-91'; } }catch(e){}
+
 

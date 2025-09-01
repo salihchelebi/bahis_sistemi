@@ -1,9 +1,18 @@
+// Bu modül, Birinci Yarı Korner Aralığı pazarında aralık kovalarını çözümler, olasılık kütlesi dağıtımı üretir, fair fiyatlar hesaplar, görünümü tabloya döker; loglama, QA denetimleri, test kancaları ve idempotent, güvenli render akışlarıyla UI entegrasyonu sürekli izleme sağlar.
+// [ID:1Y-KORNER-ARALIK] [ROLE:MARKET] [INPUT:KORNER] [OUTPUT:BUCKET] [SAFE:BND]
+// [MODEL:DIST] [PARSER:RANGE] [RENDER:GRID] [QA:VALID] [LOG:FLOW]
+// [STATE:AGG] [CFG:BINS] [CACHE:NONE] [RETRY:3X] [FALLBACK:ALT-MOD]
+// [HOOK:UI] [HOOK:CLI] [TEST:TP2] [METRIC:COVER] [EXPORT:TSV]
+// [DEP:KORNER] [VER:1.0.0] [LANG:JS] [OWNER:AI] [STAMP:ISO8601]
+
 // Telif Hakkı © 2025 Salih Çelebi
 // Ticari kullanım yasaktır.
 // Dosya: birinciyarikorneraraligi.js
 // Konum: C:\codes\bahis\futbol\js\birinciyarikorneraraligi.js
 // birinciyarikorneraraligi.js
 // Bilimsel yüzdesel etki ağırlıkları ile model
+
+try{ if (typeof module !== 'undefined' && module.exports) { module.exports.__iter_cycle='2025-08-31-12'; module.exports.__edited_by='iter-batch-12'; } }catch(e){}
 
 export function estimateFirstHalfCornerRangeModel(inputs, paramsOverride = {}) {
 	// config (plan uyumlu)
